@@ -5,6 +5,8 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, Q
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
                                QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget)
 
+from .. import i18n
+from . import localization
 from .. import native
 from . import theme
 from .theme import COLORS, ICONS, Fonts
@@ -82,7 +84,7 @@ def glyph_css(size):
 
 def avatar(text, color, size=40, glyph=False):
     """color is the name of a theme colour, such as "accent", so the badge can follow a theme change."""
-    badge = QLabel(text)
+    badge = localization.text_widget(QLabel, text)
     badge.setFixedSize(size, size)
     badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
     badge.setProperty("glyph", glyph)
@@ -110,9 +112,10 @@ def label(text="", name=None, wrap=False):
     # change while they are showing
     if name in SPLIT_NAMES:
         from .glitch import SplitLabel
-        widget = SplitLabel(text)
+        widget = SplitLabel(i18n.render(text))
+        localization.set_text(widget, text)
     else:
-        widget = QLabel(text)
+        widget = localization.text_widget(QLabel, text)
     if name:
         widget.setObjectName(name)
     widget.setWordWrap(wrap)
@@ -120,7 +123,7 @@ def label(text="", name=None, wrap=False):
 
 
 def button(text, on_click=None, kind=None, size=None):
-    widget = QPushButton(text)
+    widget = localization.text_widget(QPushButton, text)
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     if kind:
         widget.setProperty("kind", kind)
@@ -177,7 +180,7 @@ def column(*widgets, spacing=8, margins=(0, 0, 0, 0)):
 class SidebarButton(QAbstractButton):
     def __init__(self, text):
         super().__init__()
-        self.setText(text)
+        localization.set_text(self, text)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -251,7 +254,7 @@ class TabButton(SidebarButton):
 
 
 POWER_ZONE = QRectF(-44, 22, 30, 28)
-STATE_WORDS = {"on": "Running", "booting": "Starting", "stopping": "Stopping", "crashed": "Stopped"}
+STATE_WORDS = {"on": i18n.t("Running"), "booting": i18n.t("Starting"), "stopping": i18n.t("Stopping"), "crashed": i18n.t("Stopped")}
 
 
 class InstanceButton(SidebarButton):
@@ -350,8 +353,8 @@ class InstanceButton(SidebarButton):
         painter.drawEllipse(QRectF(left, 42, 7, 7))
         painter.setPen(QColor(COLORS["muted"] if self.state == "on" else COLORS["faint"]))
         painter.setFont(text_font(12))
-        words = STATE_WORDS.get(self.state, "Off")
-        line = f"{words}  ·  {self.stats}" if self.stats and self.state == "on" else words
+        words = STATE_WORDS.get(self.state, i18n.t("Off"))
+        line = f"{words}  ·  {self.stats}" if self.stats and self.state == "on" else i18n.render(words)
         painter.drawText(QRectF(left + 14, 36, self.width() - left - 22, 20), Qt.AlignmentFlag.AlignVCenter,
                          painter.fontMetrics().elidedText(line, Qt.TextElideMode.ElideRight,
                                                           self.width() - left - 22))
@@ -368,7 +371,7 @@ class ProfileButton(QAbstractButton):
         self.compact = False
 
     def show_profile(self, name, tag):
-        self.setText(name)
+        localization.set_text(self, name)
         self.tag = tag
         self.retheme()
         self.update()
@@ -455,8 +458,8 @@ class Toggle(QAbstractButton):
 class ToolButton(QToolButton):
     def __init__(self, glyph, tooltip, on_click=None, checkable=False):
         super().__init__()
-        self.setText(glyph)
-        self.setToolTip(tooltip)
+        localization.set_text(self, glyph)
+        localization.set_text(self, tooltip, 'setToolTip')
         self.setCheckable(checkable)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.set_compact(False)
@@ -503,7 +506,7 @@ class Toast(QLabel):
         self.move((parent.width() - self.width()) // 2, parent.height() - self.height() - 24)
 
     def show_message(self, text, tone="text", seconds=3.5):
-        self.setText(text)
+        localization.set_text(self, text)
         key = {"good": "green", "bad": "red"}.get(tone)
         styled(self, lambda toast: toast.setStyleSheet(f"border-left: 3px solid {COLORS[key]};" if key else ""))
         self.adjustSize()
@@ -515,6 +518,10 @@ class Toast(QLabel):
         self.fade.setEndValue(1.0)
         self.fade.start()
         self.timer.start(int(seconds * 1000))
+
+    def retranslate(self):
+        self.adjustSize()
+        self.place()
 
     def fade_out(self):
         self.fade.stop()
@@ -538,7 +545,7 @@ class Offer(QFrame):
         self.text = label("")
         self.text.setStyleSheet("background: transparent;")
         self.yes = button("", self.accept)
-        self.no = button("Not now", self.dismiss, kind="secondary")
+        self.no = button(i18n.t("Not now"), self.dismiss, kind="secondary")
         for widget in (self.text, self.yes, self.no):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             layout.addWidget(widget)
@@ -558,13 +565,16 @@ class Offer(QFrame):
         self.move((parent.width() - self.width()) // 2, parent.height() - self.height() - 76)
 
     def show_offer(self, text, action_text, action):
-        self.text.setText(text)
-        self.yes.setText(action_text)
+        localization.set_text(self.text, text)
+        localization.set_text(self.yes, action_text)
         self.action = action
         self.place()
         self.raise_()
         self.show()
         self.timer.start(self.seconds * 1000)
+
+    def retranslate(self):
+        self.place()
 
     def accept(self):
         action, self.action = self.action, None
@@ -629,7 +639,8 @@ class Modal(QWidget):
         self.footer.addWidget(widget)
         return widget
 
-    def cancel(self, text="Cancel"):
+    def cancel(self, text=None):
+        text = i18n.t("Cancel") if text is None else text
         return self.action(text, kind="secondary")
 
     def open(self):

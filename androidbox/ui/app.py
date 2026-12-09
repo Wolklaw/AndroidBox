@@ -6,6 +6,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from .. import i18n
+from . import localization
 from .. import VERSION, native, paths, settings, system
 from . import theme, widgets
 from .theme import Fonts, stylesheet
@@ -68,14 +70,15 @@ def listen(window):
 
 def files_missing():
     box = QMessageBox()
-    box.setWindowTitle(TITLE)
+    localization.set_text(box, TITLE, 'setWindowTitle')
     box.setIcon(QMessageBox.Icon.Warning)
-    box.setText("Androidbox's files aren't there")
-    box.setInformativeText(f"Androidbox keeps its files in {paths.HOME}, and that folder isn't available. If it's on a "
-                           "drive that's unplugged, connect it and open Androidbox again. Or start fresh in the "
-                           "default folder.")
-    fresh = box.addButton("Use the default folder", QMessageBox.ButtonRole.AcceptRole)
-    box.addButton("Quit", QMessageBox.ButtonRole.RejectRole)
+    localization.set_text(box, i18n.t("Androidbox's files aren't there"))
+    localization.set_text(box, i18n.t(
+            "Androidbox keeps its files in {HOME}, and that folder isn't available. If it's on a drive that's "
+            'unplugged, connect it and open Androidbox again. Or start fresh in the default folder.').format(
+            HOME=paths.HOME), 'setInformativeText')
+    fresh = box.addButton(i18n.t("Use the default folder"), QMessageBox.ButtonRole.AcceptRole)
+    box.addButton(i18n.t("Quit"), QMessageBox.ButtonRole.RejectRole)
     box.exec()
     if box.clickedButton() is fresh:
         paths.LOCATION.unlink(missing_ok=True)
@@ -95,6 +98,8 @@ def main():
     app.setApplicationName(TITLE)
     app.setWindowIcon(QIcon(str(paths.ICON)))
     app.setQuitOnLastWindowClosed(False)
+    localization.use(settings.read(paths.SETTINGS).get("language", "system")
+                     if not paths.home_missing() else "system")
     # The theme is chosen before any window exists, so everything is built in its colours
     theme.use(settings.read(paths.SETTINGS).get("theme") if not paths.home_missing() else None)
     widgets.refresh_colors()

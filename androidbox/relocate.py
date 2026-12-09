@@ -5,6 +5,7 @@ import shutil
 import stat
 from pathlib import Path
 
+from . import i18n
 from . import paths
 
 CHUNK = 1 << 22
@@ -38,16 +39,18 @@ def move(parent, progress):
     source = paths.HOME
     target = target_for(parent)
     if target == source:
-        raise RuntimeError("Androidbox already keeps its files there")
+        raise RuntimeError(i18n.t("Androidbox already keeps its files there"))
     if target.is_relative_to(source):
-        raise RuntimeError("Pick a folder outside the current Androidbox folder")
+        raise RuntimeError(i18n.t("Pick a folder outside the current Androidbox folder"))
     if target.exists() and any(child.name not in KEPT_IN_DEFAULT for child in target.iterdir()):
-        raise RuntimeError(f"{target} already has files in it. Pick an empty folder")
+        raise RuntimeError(i18n.t('{target} already has files in it. Pick an empty folder').format(target=target))
     files = files_to_move(source)
     total = sum(path.stat().st_size for path in files) or 1
     free = shutil.disk_usage(target.parent if target.parent.exists() else Path(target.anchor)).free
     if free < total * 1.02:
-        raise RuntimeError(f"That drive has {free / 1e9:.1f} GB free and Androidbox needs {total / 1e9:.1f} GB")
+        raise RuntimeError(i18n.t('That drive has {value:.1f} GB free and Androidbox needs {value2:.1f} GB').format(
+                value=free / 1e9,
+                value2=total / 1e9))
     done = 0
     try:
         for path in files:

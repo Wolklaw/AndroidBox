@@ -5,6 +5,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from . import i18n
 from . import paths
 
 DEFAULT = "Default"
@@ -138,9 +139,9 @@ def unique(name):
 def valid(name, ignoring=None):
     name = clean(name)
     if not name:
-        raise ValueError("Give the profile a name")
+        raise ValueError(i18n.t("Give the profile a name"))
     if taken(name) and name.lower() != (ignoring or "").lower():
-        raise ValueError(f"A profile called {name} already exists")
+        raise ValueError(i18n.t('A profile called {name} already exists').format(name=name))
     return name
 
 
@@ -169,7 +170,7 @@ def rename(old, new):
 
 def delete(name):
     if len(names()) < 2:
-        raise ValueError("Keep at least one profile")
+        raise ValueError(i18n.t("Keep at least one profile"))
     was_active = active() == name
     shutil.rmtree(folder(name))
     if was_active:
@@ -217,7 +218,7 @@ def presets(name=None):
 def save_preset(name, instance):
     name = name.strip()[:NAME_LIMIT].strip()
     if not name:
-        raise ValueError("Give the preset a name")
+        raise ValueError(i18n.t("Give the preset a name"))
     values = {"name": name, **{key: getattr(instance, key) for key in PRESET_FIELDS}}
     kept = [preset for preset in presets() if preset["name"].lower() != name.lower()]
     write_json(folder() / "presets.json", [*kept, values])
@@ -241,13 +242,13 @@ def import_profile(file):
     try:
         archive = zipfile.ZipFile(file)
     except (zipfile.BadZipFile, OSError):
-        raise ValueError("This file isn't an Androidbox profile") from None
+        raise ValueError(i18n.t("This file isn't an Androidbox profile")) from None
     with archive:
         try:
             header = json.loads(archive.read("profile.json"))
             name = unique(str(header.get("name", "")) or Path(file).stem)
         except (KeyError, ValueError, AttributeError):
-            raise ValueError("This file isn't an Androidbox profile") from None
+            raise ValueError(i18n.t("This file isn't an Androidbox profile")) from None
         target = folder(name)
         target.mkdir(parents=True)
         base = target.resolve()
@@ -257,7 +258,7 @@ def import_profile(file):
                     continue
                 destination = (base / member.filename[len("profile/"):]).resolve()
                 if not destination.is_relative_to(base):
-                    raise ValueError("This profile contains unsafe file paths")
+                    raise ValueError(i18n.t("This profile contains unsafe file paths"))
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(archive.read(member))
         except Exception:

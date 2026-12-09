@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QComboBox, QDoubleSpinBox, QFra
                                QKeySequenceEdit, QLabel, QLineEdit, QMenu, QPlainTextEdit, QScrollArea, QSizePolicy,
                                QStackedWidget, QToolButton, QVBoxLayout, QWidget)
 
+from .. import i18n
+from . import localization
 from .. import VERSION, claude, diagnostics, gamelist, installer, instances, keymap, macros, native, paths, profiles, system, vision
 from .controller import plural, volume_text
 from .inspector import Inspector
@@ -21,9 +23,9 @@ from .widgets import (Modal, Toggle, avatar, button, card, column, confirm, divi
 
 MODIFIER_KEY = "Win" if native.WINDOWS else "Super"
 LINUX_SHORTCUTS = "" if native.WINDOWS else (
-    " Your desktop may ask you to allow it first. On desktops without a way for programs to listen for shortcuts, "
-    "it needs you in the input group.")
-STATES = {"on": "Running", "booting": "Starting…", "stopping": "Shutting down…", "crashed": "Stopped unexpectedly"}
+    i18n.t(" Your desktop may ask you to allow it first. On desktops without a way for programs to listen for shortcuts, "
+    "it needs you in the input group."))
+STATES = {"on": i18n.t("Running"), "booting": i18n.t("Starting…"), "stopping": i18n.t("Shutting down…"), "crashed": i18n.t("Stopped unexpectedly")}
 
 
 class Bar(QWidget):
@@ -78,7 +80,7 @@ class Progress(Modal):
         self.open()
 
     def update_progress(self, text, fraction):
-        self.status.setText(text)
+        localization.set_text(self.status, text)
         self.bar.set_fraction(fraction)
 
     def done(self, title, text):
@@ -139,7 +141,9 @@ def setting(title, text, control):
     layout.setSpacing(24)
     layout.addWidget(words, 1)
     layout.addWidget(control, 0, Qt.AlignmentFlag.AlignVCenter)
+    line.search_words = (title, text)
     line.setProperty("search", f"{title} {text}".lower())
+    line.search_title = title
     line.setProperty("title", title)
     return line
 
@@ -169,7 +173,7 @@ class ScrollSafeComboBox(QComboBox):
 def choice(options, current):
     combo = ScrollSafeComboBox()
     for text, value in options:
-        combo.addItem(text, value)
+        localization.add_item(combo, text, value)
     combo.setCurrentIndex(max(0, combo.findData(current)))
     combo.setMinimumWidth(220)
     combo.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -184,13 +188,13 @@ def show_text(parent, title, text):
     styled(page, lambda widget: widget.setStyleSheet(
         f"background: {COLORS['input']}; border: none; border-radius: 8px; padding: 8px;"))
     modal.add(page)
-    modal.action("Close")
+    modal.action(i18n.t("Close"))
     return modal.open()
 
 
 def menu_button(actions):
     more = QToolButton()
-    more.setText(ICONS["more"])
+    localization.set_text(more, ICONS["more"])
     more.setFixedSize(34, 34)
     more.setCursor(Qt.CursorShape.PointingHandCursor)
     more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -205,7 +209,7 @@ def menu_button(actions):
         if text is None:
             menu.addSeparator()
         else:
-            menu.addAction(text, action)
+            localization.add_action(menu, text, action)
     more.setMenu(menu)
     return more
 
@@ -252,31 +256,31 @@ class StateView(QWidget):
             self.actions.takeAt(0).widget().deleteLater()
         state = controller.state
         if popped:
-            title, text = "Open in its own window", f"{controller.instance.name} is showing in a separate window."
+            title, text = i18n.t("Open in its own window"), i18n.t('{name} is showing in a separate window.').format(name=controller.instance.name)
         elif state == "booting":
-            title, text = "Starting Android…", "This takes a few seconds, or up to a minute on the very first start."
+            title, text = i18n.t("Starting Android…"), i18n.t("This takes a few seconds, or up to a minute on the very first start.")
         elif state == "stopping":
-            title, text = "Shutting down…", "Android is saving its state so it resumes quickly next time."
+            title, text = i18n.t("Shutting down…"), i18n.t("Android is saving its state so it resumes quickly next time.")
         elif state == "crashed" and controller.boot_failed:
-            title, text = "Android didn't finish starting", ("It was still starting after several minutes, so "
+            title, text = i18n.t("Android didn't finish starting"), (i18n.t("It was still starting after several minutes, so "
                                                              "Androidbox stopped it. Save diagnostics and attach "
-                                                             "them to an issue on GitHub so it can be looked into.")
+                                                             "them to an issue on GitHub so it can be looked into."))
             reason = self.crash_reason(controller.instance)
             if reason:
-                text = f"{reason[0]}. {reason[1]}"
+                text = i18n.t("{title}. {advice}").format(title=i18n.t(reason[0]), advice=i18n.t(reason[1]))
         elif state == "crashed":
-            title, text = "Android stopped unexpectedly", "The log may say why. Starting again usually fixes it."
+            title, text = i18n.t("Android stopped unexpectedly"), i18n.t("The log may say why. Starting again usually fixes it.")
             reason = self.crash_reason(controller.instance)
             if reason:
-                text = f"{reason[0]}. {reason[1]}"
+                text = i18n.t("{title}. {advice}").format(title=i18n.t(reason[0]), advice=i18n.t(reason[1]))
         elif state == "on":
-            title, text = "Connecting…", "Android is running. Connecting to its screen."
+            title, text = i18n.t("Connecting…"), i18n.t("Android is running. Connecting to its screen.")
         else:
-            title, text = "Android is off", "Start it to use your apps and games. Drop APK files here to install them."
-        self.title.setText(title)
-        self.text.setText(text)
+            title, text = i18n.t("Android is off"), i18n.t("Start it to use your apps and games. Drop APK files here to install them.")
+        localization.set_text(self.title, title)
+        localization.set_text(self.text, text)
         # A different tip each day, only where there is room for one
-        self.tip.setText(f"Tip: {TIPS[time.localtime().tm_yday % len(TIPS)]}" if state in ("off", "crashed")
+        localization.set_text(self.tip, i18n.t('Tip: {value}').format(value=TIPS[time.localtime().tm_yday % len(TIPS)]) if state in ("off", "crashed")
                          and not popped else "")
         busy = state in ("booting", "stopping", "on") and not popped
         self.bar.setVisible(busy)
@@ -286,12 +290,12 @@ class StateView(QWidget):
             self.bar.timer.stop()
         recolor(self.badge, "danger" if state == "crashed" and not popped else "surface")
         if popped:
-            self.actions.addWidget(button("Bring it back", self.host.toggle_popout, size="large"))
+            self.actions.addWidget(button(i18n.t("Bring it back"), self.host.toggle_popout, size="large"))
         elif state in ("off", "crashed"):
-            self.actions.addWidget(button("Start Android", controller.start, size="large"))
+            self.actions.addWidget(button(i18n.t("Start Android"), controller.start, size="large"))
         if state == "crashed" and not popped:
-            self.actions.addWidget(button("Open log", controller.open_log, kind="secondary", size="large"))
-            self.actions.addWidget(button("Save diagnostics", lambda: self.host.collect_diagnostics(controller),
+            self.actions.addWidget(button(i18n.t("Open log"), controller.open_log, kind="secondary", size="large"))
+            self.actions.addWidget(button(i18n.t("Save diagnostics"), lambda: self.host.collect_diagnostics(controller),
                                           kind="secondary", size="large"))
 
 
@@ -372,70 +376,69 @@ class ControlsPage(Page):
     def refresh(self, controller):
         self.clear()
         prefs = self.host.prefs
-        self.intro("Game controls", "Play with a keyboard, mouse or controller. Place controls on the screen and "
-                                    "Androidbox touches there for you. Every game keeps its own layout.")
+        self.intro(i18n.t("Game controls"), i18n.t("Play with a keyboard, mouse or controller. Place controls on the screen and "
+                                    "Androidbox touches there for you. Every game keeps its own layout."))
         package = controller.package if controller.on else None
         controls = keymap.load(package) if package else []
-        current = label(package or "Start Android and open a game to set up its controls.",
+        current = label(package or i18n.t("Start Android and open a game to set up its controls."),
                         "Subheading" if package else "Muted", wrap=True)
-        edit = button("Edit on screen", self.host.edit_controls)
+        edit = button(i18n.t("Edit on screen"), self.host.edit_controls)
         edit.setEnabled(bool(package))
-        clear = button("Clear", lambda: self.clear_controls(package), kind="secondary")
+        clear = button(i18n.t("Clear"), lambda: self.clear_controls(package), kind="secondary")
         clear.setEnabled(bool(controls))
-        load = button("Import…", lambda: self.host.import_controls(package), kind="secondary")
+        load = button(i18n.t("Import…"), lambda: self.host.import_controls(package), kind="secondary")
         load.setEnabled(bool(package))
-        share = button("Export…", lambda: self.host.export_controls(package), kind="secondary")
+        share = button(i18n.t("Export…"), lambda: self.host.export_controls(package), kind="secondary")
         share.setEnabled(bool(controls))
-        starters = button("Starter layouts", kind="secondary")
+        starters = button(i18n.t("Starter layouts"), kind="secondary")
         starters.setEnabled(bool(package))
         starter_menu = QMenu(starters)
         listed = gamelist.entry(package) if package and self.host.prefs["game_list"] else None
         if listed and listed.get("controls"):
-            starter_menu.addAction(f"From the game list  ·  {plural(len(listed['controls']), 'control')}",
-                                   lambda: self.host.use_game_setup(None, package))
+            localization.add_action(starter_menu, i18n.t('From the game list  ·  {value}').format(value=plural(len(listed['controls']), 'control')), lambda: self.host.use_game_setup(None, package))
             starter_menu.addSeparator()
         for name, (what, _) in keymap.TEMPLATES.items():
-            starter_menu.addAction(f"{name}  ·  {what}", lambda n=name: self.host.apply_template(package, n))
+            localization.add_action(starter_menu, i18n.t("{name}  ·  {what}").format(name=i18n.t(name), what=i18n.t(what)), lambda n=name: self.host.apply_template(package, n))
         starters.setMenu(starter_menu)
-        hint = [label(f"The game list has a layout for {listed['name']}. Use it from Starter layouts.", "Muted",
+        hint = [label(i18n.t('The game list has a layout for {value}. Use it from Starter layouts.').format(value=listed['name']), "Muted",
                       wrap=True)] if listed and listed.get("controls") else []
-        self.add(card(label("Current app", "Section"), current, *hint, row(edit, clear, None, starters, load, share)))
+        self.add(card(label(i18n.t("Current app"), "Section"), current, *hint, row(edit, clear, None, starters, load, share)))
 
         enabled = Toggle(prefs["game_controls"])
         enabled.toggled.connect(lambda on: self.host.set_pref("game_controls", on))
         hints = Toggle(prefs["show_hints"])
         hints.toggled.connect(lambda on: self.host.set_pref("show_hints", on))
-        self.add(card(setting("Use game controls", "Turn this off to type normally in games that have controls.",
+        self.add(card(setting(i18n.t("Use game controls"), i18n.t("Turn this off to type normally in games that have controls."),
                               enabled), divider(),
-                      setting("Show key hints", "Draw your controls on top of the game.", hints)))
+                      setting(i18n.t("Show key hints"), i18n.t("Draw your controls on top of the game."), hints)))
 
         if controls:
-            rows = [label("This game", "Section")]
+            rows = [label(i18n.t("This game"), "Section")]
             rows += [pair(control.label(), control.describe()) for control in controls]
             self.add(card(*rows, spacing=8))
 
-        kinds = [("Tap", "Click the screen while editing, then press a key or controller button"),
-                 ("Joystick", "Moves with WASD, the D-pad or the left stick. Select it and press four keys to "
-                              "rebind"),
-                 ("Aim", "Shooter mode: its key locks the mouse, and moving the mouse turns the camera"),
-                 ("Look", "Like Aim, but only while you hold its key"),
-                 ("Fire and Scope", "Taps for the left and right mouse buttons while aiming"),
-                 ("Skill", "MOBA casting: hold the key, point with the mouse, release to cast"),
-                 ("Turbo", "Hold the key to tap the same spot rapidly"),
-                 ("Hold", "Press once to hold a spot down, again to let go. For sprint and auto-run"),
-                 ("Swipe", "One key performs a drag along an arrow you place"),
-                 ("Tilt", "Keys tip the device, like steering a wheel. For racing games. The left stick tilts too"),
-                 ("Macro", "One key plays a macro you recorded, and stops it if you press it again"),
-                 ("Zoom", "Hold Ctrl and scroll to pinch in and out, no setup needed")]
-        rows = [label("Controls you can add", "Section")]
+        kinds = [(i18n.t("Tap"), i18n.t("Click the screen while editing, then press a key or controller button")),
+                 (i18n.t("Joystick"), i18n.t("Moves with WASD, the D-pad or the left stick. Select it and press four keys to "
+                              "rebind")),
+                 (i18n.t("Aim"), i18n.t("Shooter mode: its key locks the mouse, and moving the mouse turns the camera")),
+                 (i18n.t("Look"), i18n.t("Like Aim, but only while you hold its key")),
+                 (i18n.t("Fire and Scope"), i18n.t("Taps for the left and right mouse buttons while aiming")),
+                 (i18n.t("Skill"), i18n.t("MOBA casting: hold the key, point with the mouse, release to cast")),
+                 (i18n.t("Turbo"), i18n.t("Hold the key to tap the same spot rapidly")),
+                 (i18n.t("Hold"), i18n.t("Press once to hold a spot down, again to let go. For sprint and auto-run")),
+                 (i18n.t("Swipe"), i18n.t("One key performs a drag along an arrow you place")),
+                 (i18n.t("Tilt"), i18n.t("Keys tip the device, like steering a wheel. For racing games. The left stick tilts too")),
+                 (i18n.t("Macro"), i18n.t("One key plays a macro you recorded, and stops it if you press it again")),
+                 (i18n.t("Zoom"), i18n.t("Hold Ctrl and scroll to pinch in and out, no setup needed"))]
+        rows = [label(i18n.t("Controls you can add"), "Section")]
         rows += [pair(name, what) for name, what in kinds]
         self.add(card(*rows, spacing=8))
 
-        tips = ["Left-click taps, drag swipes, the scroll wheel scrolls",
-                "Right-click goes Back, middle-click goes Home",
-                "Controllers navigate Android too: A is Enter, B is Back, Start is Home",
-                "Drop APK or XAPK files on the screen to install them"]
-        self.add(card(label("Mouse, keyboard and controller", "Section"),
+        tips = [i18n.t("Left-click taps, drag swipes, the scroll wheel scrolls"),
+                i18n.t("Right-click goes Back, middle-click goes Home"),
+                i18n.t("Controllers navigate Android too: A is Enter, B is Back, Start is Home"),
+                i18n.t("Drop APK or XAPK files on the screen to install them")]
+        self.add(card(label(i18n.t("Mouse, keyboard and controller"), "Section"),
                       *[label(f"•  {tip}", "Muted") for tip in tips], spacing=6))
 
     def clear_controls(self, package):
@@ -450,18 +453,18 @@ class MacrosPage(Page):
 
     def refresh(self, controller):
         self.clear()
-        self.intro("Macros", "Record taps, swipes and key presses once, then replay them as often as you like. "
-                             "Macros belong to your profile, so they follow it to every instance and PC.")
+        self.intro(i18n.t("Macros"), i18n.t("Record taps, swipes and key presses once, then replay them as often as you like. "
+                             "Macros belong to your profile, so they follow it to every instance and PC."))
         if controller.recording_macro:
-            record = button("Stop recording", self.host.toggle_macro, kind="danger")
+            record = button(i18n.t("Stop recording"), self.host.toggle_macro, kind="danger")
         else:
-            record = button("Record a macro", self.host.record_macro)
+            record = button(i18n.t("Record a macro"), self.host.record_macro)
         self.add(row(record, None))
         saved = macros.load()
         if not saved:
-            self.add(card(label("No macros yet. Record one, and it shows up here.", "Muted")))
+            self.add(card(label(i18n.t("No macros yet. Record one, and it shows up here."), "Muted")))
             return
-        rows = [label("Saved", "Section")]
+        rows = [label(i18n.t("Saved"), "Section")]
         for number, macro in enumerate(saved):
             if number:
                 rows.append(divider())
@@ -481,21 +484,24 @@ class MacrosPage(Page):
         title.editingFinished.connect(rename)
         display = macro.get("display")
         size = f" · {display[0]}×{display[1]}" if display else ""
-        stats = label(f"{macro['duration']:.1f} seconds · {len(macro['events'])} actions{size}", "Small")
+        stats = label(i18n.t('{value:.1f} seconds · {value2} actions{size}').format(
+                value=macro['duration'],
+                value2=len(macro['events']),
+                size=size), "Small")
         if controller.playing == name:
-            actions = [button("Stop", controller.stop_macro, kind="danger")]
+            actions = [button(i18n.t("Stop"), controller.stop_macro, kind="danger")]
         else:
-            actions = [button("Play", lambda: self.play(controller, macro))]
-        actions.append(button("Edit steps", lambda: MacroEditor(self.host.dialog_parent(), controller, name).open(),
+            actions = [button(i18n.t("Play"), lambda: self.play(controller, macro))]
+        actions.append(button(i18n.t("Edit steps"), lambda: MacroEditor(self.host.dialog_parent(), controller, name).open(),
                               kind="secondary"))
-        actions.append(button("Delete", lambda: self.delete(controller, name), kind="secondary"))
+        actions.append(button(i18n.t("Delete"), lambda: self.delete(controller, name), kind="secondary"))
         speed = choice([(f"{value:g}×", value) for value in macros.SPEEDS], macro.get("speed", 1.0))
         speed.setMinimumWidth(90)
         speed.currentIndexChanged.connect(lambda: controller.update_macro(name, speed=speed.currentData()))
-        repeat = choice([(text, count) for count, text in macros.LOOPS], macro.get("loops", 1))
+        repeat = choice([(i18n.t(text), count) for count, text in macros.LOOPS], macro.get("loops", 1))
         repeat.setMinimumWidth(150)
         repeat.currentIndexChanged.connect(lambda: controller.update_macro(name, loops=repeat.currentData()))
-        wait = choice([(f"{gap:g} s" if gap else "No wait", gap) for gap in macros.GAPS], macro.get("gap", 0.3))
+        wait = choice([(i18n.t("{gap:g} s").format(gap=gap) if gap else i18n.t("No wait"), gap) for gap in macros.GAPS], macro.get("gap", 0.3))
         wait.setMinimumWidth(110)
         wait.currentIndexChanged.connect(lambda: controller.update_macro(name, gap=wait.currentData()))
         hotkey = QKeySequenceEdit(QKeySequence(macro.get("hotkey", "")))
@@ -505,11 +511,13 @@ class MacrosPage(Page):
         hotkey.editingFinished.connect(lambda: self.set_hotkey(controller, name, hotkey.keySequence().toString()))
         anywhere = Toggle(macro.get("global", False))
         anywhere.toggled.connect(lambda on: self.set_anywhere(controller, name, on))
-        how = row(label("Speed", "Small"), speed, label("Repeat", "Small"), repeat, label("Wait between", "Small"),
+        how = row(label(i18n.t("Speed"), "Small"), speed, label(i18n.t("Repeat"), "Small"), repeat, label(i18n.t("Wait between"), "Small"),
                   wait, None, spacing=10)
-        keys = row(label("Hotkey", "Small"), hotkey, label("Works in any program", "Small"), anywhere, None, spacing=10)
-        hint = label("Press the hotkey on the screen to play or stop. To use it from any program, turn on Works in "
-                     f"any program and include Ctrl, Alt, Shift or {MODIFIER_KEY}, like Ctrl+1.", "Small", wrap=True)
+        keys = row(label(i18n.t("Hotkey"), "Small"), hotkey, label(i18n.t("Works in any program"), "Small"), anywhere, None, spacing=10)
+        hint = label(i18n.t(
+                'Press the hotkey on the screen to play or stop. To use it from any program, turn on Works in '
+                'any program and include Ctrl, Alt, Shift or {MODIFIER_KEY}, like Ctrl+1.').format(
+                MODIFIER_KEY=MODIFIER_KEY), "Small", wrap=True)
         return column(row(column(title, stats, spacing=4), None, *actions), how, keys, hint, spacing=8)
 
     def set_hotkey(self, controller, name, text):
@@ -530,18 +538,26 @@ class MacrosPage(Page):
 
 
 TIPS = [
-    "Press Ctrl+K to search every page, setting, action and saved state.",
-    "Save the state of an instance before a risky level, and come back to it in a few seconds.",
-    "Keep a game running: Androidbox opens it again if it closes or crashes.",
-    "Drop an APK, XAPK or APKS file on this window to install it.",
-    "Open an instance in its own window, or tile several side by side from All instances.",
-    "Record a macro with Ctrl+Shift+M and give it a hotkey that works in any program.",
-    "Slow an instance's network to 3G or EDGE to see how an app copes with a bad signal.",
-    "Each game keeps its own controls, and its own frame rate if you give it one.",
+    i18n.t("Press Ctrl+K to search every page, setting, action and saved state."),
+    i18n.t("Save the state of an instance before a risky level, and come back to it in a few seconds."),
+    i18n.t("Keep a game running: Androidbox opens it again if it closes or crashes."),
+    i18n.t("Drop an APK, XAPK or APKS file on this window to install it."),
+    i18n.t("Open an instance in its own window, or tile several side by side from All instances."),
+    i18n.t("Record a macro with Ctrl+Shift+M and give it a hotkey that works in any program."),
+    i18n.t("Slow an instance's network to 3G or EDGE to see how an app copes with a bad signal."),
+    i18n.t("Each game keeps its own controls, and its own frame rate if you give it one."),
 ]
 
 # Shorter names for the jump chips, so the whole row fits
-CHIP_NAMES = {"Saved states": "States", "Troubleshooting": "Fixes", "Danger zone": "Danger"}
+CHIP_NAMES = {
+    "Saved states": i18n.p("settings shortcut", "States"),
+    "Troubleshooting": i18n.p("settings shortcut", "Fixes"),
+    "Danger zone": i18n.p("settings shortcut", "Danger"),
+    "Performance": i18n.p("settings shortcut", "Performance"),
+    "Extras": i18n.p("settings shortcut", "Extras"),
+    "Automation": i18n.p("settings shortcut", "Automation"),
+    "Keep": i18n.p("settings shortcut", "Keep"),
+}
 
 
 class SettingsPage(Page):
@@ -557,23 +573,23 @@ class SettingsPage(Page):
             frame = self.body.itemAt(index).widget()
             heading = frame.findChild(QLabel, "Section") if frame and frame.objectName() == "Card" else None
             if heading:
-                self.sections.append((heading.text(), frame))
+                self.sections.append((localization.source(heading), frame))
         box = QLineEdit()
-        box.setPlaceholderText("Search settings")
+        localization.set_text(box, i18n.t("Search settings"), 'setPlaceholderText')
         box.setClearButtonEnabled(True)
         box.textChanged.connect(self.filter)
         self.box = box
-        chips = [button(CHIP_NAMES.get(name, name), lambda _=False, frame=frame: self.ensureWidgetVisible(frame, 0, 16),
+        chips = [button(CHIP_NAMES.get(name.source if isinstance(name, i18n.Message) else name, name), lambda _=False, frame=frame: self.ensureWidgetVisible(frame, 0, 16),
                         kind="chip") for name, frame in self.sections]
         self.chips = column(box, row(*chips, None, spacing=6), spacing=10)
         self.body.insertWidget(2, self.chips)
 
     def search(self, text):
-        self.box.setText(text)
+        localization.set_text(self.box, text)
         self.verticalScrollBar().setValue(0)
 
     def titles(self):
-        return [widget.property("title") for _, frame in self.sections
+        return [getattr(widget, "search_title", widget.property("title")) for _, frame in self.sections
                 for widget in frame.findChildren(QWidget) if widget.property("title")]
 
     def filter(self, text):
@@ -595,30 +611,35 @@ class SettingsPage(Page):
         self.clear()
         host = self.host
         instance = controller.instance
-        self.intro("Settings", f"Settings for {instance.name}, which runs {instance.android}. Hardware changes "
-                               "apply the next time it starts.")
+        self.intro(i18n.t("Settings"), i18n.t(
+                'Settings for {name}, which runs {android}. Hardware changes apply the next time it starts.').format(
+                name=instance.name,
+                android=i18n.t(instance.android)))
 
         name = QLineEdit(instance.name)
         name.setMaxLength(32)
         name.editingFinished.connect(lambda: host.rename(controller, name.text()))
-        self.add(card(label("Name", "Section"), name))
+        self.add(card(label(i18n.t("Name"), "Section"), name))
         if instance.real:
             self.phone_settings(controller)
             return
 
-        cores = choice([(f"{count} cores", count) for count in system.core_options(instance.cores)], instance.cores)
-        memory = choice([(f"{size // 1024} GB" if size % 1024 == 0 else f"{size / 1024:.1f} GB", size)
+        cores = choice([(i18n.n("{count} core", "{count} cores", count), count) for count in system.core_options(instance.cores)], instance.cores)
+        memory = choice([(i18n.t("{size} GB").format(size=size // 1024) if size % 1024 == 0 else i18n.t("{size:.1f} GB").format(size=size / 1024), size)
                          for size in system.memory_options(instance.ram)], instance.ram)
-        shown = [(f"{preset}  ·  {width}×{height}", preset)
+        shown = [(i18n.t("{preset}  ·  {width}×{height}").format(preset=i18n.t(preset), width=width, height=height), preset)
                  for preset, (width, height, _) in instances.RESOLUTIONS.items()]
         if instance.resolution == "Custom":
-            shown.append((f"Custom  ·  {instance.width}×{instance.height}  ·  {instance.density} dpi", "Custom"))
-        display = choice([*shown, ("Custom…", "custom")], instance.resolution)
+            shown.append((i18n.t('Custom  ·  {width}×{height}  ·  {density} dpi').format(
+                    width=instance.width,
+                    height=instance.height,
+                    density=instance.density), "Custom"))
+        display = choice([*shown, (i18n.t("Custom…"), "custom")], instance.resolution)
         rate = choice([(f"{fps} FPS", fps) for fps in instances.FRAME_RATES], instance.fps)
-        graphics = choice([(name, key) for key, name in instances.GPU_MODES.items()], instance.gpu_mode)
-        disk = choice([(f"{size} GB", size) for size in sorted({*instances.DISK_SIZES, instance.disk})], instance.disk)
+        graphics = choice([(i18n.t(name), key) for key, name in instances.GPU_MODES.items()], instance.gpu_mode)
+        disk = choice([(i18n.t("{size} GB").format(size=size), size) for size in sorted({*instances.DISK_SIZES, instance.disk})], instance.disk)
         limits = sorted({*instances.CPU_LIMITS, instance.cpu_limit} - {0})
-        limit = choice([("No limit", 0), *((f"{percent}% of this PC", percent) for percent in limits)],
+        limit = choice([(i18n.t("No limit"), 0), *((i18n.t('{percent}% of this PC').format(percent=percent), percent) for percent in limits)],
                        instance.cpu_limit)
         limit.currentIndexChanged.connect(lambda: controller.set_cpu_limit(limit.currentData()))
         cores.currentIndexChanged.connect(lambda: host.set_hardware(controller, cores=cores.currentData()))
@@ -629,23 +650,23 @@ class SettingsPage(Page):
         disk.currentIndexChanged.connect(lambda: host.set_storage(controller, disk.currentData()))
         restart = []
         if controller.state in ("on", "booting"):
-            restart = [divider(), row(label("Restart Android to use new hardware settings.", "Muted"), None,
-                                      button("Restart", controller.restart, kind="secondary"))]
+            restart = [divider(), row(label(i18n.t("Restart Android to use new hardware settings."), "Muted"), None,
+                                      button(i18n.t("Restart"), controller.restart, kind="secondary"))]
         notes = [label(note, "Muted", wrap=True) for note in instances.hardware_warnings(
             instance, host.instances, system.host_memory(), system.free_gigabytes(instance.folder))]
-        self.add(card(label("Performance", "Section"), *notes,
-                      setting("Processor", "More cores help heavy games.", cores), divider(),
-                      setting("Processor limit", "The most of your PC's processor this instance may use, so "
+        self.add(card(label(i18n.t("Performance"), "Section"), *notes,
+                      setting(i18n.t("Processor"), i18n.t("More cores help heavy games."), cores), divider(),
+                      setting(i18n.t("Processor limit"), i18n.t("The most of your PC's processor this instance may use, so "
                                                  "several running together leave room for everything else. "
-                                                 "Applies right away.", limit), divider(),
-                      setting("Memory", "4 GB suits most apps and games.", memory), divider(),
-                      setting("Display", "Tablet runs in landscape, which most games prefer.", display), divider(),
-                      setting("Frame rate", "Higher is smoother in games that support it, and uses more power.",
+                                                 "Applies right away."), limit), divider(),
+                      setting(i18n.t("Memory"), i18n.t("4 GB suits most apps and games."), memory), divider(),
+                      setting(i18n.t("Display"), i18n.t("Tablet runs in landscape, which most games prefer."), display), divider(),
+                      setting(i18n.t("Frame rate"), i18n.t("Higher is smoother in games that support it, and uses more power."),
                               rate), divider(),
-                      setting("Graphics", "Your graphics card is fastest. If Android crashes while starting, try "
-                                          "Automatic, then Software.", graphics), divider(),
-                      setting("Storage", "Room for apps and games. Big games need 64 GB or more. Changing it erases "
-                                         "this instance's apps and data.", disk), *restart))
+                      setting(i18n.t("Graphics"), i18n.t("Your graphics card is fastest. If Android crashes while starting, try "
+                                          "Automatic, then Software."), graphics), divider(),
+                      setting(i18n.t("Storage"), i18n.t("Room for apps and games. Big games need 64 GB or more. Changing it erases "
+                                         "this instance's apps and data."), disk), *restart))
 
         eco = Toggle(instance.eco)
         eco.toggled.connect(controller.set_eco)
@@ -657,114 +678,117 @@ class SettingsPage(Page):
         webcam.toggled.connect(lambda on: host.set_hardware(controller, camera=on))
         ads = Toggle(instance.block_ads)
         ads.toggled.connect(controller.set_block_ads)
-        browser = button("Set up", lambda: host.set_up_browser(controller), kind="secondary")
+        browser = button(i18n.t("Set up"), lambda: host.set_up_browser(controller), kind="secondary")
         proxy = QLineEdit(instance.proxy)
-        proxy.setPlaceholderText("host:port or socks5://host:port")
+        localization.set_text(proxy, "host:port or socks5://host:port", 'setPlaceholderText')
         proxy.setMaximumWidth(260)
         proxy.editingFinished.connect(lambda: host.set_hardware(controller, proxy=proxy.text().strip()))
-        proxy_test = button("Test", lambda: host.test_proxy(proxy.text().strip()), kind="secondary")
+        proxy_test = button(i18n.t("Test"), lambda: host.test_proxy(proxy.text().strip()), kind="secondary")
         proxy_box = row(proxy, proxy_test)
-        network = choice([(label_, key) for key, (label_, _, _) in instances.NETWORK_PROFILES.items()],
+        network = choice([(i18n.t(label_), key) for key, (label_, _, _) in instances.NETWORK_PROFILES.items()],
                          instance.network)
         network.currentIndexChanged.connect(lambda: controller.set_network(network.currentData()))
-        self.add(card(label("Extras", "Section"),
-                      setting("Eco mode", "Draws fewer frames and lowers Android's CPU priority. Good for "
-                                          "idle games running in the background.", eco), divider(),
-                      setting("Mute", "Silences this instance's media and notification sounds, so a game in the "
-                                     f"background stays quiet. {volume_text(controller.volume)}."
-                              if controller.on and controller.volume else
+        self.add(card(label(i18n.t("Extras"), "Section"),
+                      setting(i18n.t("Eco mode"), i18n.t("Draws fewer frames and lowers Android's CPU priority. Good for "
+                                          "idle games running in the background."), eco), divider(),
+                      setting(i18n.t("Mute"), i18n.t(
                               "Silences this instance's media and notification sounds, so a game in the "
-                              "background stays quiet.", muted), divider(),
-                      setting("Start with Androidbox", "Starts this instance whenever Androidbox opens, including "
-                                                       f"when {system.SIGN_IN_NAME} starts it.", autostart), divider(),
-                      setting("Webcam", "Lets Android apps use your PC's webcam as their camera. Applies the "
-                                        "next time Android starts.", webcam), divider(),
-                      setting("Block ads", "Blocks ad networks inside apps and games. It can't remove ads that "
-                                           "come from the same servers as the content, like YouTube's.", ads),
+                              'background stays quiet. {value}.').format(
+                              value=volume_text(controller.volume))
+                              if controller.on and controller.volume else
+                              i18n.t("Silences this instance's media and notification sounds, so a game in the "
+                              "background stays quiet."), muted), divider(),
+                      setting(i18n.t("Start with Androidbox"), i18n.t(
+                              'Starts this instance whenever Androidbox opens, including when {SIGN_IN_NAME} '
+                              'starts it.').format(
+                              SIGN_IN_NAME=i18n.t(system.SIGN_IN_NAME)), autostart), divider(),
+                      setting(i18n.t("Webcam"), i18n.t("Lets Android apps use your PC's webcam as their camera. Applies the "
+                                        "next time Android starts."), webcam), divider(),
+                      setting(i18n.t("Block ads"), i18n.t("Blocks ad networks inside apps and games. It can't remove ads that "
+                                           "come from the same servers as the content, like YouTube's."), ads),
                       divider(),
-                      setting("Ad-free browser", "Installs Firefox and uBlock Origin, which blocks ads on every "
-                                                 "website, YouTube included.", browser), divider(),
-                      setting("Network proxy", "Routes all of this instance's traffic through a proxy: "
+                      setting(i18n.t("Ad-free browser"), i18n.t("Installs Firefox and uBlock Origin, which blocks ads on every "
+                                                 "website, YouTube included."), browser), divider(),
+                      setting(i18n.t("Network proxy"), "Routes all of this instance's traffic through a proxy: "
                                                "host:port or user:pass@host:port for HTTP, or "
                                                "socks5://user:pass@host:port for SOCKS5. "
                                                "Good for giving each instance its own IP. Blank means none. "
                                                "Applies the next time Android starts.",
                               proxy_box), divider(),
-                      setting("Network conditions", "Slows this instance's connection to what a phone would get, "
-                                                    "to see how an app or game copes. Applies right away.",
+                      setting(i18n.t("Network conditions"), i18n.t("Slows this instance's connection to what a phone would get, "
+                                                    "to see how an app or game copes. Applies right away."),
                               network)))
 
         keep = QLineEdit(instance.keep_running)
-        keep.setPlaceholderText("com.example.game")
+        localization.set_text(keep, "com.example.game", 'setPlaceholderText')
         keep.setMaximumWidth(260)
         keep.editingFinished.connect(lambda: host.set_automation(controller, keep_running=keep.text().strip()))
         times = {}
         for key in ("start_at", "stop_at"):
             field = QLineEdit(getattr(instance, key))
-            field.setPlaceholderText("08:30")
+            localization.set_text(field, "08:30", 'setPlaceholderText')
             field.setMaximumWidth(120)
             field.editingFinished.connect(lambda key=key, field=field: host.set_time(controller, key, field.text()))
             times[key] = field
         group = QLineEdit(instance.group)
-        group.setPlaceholderText("Farm")
+        localization.set_text(group, i18n.t("Farm"), 'setPlaceholderText')
         group.setMaxLength(32)
         group.setMaximumWidth(200)
         group.editingFinished.connect(lambda: host.set_group(controller, group.text()))
-        self.add(card(label("Automation", "Section"),
-                      setting("Group", "Instances with the same group start and stop together, from All "
-                                       "instances or with androidbox start --group. Blank means none.", group),
+        self.add(card(label(i18n.t("Automation"), "Section"),
+                      setting(i18n.t("Group"), i18n.t("Instances with the same group start and stop together, from All "
+                                       "instances or with androidbox start --group. Blank means none."), group),
                       divider(),
-                      setting("Keep a game running", "Opens this game again whenever it closes or crashes, which "
+                      setting(i18n.t("Keep a game running"), i18n.t("Opens this game again whenever it closes or crashes, which "
                                                      "suits idle and farming games. Use its package name, shown on "
-                                                     "the Apps page. Blank means off.", keep), divider(),
-                      setting("Start every day at", "Androidbox starts this instance at this time, 24-hour like "
+                                                     "the Apps page. Blank means off."), keep), divider(),
+                      setting(i18n.t("Start every day at"), i18n.t("Androidbox starts this instance at this time, 24-hour like "
                                                     "08:30. It has to be open, in the tray is fine. Blank means "
-                                                    "never.", times["start_at"]), divider(),
-                      setting("Stop every day at", "Shuts this instance down at this time. Blank means never.",
+                                                    "never."), times["start_at"]), divider(),
+                      setting(i18n.t("Stop every day at"), i18n.t("Shuts this instance down at this time. Blank means never."),
                               times["stop_at"])))
 
         saved = controller.emulator.snapshots()
-        states = choice([(name, name) for name in saved] or [("None saved yet", "")], saved[0] if saved else "")
+        states = choice([(name, name) for name in saved] or [(i18n.t("None saved yet"), "")], saved[0] if saved else "")
         states.setEnabled(bool(saved))
-        load = button("Load", lambda: host.load_snapshot(controller, states.currentData()), kind="secondary")
+        load = button(i18n.t("Load"), lambda: host.load_snapshot(controller, states.currentData()), kind="secondary")
         load.setEnabled(bool(saved))
-        remove = button("Delete", lambda: host.delete_snapshot(controller, states.currentData()), kind="secondary")
+        remove = button(i18n.t("Delete"), lambda: host.delete_snapshot(controller, states.currentData()), kind="secondary")
         remove.setEnabled(bool(saved))
-        take = button("Save…", lambda: host.save_snapshot(controller), kind="secondary")
-        self.add(card(label("Saved states", "Section"),
-                      setting("Save the current state", "Keeps this instance exactly as it is, apps, data and "
+        take = button(i18n.t("Save…"), lambda: host.save_snapshot(controller), kind="secondary")
+        self.add(card(label(i18n.t("Saved states"), "Section"),
+                      setting(i18n.t("Save the current state"), i18n.t("Keeps this instance exactly as it is, apps, data and "
                                                         "screen, so you can come back to this moment. Android has "
-                                                        "to be running.", take), divider(),
-                      setting("Go back to a saved state", "Loads one you saved earlier. Anything done since is "
-                                                          "lost.", row(states, load, remove))))
+                                                        "to be running."), take), divider(),
+                      setting(i18n.t("Go back to a saved state"), i18n.t("Loads one you saved earlier. Anything done since is "
+                                                          "lost."), row(states, load, remove))))
 
-        preset = button("Save…", lambda: host.save_preset(controller), kind="secondary")
-        backup = button("Back up", lambda: host.back_up(controller), kind="secondary")
-        self.add(card(label("Keep", "Section"),
-                      setting("Save as a preset", "Keeps this instance's processor, memory, display, frame rate and "
+        preset = button(i18n.t("Save…"), lambda: host.save_preset(controller), kind="secondary")
+        backup = button(i18n.t("Back up"), lambda: host.back_up(controller), kind="secondary")
+        self.add(card(label(i18n.t("Keep"), "Section"),
+                      setting(i18n.t("Save as a preset"), i18n.t("Keeps this instance's processor, memory, display, frame rate and "
                                                   "extras in your profile, so a new instance can start the same way "
-                                                  "on any PC that uses it.", preset), divider(),
-                      setting("Back up this instance", "Saves its apps, data and settings to one file you can "
-                                                       "restore from All instances.", backup)))
+                                                  "on any PC that uses it."), preset), divider(),
+                      setting(i18n.t("Back up this instance"), i18n.t("Saves its apps, data and settings to one file you can "
+                                                       "restore from All instances."), backup)))
 
-        redownload = button("Redownload", lambda: host.redownload_image(controller), kind="secondary")
-        diagnose = button("Save…", lambda: host.collect_diagnostics(controller), kind="secondary")
-        self.add(card(label("Troubleshooting", "Section"),
-                      setting("Diagnostics", "Saves Android's log, this instance's settings and a plain summary of "
+        redownload = button(i18n.t("Redownload"), lambda: host.redownload_image(controller), kind="secondary")
+        diagnose = button(i18n.t("Save…"), lambda: host.collect_diagnostics(controller), kind="secondary")
+        self.add(card(label(i18n.t("Troubleshooting"), "Section"),
+                      setting(i18n.t("Diagnostics"), i18n.t("Saves Android's log, this instance's settings and a plain summary of "
                                              "anything that looks wrong, such as an ARM translator crash, to one "
-                                             "zip. Useful to attach to a bug report.", diagnose), divider(),
-                      setting(f"{instance.android} image", "Gets this instance's Android system image from Google "
+                                             "zip. Useful to attach to a bug report."), diagnose), divider(),
+                      setting(i18n.t("{android} image").format(android=i18n.t(instance.android)), i18n.t("Gets this instance's Android system image from Google "
                                                             "again. Worth trying if Android reports it isn't Play "
-                                                            "Protect certified, or otherwise seems broken.",
+                                                            "Protect certified, or otherwise seems broken."),
                               redownload)))
 
-        reset = button("Factory reset", lambda: confirm(
-            host.dialog_parent(), "Factory reset", f"Erase every app and all data on {instance.name}? "
-            "This can't be undone.", "Erase everything", controller.factory_reset, danger=True), kind="danger")
-        delete = button("Delete instance", lambda: host.delete_instance(controller), kind="danger")
-        self.add(card(label("Danger zone", "Section"),
-                      setting("Factory reset", "Erase all apps and data, like a new phone.", reset), divider(),
-                      setting("Delete instance", "Remove this instance and everything in it.", delete)))
+        reset = button(i18n.t("Factory reset"), lambda: confirm(
+            host.dialog_parent(), i18n.t("Factory reset"), i18n.t("Erase every app and all data on {name}? This can't be undone.").format(name=instance.name), i18n.t("Erase everything"), controller.factory_reset, danger=True), kind="danger")
+        delete = button(i18n.t("Delete instance"), lambda: host.delete_instance(controller), kind="danger")
+        self.add(card(label(i18n.t("Danger zone"), "Section"),
+                      setting(i18n.t("Factory reset"), i18n.t("Erase all apps and data, like a new phone."), reset), divider(),
+                      setting(i18n.t("Delete instance"), i18n.t("Remove this instance and everything in it."), delete)))
         self.add_finder()
 
 
@@ -776,43 +800,48 @@ class SettingsPage(Page):
         autostart = Toggle(instance.autostart)
         autostart.toggled.connect(controller.set_autostart)
         wireless = ":" in instance.device
-        self.add(card(label("Your phone", "Section"),
-                      label(f"Connected over {'Wi-Fi' if wireless else 'USB'} as {instance.device}. Its screen "
-                            f"is {instance.width}×{instance.height}. Start this instance to show the phone here; "
-                            "stopping it only stops showing it, the phone stays on.", "Muted", wrap=True),
+        self.add(card(label(i18n.t("Your phone"), "Section"),
+                      label(i18n.t(
+                              'Connected over {value} as {device}. Its screen is {width}×{height}. Start this '
+                              'instance to show the phone here; stopping it only stops showing it, the phone '
+                              'stays on.').format(
+                              value='Wi-Fi' if wireless else 'USB',
+                              device=instance.device,
+                              width=instance.width,
+                              height=instance.height), "Muted", wrap=True),
                       divider(),
-                      setting("Start with Androidbox", "Shows the phone whenever Androidbox opens, if it's "
-                                                       "connected.", autostart)))
+                      setting(i18n.t("Start with Androidbox"), i18n.t("Shows the phone whenever Androidbox opens, if it's "
+                                                       "connected."), autostart)))
         separate = Toggle(instance.separate_screen)
         separate.toggled.connect(controller.set_separate_screen)
-        self.add(card(label("Separate screen", "Section"),
-                      setting("Run games on a separate screen", "Androidbox shows the game on a second screen of its "
+        self.add(card(label(i18n.t("Separate screen"), "Section"),
+                      setting(i18n.t("Run games on a separate screen"), i18n.t("Androidbox shows the game on a second screen of its "
                                                                 "own, so you can use your phone for other things "
                                                                 "while you play. The app that's open when you turn "
                                                                 "this on moves over. Open other apps from the "
-                                                                "taskbar at the bottom. Sound plays on both.",
+                                                                "taskbar at the bottom. Sound plays on both."),
                               separate), divider(),
-                      label("Screenshots, recordings and keymaps follow the separate screen. Claude Code's "
-                            "Androidbox tools still see the phone's own screen.", "Muted", wrap=True)))
+                      label(i18n.t("Screenshots, recordings and keymaps follow the separate screen. Claude Code's "
+                            "Androidbox tools still see the phone's own screen."), "Muted", wrap=True)))
         keep = QLineEdit(instance.keep_running)
-        keep.setPlaceholderText("com.example.game")
+        localization.set_text(keep, "com.example.game", 'setPlaceholderText')
         keep.setMaximumWidth(260)
         keep.editingFinished.connect(lambda: host.set_automation(controller, keep_running=keep.text().strip()))
-        self.add(card(label("Automation", "Section"),
-                      setting("Keep a game running", "Opens this game again on the phone whenever it closes or "
+        self.add(card(label(i18n.t("Automation"), "Section"),
+                      setting(i18n.t("Keep a game running"), i18n.t("Opens this game again on the phone whenever it closes or "
                                                      "crashes. Use its package name, shown on the Apps page. Blank "
-                                                     "means off.", keep)))
-        diagnose = button("Save…", lambda: host.collect_diagnostics(controller), kind="secondary")
-        self.add(card(label("Troubleshooting", "Section"),
-                      label("If the screen stays black, unlock the phone and check that it still allows USB "
-                            "debugging for this PC.",
+                                                     "means off."), keep)))
+        diagnose = button(i18n.t("Save…"), lambda: host.collect_diagnostics(controller), kind="secondary")
+        self.add(card(label(i18n.t("Troubleshooting"), "Section"),
+                      label(i18n.t("If the screen stays black, unlock the phone and check that it still allows USB "
+                            "debugging for this PC."),
                             "Muted", wrap=True), divider(),
-                      setting("Diagnostics", "Saves the phone's log and a plain summary to one zip. Useful to "
-                                             "attach to a bug report.", diagnose)))
-        delete = button("Remove phone", lambda: host.delete_instance(controller), kind="danger")
-        self.add(card(label("Remove", "Section"),
-                      setting("Remove this phone", "Takes it off Androidbox's list. Nothing on the phone is "
-                                                   "touched.", delete)))
+                      setting(i18n.t("Diagnostics"), i18n.t("Saves the phone's log and a plain summary to one zip. Useful to "
+                                             "attach to a bug report."), diagnose)))
+        delete = button(i18n.t("Remove phone"), lambda: host.delete_instance(controller), kind="danger")
+        self.add(card(label(i18n.t("Remove"), "Section"),
+                      setting(i18n.t("Remove this phone"), i18n.t("Takes it off Androidbox's list. Nothing on the phone is "
+                                                   "touched."), delete)))
         self.add_finder()
 
 
@@ -831,9 +860,9 @@ class InstancesPage(Page):
                                                             Qt.TransformationMode.SmoothTransformation))
                 elif thumb.pixmap():
                     thumb.clear()
-                    thumb.setText(controller.instance.initials)
+                    localization.set_text(thumb, controller.instance.initials)
                 usage = controller.usage
-                stats.setText(f"{usage[0]:.0f}% CPU  ·  {usage[1]:.1f} GB" if usage else "")
+                localization.set_text(stats, i18n.t('{value:.0f}% CPU  ·  {value2:.1f} GB').format(value=usage[0], value2=usage[1]) if usage else "")
             except RuntimeError:
                 # The card was rebuilt while this one was waiting to be updated
                 continue
@@ -841,34 +870,34 @@ class InstancesPage(Page):
     def refresh(self):
         self.clear()
         host = self.host
-        self.intro("Instances", "Run several Androids side by side. Each has its own apps, accounts and settings.")
+        self.intro(i18n.t("Instances"), i18n.t("Run several Androids side by side. Each has its own apps, accounts and settings."))
         running = any(c.state not in ("off", "crashed") for c in host.controllers.values())
-        stop_all = button("Stop all", host.stop_all, kind="secondary")
+        stop_all = button(i18n.p("instances toolbar", "Stop all"), host.stop_all, kind="secondary")
         stop_all.setEnabled(running)
-        start_all = button("Start all", host.start_all, kind="secondary")
+        start_all = button(i18n.p("instances toolbar", "Start all"), host.start_all, kind="secondary")
         start_all.setEnabled(any(c.state in ("off", "crashed") for c in host.controllers.values()))
-        tile = button("Side by side", host.arrange, kind="secondary")
+        tile = button(i18n.p("instances toolbar", "Side by side"), host.arrange, kind="secondary")
         tile.setEnabled(any(c.on for c in host.controllers.values()))
         groups = []
         if host.groups():
-            groups = [button("Groups", kind="secondary")]
+            groups = [button(i18n.t("Groups"), kind="secondary")]
             menu = QMenu(groups[0])
             for number, group in enumerate(host.groups()):
                 if number:
                     menu.addSeparator()
-                menu.addAction(f"Start {group}", lambda g=group: host.start_group(g))
-                menu.addAction(f"Stop {group}", lambda g=group: host.stop_group(g))
+                localization.add_action(menu, i18n.t('Start {group}').format(group=group), lambda g=group: host.start_group(g))
+                localization.add_action(menu, i18n.t('Stop {group}').format(group=group), lambda g=group: host.stop_group(g))
             groups[0].setMenu(menu)
-        self.add(row(button("New instance", host.new_instance, kind="secondary" if host.controllers else None),
-                     button("Connect your phone", host.connect_phone, kind="secondary"),
-                     button("Restore a backup", host.restore_backup, kind="secondary"), tile, start_all, stop_all,
+        self.add(row(button(i18n.p("instances toolbar", "New instance"), host.new_instance, kind="secondary" if host.controllers else None),
+                     button(i18n.p("instances toolbar", "Connect your phone"), host.connect_phone, kind="secondary"),
+                     button(i18n.p("instances toolbar", "Restore a backup"), host.restore_backup, kind="secondary"), tile, start_all, stop_all,
                      *groups, None))
         tiles = []
         self.live = []
         for controller in host.controllers.values():
             instance = controller.instance
             color = COLORS["green"] if controller.state == "on" else COLORS["faint"]
-            thumb = QLabel(instance.initials)
+            thumb = localization.text_widget(QLabel, instance.initials)
             thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
             thumb.setFixedSize(66, max(66, round(66 * instance.height / instance.width)))
             styled(thumb, lambda widget: widget.setStyleSheet(
@@ -876,28 +905,35 @@ class InstancesPage(Page):
             stats = label("", "Small")
             self.live.append((controller, thumb, stats))
             words = column(label(instance.name, "Subheading"),
-                           label(f"<span style='color:{color}'>●</span>  {STATES.get(controller.state, 'Off')}",
+                           label(f"<span style='color:{color}'>●</span>  {STATES.get(controller.state, i18n.t('Off'))}",
                                  "Muted"),
                            label(f"{instance.android}  ·  {instance.width}×{instance.height}" if instance.real
-                                 else f"{instance.android}  ·  {instance.resolution}", "Small"),
-                           label(f"Over {'Wi-Fi' if ':' in instance.device else 'USB'}  ·  {instance.device}"
+                                 else i18n.t("{android}  ·  {resolution}").format(
+                                         android=i18n.t(instance.android),
+                                         resolution=i18n.t(instance.resolution)), "Small"),
+                           label(i18n.t('Over {value}  ·  {device}').format(
+                                   value='Wi-Fi' if ':' in instance.device else 'USB',
+                                   device=instance.device)
                                  if instance.real else
-                                 f"{instance.cores} cores  ·  {instance.ram // 1024} GB  ·  {instance.fps} FPS",
+                                 i18n.t('{cores} cores  ·  {value} GB  ·  {fps} FPS').format(
+                                         cores=instance.cores,
+                                         value=instance.ram // 1024,
+                                         fps=instance.fps),
                                  "Small"), stats, spacing=2)
             if controller.state in ("off", "crashed"):
-                power = button("Start", controller.start)
+                power = button(i18n.t("Start"), controller.start)
             else:
-                power = button("Stop", controller.stop, kind="secondary")
+                power = button(i18n.t("Stop"), controller.stop, kind="secondary")
                 power.setEnabled(controller.state != "stopping")
             more = menu_button([
-                ("Open in its own window", lambda c=controller: host.pop_out(c)),
-                ("Create desktop shortcut", lambda c=controller: host.shortcut_for(c)),
-                ("Clone", lambda c=controller: host.clone_instance(c)),
-                ("Back up", lambda c=controller: host.back_up(c)),
+                (i18n.t("Open in its own window"), lambda c=controller: host.pop_out(c)),
+                (i18n.t("Create desktop shortcut"), lambda c=controller: host.shortcut_for(c)),
+                (i18n.t("Clone"), lambda c=controller: host.clone_instance(c)),
+                (i18n.t("Back up"), lambda c=controller: host.back_up(c)),
                 (None, None),
-                ("Delete", lambda c=controller: host.delete_instance(c)),
+                (i18n.t("Delete"), lambda c=controller: host.delete_instance(c)),
             ])
-            actions = row(power, button("Open", lambda c=controller: host.select(c.instance.id), kind="secondary"),
+            actions = row(power, button(i18n.t("Open"), lambda c=controller: host.select(c.instance.id), kind="secondary"),
                           None, more, spacing=8)
             tiles.append(card(row(thumb, column(words, None, actions, spacing=10), spacing=14), spacing=0))
         if tiles:
@@ -909,13 +945,13 @@ class InstancesPage(Page):
                 layout.addWidget(tile_card, index // 2, index % 2)
             layout.setColumnStretch(0, 1)
             layout.setColumnStretch(1, 1)
-            self.add(label(f"Your instances · {len(tiles)}", "Section"), grid)
+            self.add(label(i18n.t('Your instances · {value}').format(value=len(tiles)), "Section"), grid)
             self.update_live()
         else:
-            self.add(card(label("Start your first instance", "Heading"),
-                          label("An instance is a separate Android with its own apps, accounts and settings.",
+            self.add(card(label(i18n.t("Start your first instance"), "Heading"),
+                          label(i18n.t("An instance is a separate Android with its own apps, accounts and settings."),
                                 "Muted", wrap=True),
-                          row(button("New instance", host.new_instance), None)))
+                          row(button(i18n.p("instances toolbar", "New instance"), host.new_instance), None)))
 
         sync = Toggle(host.prefs["sync_input"])
         sync.toggled.connect(lambda on: host.set_pref("sync_input", on))
@@ -923,6 +959,10 @@ class InstancesPage(Page):
         fps.toggled.connect(lambda on: host.set_pref("show_fps", on))
         compact = Toggle(host.prefs["compact_tools"])
         compact.toggled.connect(lambda on: host.set_pref("compact_tools", on))
+        language = choice([(i18n.t("System language"), "system"), ("English", "en"), ("Русский", "ru")],
+                          host.prefs["language"])
+        language.setObjectName("InterfaceLanguage")
+        language.currentIndexChanged.connect(lambda: host.set_language(language.currentData()))
         look = choice(theme.NAMES, host.prefs["theme"])
         look.currentIndexChanged.connect(lambda _, box=look: host.set_theme(box.currentData(), box))
         updates = Toggle(host.prefs["check_updates"])
@@ -930,7 +970,7 @@ class InstancesPage(Page):
         automatic = Toggle(host.prefs["auto_update"] and system.can_update())
         automatic.setEnabled(system.can_update())
         automatic.toggled.connect(lambda on: host.set_pref("auto_update", on))
-        check_now = button("Check now", host.check_now, kind="secondary")
+        check_now = button(i18n.t("Check now"), host.check_now, kind="secondary")
         shared_list = Toggle(host.prefs["game_list"])
         drafts = Toggle(host.prefs["game_list_drafts"])
         drafts.setEnabled(host.prefs["game_list"])
@@ -938,49 +978,53 @@ class InstancesPage(Page):
         drafts.toggled.connect(lambda on: host.set_pref("game_list_drafts", on))
         access = Toggle(host.prefs["claude_access"])
         access.toggled.connect(lambda on: host.set_pref("claude_access", on))
-        self.add(card(label("Everywhere", "Section"),
-                      setting("Sync input", "Mirror taps and keys from the instance you're using to every other "
-                                            "running instance. Best when they use the same display setting.", sync),
+        self.add(card(label(i18n.t("Everywhere"), "Section"),
+                      setting(i18n.t("Interface language"),
+                              i18n.t("Changes the language of Androidbox. Android keeps its own language."), language),
                       divider(),
-                      setting("Show FPS and system use", "Show frames per second in the corner of the screen, with how "
-                                                         "much processor and memory the emulator is using.", fps),
+                      setting(i18n.t("Sync input"), i18n.t("Mirror taps and keys from the instance you're using to every other "
+                                            "running instance. Best when they use the same display setting."), sync),
                       divider(),
-                      setting("Compact toolbar", "Make the row of tool buttons under the screen smaller.",
+                      setting(i18n.t("Show FPS and system use"), i18n.t("Show frames per second in the corner of the screen, with how "
+                                                         "much processor and memory the emulator is using."), fps),
+                      divider(),
+                      setting(i18n.t("Compact toolbar"), i18n.t("Make the row of tool buttons under the screen smaller."),
                               compact), divider(),
-                      setting("Theme", "Classic is the default. Glitch matches wolklaw.dev: indigo, mint, sharp "
+                      setting(i18n.t("Theme"), i18n.t("Classic is the default. Glitch matches wolklaw.dev: indigo, mint, sharp "
                                        "corners and a magenta and cyan split that tears now and then. It changes "
-                                       "straight away.", look), divider(),
-                      setting("Check for updates", f"You're on Androidbox {VERSION}. Androidbox asks GitHub when it "
-                                                   "starts, and every few hours while it runs, whether a newer "
-                                                   "version is out." + ("" if system.can_update() else
-                                                   " It only tells you: this copy can't replace itself. On SparkOS "
-                                                   "a new version arrives with the system's own updates."),
+                                       "straight away."), look), divider(),
+                      setting(i18n.t("Check for updates"), i18n.t(
+                              "You're on Androidbox {VERSION}. Androidbox asks GitHub when it starts, and every "
+                              'few hours while it runs, whether a newer version is out.').format(
+                              VERSION=VERSION) + ("" if system.can_update() else
+                                                   i18n.t(" It only tells you: this copy can't replace itself. On SparkOS "
+                                                   "a new version arrives with the system's own updates.")),
                               updates), divider(),
-                      setting("Download updates automatically", "Fetches a new version in the background and checks "
+                      setting(i18n.t("Download updates automatically"), i18n.t("Fetches a new version in the background and checks "
                                                                 "it against GitHub's checksum. Androidbox then asks "
                                                                 "before restarting to install it, so it never "
-                                                                "restarts on its own." + ("" if system.can_update() else
-                                                                (" Only the installed app can do this." if native.WINDOWS else
-                                                                 " Only a copy installed with install.sh, outside a "
-                                                                 "read-only system folder, can do this.")),
+                                                                "restarts on its own.") + ("" if system.can_update() else
+                                                                (i18n.t(" Only the installed app can do this.") if native.WINDOWS else
+                                                                 i18n.t(" Only a copy installed with install.sh, outside a "
+                                                                 "read-only system folder, can do this."))),
                               automatic), divider(),
-                      setting("Look for an update now", "Checks GitHub right away.", check_now), divider(),
-                      setting("Game list", "Reads the shared list of how well games run from GitHub once a day, "
+                      setting(i18n.t("Look for an update now"), i18n.t("Checks GitHub right away."), check_now), divider(),
+                      setting(i18n.t("Game list"), i18n.t("Reads the shared list of how well games run from GitHub once a day, "
                                            "shows it on the Apps page and offers a game's setup the first time you "
-                                           "open it. Nothing is sent.", shared_list), divider(),
-                      setting("Draft game list entries as I play", "Off unless you turn it on. Notes how long each "
+                                           "open it. Nothing is sent."), shared_list), divider(),
+                      setting(i18n.t("Draft game list entries as I play"), i18n.t("Off unless you turn it on. Notes how long each "
                                                                    "game you installed is in front and whether "
                                                                    "Android closes it with a crash, on this PC only. "
                                                                    "Once you've played a game the list doesn't cover "
                                                                    "for about 10 minutes, Androidbox offers its entry, "
                                                                    "filled in, for you to check and send on GitHub. "
-                                                                   "Nothing is sent unless you send it.", drafts),
+                                                                   "Nothing is sent unless you send it."), drafts),
                       divider(),
-                      setting("Let Claude Code control Android", "Lets Claude Code on this PC tap, type, take "
+                      setting(i18n.t("Let Claude Code control Android"), i18n.t("Lets Claude Code on this PC tap, type, take "
                                                                   "screenshots and install apps on your running "
                                                                   "instances to test them, as an MCP server or "
                                                                   "through a helper script in your Androidbox "
-                                                                  "folder.", access)))
+                                                                  "folder."), access)))
 
         tray = Toggle(host.prefs["close_to_tray"])
         tray.toggled.connect(lambda on: host.set_pref("close_to_tray", on))
@@ -991,43 +1035,45 @@ class InstancesPage(Page):
         boss.setClearButtonEnabled(True)
         boss.setFixedWidth(170)
         boss.editingFinished.connect(lambda: host.set_boss_key(boss.keySequence().toString()))
-        move = button("Move…", host.move_files, kind="secondary")
+        move = button(i18n.t("Move…"), host.move_files, kind="secondary")
         default_storage = host.prefs["default_storage_path"]
-        choose_storage = button("Choose…", host.choose_default_storage, kind="secondary")
-        default_storage_default = button("Default", host.clear_default_storage, kind="secondary")
-        self.add(card(label("This PC", "Section"),
-                      setting("Keep running in the tray", "Closing the window hides Androidbox and leaves Android "
+        choose_storage = button(i18n.t("Choose…"), host.choose_default_storage, kind="secondary")
+        default_storage_default = button(i18n.t("Default"), host.clear_default_storage, kind="secondary")
+        self.add(card(label(i18n.t("This PC"), "Section"),
+                      setting(i18n.t("Keep running in the tray"), i18n.t("Closing the window hides Androidbox and leaves Android "
                                                           "running, so idle games keep going. Quit from the tray "
-                                                          "icon.", tray), divider(),
-                      setting("Start with Windows" if native.WINDOWS else "Start when you sign in",
-                              "Opens Androidbox in the tray when you sign in, and starts the "
-                              "instances set to start with Androidbox.", windows), divider(),
-                      setting("Boss key", "A shortcut that works in any program. It hides every Androidbox window "
-                                          "and mutes Android, and brings them back when you press it again. It needs "
-                                          f"Ctrl, Alt, Shift or {MODIFIER_KEY} with a key." + LINUX_SHORTCUTS, boss),
+                                                          "icon."), tray), divider(),
+                      setting(i18n.t("Start with Windows") if native.WINDOWS else i18n.t("Start when you sign in"),
+                              i18n.t("Opens Androidbox in the tray when you sign in, and starts the "
+                              "instances set to start with Androidbox."), windows), divider(),
+                      setting(i18n.t("Boss key"), i18n.t(
+                              'A shortcut that works in any program. It hides every Androidbox window and mutes '
+                              'Android, and brings them back when you press it again. It needs Ctrl, Alt, Shift '
+                              'or {MODIFIER_KEY} with a key.').format(
+                              MODIFIER_KEY=MODIFIER_KEY) + LINUX_SHORTCUTS, boss),
                       divider(),
-                      setting("Where Androidbox keeps its files", f"{paths.HOME}\nAndroid images, instances and "
-                                                                  "profiles. Move them to another drive if this one "
-                                                                  "is running out of space.", move), divider(),
-                      setting("Default location for new instances",
-                              (default_storage or "The same folder as Androidbox itself") +
-                              "\nWhere a new instance's files go unless you pick somewhere else while creating it. "
-                              "Good for keeping big games off a small system drive.",
+                      setting(i18n.t("Where Androidbox keeps its files"), i18n.t(
+                              '{HOME}\nAndroid images, instances and profiles. Move them to another drive if this '
+                              'one is running out of space.').format(HOME=paths.HOME), move), divider(),
+                      setting(i18n.t("Default location for new instances"),
+                              (default_storage or i18n.t("The same folder as Androidbox itself")) +
+                              i18n.t("\nWhere a new instance's files go unless you pick somewhere else while creating it. "
+                              "Good for keeping big games off a small system drive."),
                               row(choose_storage, default_storage_default)), divider(),
-                      setting("Download mirrors",
-                              (f"{len(host.prefs['mirrors'])} added" if host.prefs["mirrors"] else "Google only") +
-                              "\nOther sources for Android images and tools when Google's servers are slow or "
-                              "blocked. Downloads are still verified against their checksums.",
-                              button("Edit…", lambda: host.edit_mirrors(self.refresh), kind="secondary"))))
+                      setting(i18n.t("Download mirrors"),
+                              (i18n.n("{count} added", "{count} added", len(host.prefs["mirrors"])) if host.prefs["mirrors"] else i18n.t("Google only")) +
+                              i18n.t("\nOther sources for Android images and tools when Google's servers are slow or "
+                              "blocked. Downloads are still verified against their checksums."),
+                              button(i18n.t("Edit…"), lambda: host.edit_mirrors(self.refresh), kind="secondary"))))
 
-        shortcuts = [("F11", "Full screen"), ("Ctrl+Shift+S", "Screenshot"), ("Ctrl+Shift+R", "Record the screen"),
-                     ("Ctrl+Shift+K", "Game controls on or off"), ("Ctrl+Shift+E", "Edit game controls"),
-                     ("Ctrl+Shift+M", "Record a macro"), ("Ctrl+Shift+O", "Rotate"),
-                     ("Ctrl+Shift+W", "Open in its own window"), ("Esc", "Back in Android")]
+        shortcuts = [("F11", i18n.t("Full screen")), ("Ctrl+Shift+S", i18n.t("Screenshot")), ("Ctrl+Shift+R", i18n.t("Record the screen")),
+                     ("Ctrl+Shift+K", i18n.t("Game controls on or off")), ("Ctrl+Shift+E", i18n.t("Edit game controls")),
+                     ("Ctrl+Shift+M", i18n.t("Record a macro")), ("Ctrl+Shift+O", i18n.t("Rotate")),
+                     ("Ctrl+Shift+W", i18n.t("Open in its own window")), (i18n.t("Esc"), i18n.t("Back in Android"))]
         lines = [row(label(keys, "Subheading"), label(what, "Muted"), None, spacing=16) for keys, what in shortcuts]
         for line in lines:
             line.layout().itemAt(0).widget().setFixedWidth(140)
-        self.add(card(label("Keyboard shortcuts", "Section"), *lines, spacing=6))
+        self.add(card(label(i18n.t("Keyboard shortcuts"), "Section"), *lines, spacing=6))
 
 
 class ProfilePage(Page):
@@ -1038,10 +1084,10 @@ class ProfilePage(Page):
     def refresh(self):
         self.clear()
         host = self.host
-        self.intro("Profile", "A profile keeps your game controls, macros, presets and preferences together. "
-                              "Switch profiles to swap all of them at once, or sync one between PCs.")
-        self.add(row(button("New profile", host.new_profile),
-                     button("Import a profile", host.import_profile, kind="secondary"), None))
+        self.intro(i18n.t("Profile"), i18n.t("A profile keeps your game controls, macros, presets and preferences together. "
+                              "Switch profiles to swap all of them at once, or sync one between PCs."))
+        self.add(row(button(i18n.t("New profile"), host.new_profile),
+                     button(i18n.t("Import a profile"), host.import_profile, kind="secondary"), None))
         current = profiles.active()
         rows = []
         for name in profiles.names():
@@ -1049,56 +1095,60 @@ class ProfilePage(Page):
             detail = f"{plural(layouts, 'game layout')}  ·  {plural(saved, 'macro')}  ·  {plural(presets, 'preset')}"
             words = column(label(name, "Subheading"), label(detail, "Small"), spacing=2)
             if name == current:
-                status = label("Active", "Small")
+                status = label(i18n.t("Active"), "Small")
                 styled(status, lambda widget: widget.setStyleSheet(f"color: {COLORS['green']};"))
             else:
-                status = button("Switch", lambda n=name: host.switch_profile(n), kind="secondary")
+                status = button(i18n.t("Switch"), lambda n=name: host.switch_profile(n), kind="secondary")
             more = menu_button([
-                ("Rename", lambda n=name: host.rename_profile(n)),
-                ("Duplicate", lambda n=name: host.duplicate_profile(n)),
-                ("Export", lambda n=name: host.export_profile(n)),
+                (i18n.t("Rename"), lambda n=name: host.rename_profile(n)),
+                (i18n.t("Duplicate"), lambda n=name: host.duplicate_profile(n)),
+                (i18n.t("Export"), lambda n=name: host.export_profile(n)),
                 (None, None),
-                ("Delete", lambda n=name: host.delete_profile(n)),
+                (i18n.t("Delete"), lambda n=name: host.delete_profile(n)),
             ])
             rows.append(row(avatar(instances.initials(name), "accent" if name == current else "raised"),
                             words, None, status, more, spacing=10))
-        self.add(card(label(f"Your profiles · {len(rows)}", "Section"), *rows, spacing=12))
+        self.add(card(label(i18n.t('Your profiles · {value}').format(value=len(rows)), "Section"), *rows, spacing=12))
         self.add(self.sync_card())
         self.add(self.presets_card(current))
 
     def sync_card(self):
         host = self.host
         folder = profiles.sync_folder()
-        intro = label("Pick a folder that OneDrive, Dropbox, Google Drive or Syncthing keeps up to date. Androidbox "
+        intro = label(i18n.t("Pick a folder that OneDrive, Dropbox, Google Drive or Syncthing keeps up to date. Androidbox "
                       "stores your profiles there, so every PC using the same folder shares them. Androidbox never "
-                      "uploads anything itself, and your instances and their apps stay on each PC.", "Muted", wrap=True)
+                      "uploads anything itself, and your instances and their apps stay on each PC."), "Muted", wrap=True)
         if not folder:
-            return card(label("Sync between PCs", "Section"), intro,
-                        row(button("Choose a folder", host.choose_sync_folder, kind="secondary"), None))
-        lines = [label("Sync between PCs", "Section"), intro, pair("Folder", folder)]
+            return card(label(i18n.t("Sync between PCs"), "Section"), intro,
+                        row(button(i18n.t("Choose a folder"), host.choose_sync_folder, kind="secondary"), None))
+        lines = [label(i18n.t("Sync between PCs"), "Section"), intro, pair(i18n.t("Folder"), folder)]
         if profiles.sync_missing():
-            warning = label("That folder isn't available right now, so Androidbox is using this PC's copy until it "
-                            "comes back.", "Small", wrap=True)
+            warning = label(i18n.t("That folder isn't available right now, so Androidbox is using this PC's copy until it "
+                            "comes back."), "Small", wrap=True)
             styled(warning, lambda widget: widget.setStyleSheet(f"color: {COLORS['yellow']};"))
             lines.append(warning)
-        lines.append(row(button("Change folder", host.choose_sync_folder, kind="secondary"),
-                         button("Stop syncing", host.stop_syncing, kind="secondary"), None))
+        lines.append(row(button(i18n.t("Change folder"), host.choose_sync_folder, kind="secondary"),
+                         button(i18n.t("Stop syncing"), host.stop_syncing, kind="secondary"), None))
         return card(*lines)
 
     def presets_card(self, current):
         saved = profiles.presets()
-        lines = [label(f"Presets in {current}", "Section")]
+        lines = [label(i18n.t('Presets in {current}').format(current=current), "Section")]
         if not saved:
-            lines.append(label("No presets yet. Open an instance's Settings and choose Save as a preset. They show "
-                               "up when you create a new instance.", "Muted", wrap=True))
+            lines.append(label(i18n.t("No presets yet. Open an instance's Settings and choose Save as a preset. They show "
+                               "up when you create a new instance."), "Muted", wrap=True))
         for number, values in enumerate(saved):
             if number:
                 lines.append(divider())
             example = instances.from_dict(values, id="preset", slot=0)
             words = column(label(values["name"], "Subheading"),
-                           label(f"{example.android}  ·  {example.resolution}  ·  {example.cores} cores  ·  "
-                                 f"{example.ram // 1024} GB  ·  {example.fps} FPS", "Small"), spacing=2)
-            lines.append(row(words, None, button("Delete", lambda n=values["name"]: self.host.delete_preset(n),
+                           label(i18n.t('{android}  ·  {resolution}  ·  {cores} cores  ·  {value} GB  ·  {fps} FPS').format(
+                                   android=i18n.t(example.android),
+                                   resolution=i18n.t(example.resolution),
+                                   cores=example.cores,
+                                   value=example.ram // 1024,
+                                   fps=example.fps), "Small"), spacing=2)
+            lines.append(row(words, None, button(i18n.t("Delete"), lambda n=values["name"]: self.host.delete_preset(n),
                                                  kind="secondary")))
         return card(*lines)
 
@@ -1107,13 +1157,13 @@ class MacroEditor(Modal):
     """The steps of one macro, with the wait before each and a way to drop the ones you don't want"""
 
     def __init__(self, parent, controller, name):
-        super().__init__(parent, f"Edit {name}",
-                         "Each step is a tap, swipe, hold, key press or smart step. Change how long it waits, or "
-                         "remove it. Smart steps wait for the screen, or choose what to do by what is on it.",
+        super().__init__(parent, i18n.t('Edit {name}').format(name=name),
+                         i18n.t("Each step is a tap, swipe, hold, key press or smart step. Change how long it waits, or "
+                         "remove it. Smart steps wait for the screen, or choose what to do by what is on it."),
                          width=700)
         self.controller = controller
         self.name = name
-        self.add(row(button("Add a smart step at the start", lambda: self.add_wait(-1), kind="secondary"), None))
+        self.add(row(button(i18n.t("Add a smart step at the start"), lambda: self.add_wait(-1), kind="secondary"), None))
         holder = QWidget()
         self.rows = QVBoxLayout(holder)
         self.rows.setContentsMargins(0, 0, 8, 0)
@@ -1127,7 +1177,7 @@ class MacroEditor(Modal):
         # Otherwise the dialog stretches to fill the window around it
         scroll.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.add(scroll)
-        self.action("Done")
+        self.action(i18n.t("Done"))
         self.render()
 
     def macro(self):
@@ -1138,7 +1188,7 @@ class MacroEditor(Modal):
             self.rows.takeAt(0).widget().deleteLater()
         found = macros.actions(self.macro())
         if not found:
-            self.rows.addWidget(label("This macro has no steps left.", "Muted"))
+            self.rows.addWidget(label(i18n.t("This macro has no steps left."), "Muted"))
         for number, action in enumerate(found):
             wait = QDoubleSpinBox()
             wait.setRange(0.0, 600.0)
@@ -1155,16 +1205,16 @@ class MacroEditor(Modal):
             if "step" in action:
                 if "reference" in action["step"] or "picture" in action["step"]:
                     status = label("", "Small")
-                    extra = [status, button("Check now", lambda _=False, a=action, s=status: self.check(a, s),
+                    extra = [status, button(i18n.t("Check now"), lambda _=False, a=action, s=status: self.check(a, s),
                                             kind="secondary")]
                 if action["step"].get("wait") not in ("end", "repeat"):
-                    extra.append(button("Settings", lambda _=False, n=number, a=action: self.settings(n, a),
+                    extra.append(button(i18n.t("Settings"), lambda _=False, n=number, a=action: self.settings(n, a),
                                         kind="secondary"))
             else:
-                extra = [button("Add after", lambda _=False, n=number: self.add_wait(n), kind="secondary")]
-            self.rows.addWidget(row(step, label(action["label"], wrap=True), None, label("Waits", "Small"), wait,
+                extra = [button(i18n.t("Add after"), lambda _=False, n=number: self.add_wait(n), kind="secondary")]
+            self.rows.addWidget(row(step, label(action["label"], wrap=True), None, label(i18n.t("Waits"), "Small"), wait,
                                     *extra,
-                                    button("Remove", lambda _=False, n=number: self.remove(n), kind="secondary"),
+                                    button(i18n.t("Remove"), lambda _=False, n=number: self.remove(n), kind="secondary"),
                                     spacing=10))
 
     def save(self, macro):
@@ -1187,10 +1237,10 @@ class MacroEditor(Modal):
     def ready(self):
         bridge, instance = self.controller.bridge, self.controller.instance
         if not bridge:
-            self.controller.notify.emit("Start Android to add or check wait steps", "text")
+            self.controller.notify.emit(i18n.t("Start Android to add or check wait steps"), "text")
             return None
         if list(self.display()) != [instance.width, instance.height]:
-            self.controller.notify.emit("This macro was recorded on a different display size than this instance",
+            self.controller.notify.emit(i18n.t("This macro was recorded on a different display size than this instance"),
                                         "bad")
             return None
         return bridge
@@ -1209,7 +1259,7 @@ class MacroEditor(Modal):
         except Exception:
             pixmap = QPixmap()
         if pixmap.isNull():
-            self.controller.notify.emit("Couldn't read the screen", "bad")
+            self.controller.notify.emit(i18n.t("Couldn't read the screen"), "bad")
             return
         WaitStepDialog(self.parent(), bridge, self.display(), pixmap,
                        lambda steps, count: self.save(macros.add_steps(self.macro(), after, steps, count))).open()
@@ -1219,46 +1269,46 @@ class MacroEditor(Modal):
         if not bridge:
             return
         if "picture" in action["step"]:
-            status.setText("Found it" if macros.locate(bridge, self.display(), action["step"])
-                           else "Not on the screen right now")
+            localization.set_text(status, i18n.t("Found it") if macros.locate(bridge, self.display(), action["step"])
+                           else i18n.t("Not on the screen right now"))
             return
         gap = macros.distance(bridge, self.display(), action["step"])
         if gap is None:
-            status.setText("Can't read the screen")
+            localization.set_text(status, i18n.t("Can't read the screen"))
         elif gap <= action["step"].get("tolerance", 0.08):
-            status.setText("Matches now")
+            localization.set_text(status, i18n.t("Matches now"))
         else:
-            status.setText(f"Doesn't match ({gap * 100:.0f}% different)")
+            localization.set_text(status, i18n.t("Doesn't match ({value:.0f}% different)").format(value=gap * 100))
 
 
 class StepSettings(Modal):
     """Changes how strict a smart step is and how long it tries. What it looks at stays as it was marked"""
 
     def __init__(self, parent, step, on_save):
-        super().__init__(parent, "Step settings", describe_for_settings(step), width=520)
+        super().__init__(parent, i18n.t("Step settings"), describe_for_settings(step), width=520)
         self.step = step
         self.on_save = on_save
         kind = step.get("wait")
         self.fields = {}
         if kind in macros.AREA_KINDS or kind == "find":
-            self.fields["tolerance"] = choice([(f"{text} match", value) for value, text in vision.TOLERANCES],
+            self.fields["tolerance"] = choice([(i18n.t("{text} match").format(text=i18n.t(text)), value) for value, text in vision.TOLERANCES],
                                               self.closest(step.get("tolerance", 0.08)))
         if kind == "still":
-            self.fields["hold"] = choice([(f"Still for {value:g} s", value) for value in macros.HOLDS],
+            self.fields["hold"] = choice([(i18n.t('Still for {value:g} s').format(value=value), value) for value in macros.HOLDS],
                                          step.get("hold", 1.0))
         if kind in ("area", "still", "find"):
-            self.fields["timeout"] = choice([(text, value) for value, text in macros.TIMEOUTS],
+            self.fields["timeout"] = choice([(i18n.t(text), value) for value, text in macros.TIMEOUTS],
                                             step.get("timeout", 30))
         if kind == "until":
-            self.fields["max"] = choice([(f"At most {value} times", value) for value in macros.REPEATS],
+            self.fields["max"] = choice([(i18n.t('At most {value} times').format(value=value), value) for value in macros.REPEATS],
                                         step.get("max", 50))
         if kind != "if":
-            self.fields["then"] = choice([("Stop the macro", "stop"), ("Carry on anyway", "go")],
+            self.fields["then"] = choice([(i18n.t("Stop the macro"), "stop"), (i18n.t("Carry on anyway"), "go")],
                                          step.get("then", "stop"))
         for name, widget in self.fields.items():
             self.add(widget)
         self.cancel()
-        self.action("Save", self.save)
+        self.action(i18n.t("Save"), self.save)
 
     @staticmethod
     def closest(value):
@@ -1270,7 +1320,7 @@ class StepSettings(Modal):
 
 
 def describe_for_settings(step):
-    return macros.describe_step(step) + ". To look at something else, remove the step and add it again."
+    return macros.describe_step(step) + i18n.t(". To look at something else, remove the step and add it again.")
 
 
 class AreaPicker(QWidget):
@@ -1329,38 +1379,38 @@ class AreaPicker(QWidget):
 
 
 class WaitStepDialog(Modal):
-    AREA_HINT = ("Drag a box over something that only appears at the right moment, like a button or a title. "
-                 "This is the screen as it is right now.")
+    AREA_HINT = (i18n.t("Drag a box over something that only appears at the right moment, like a button or a title. "
+                 "This is the screen as it is right now."))
 
     def __init__(self, parent, bridge, display, pixmap, on_add):
-        super().__init__(parent, "Add a smart step", "Make the macro wait for the game, or choose what to do by "
-                         "what is on the screen.", width=700)
+        super().__init__(parent, i18n.t("Add a smart step"), i18n.t("Make the macro wait for the game, or choose what to do by "
+                         "what is on the screen."), width=700)
         self.bridge = bridge
         self.display = display
         self.on_add = on_add
-        self.kind = choice([("Wait until the marked area looks the way it does now", "area"),
-                            ("Wait until the screen stops changing (loading screens)", "still"),
-                            ("If the marked area looks the way it does now, do the next steps", "if"),
-                            ("Repeat the next steps until the marked area looks the way it does now", "until"),
-                            ("Tap the marked picture wherever it shows up", "find")], "area")
+        self.kind = choice([(i18n.t("Wait until the marked area looks the way it does now"), "area"),
+                            (i18n.t("Wait until the screen stops changing (loading screens)"), "still"),
+                            (i18n.t("If the marked area looks the way it does now, do the next steps"), "if"),
+                            (i18n.t("Repeat the next steps until the marked area looks the way it does now"), "until"),
+                            (i18n.t("Tap the marked picture wherever it shows up"), "find")], "area")
         self.kind.currentIndexChanged.connect(self.kind_changed)
         self.picker = AreaPicker(pixmap)
         self.hint = label(self.AREA_HINT, "Small", wrap=True)
-        self.tolerance = choice([(f"{text} match", value) for value, text in vision.TOLERANCES], 0.08)
-        self.hold = choice([(f"Still for {value:g} s", value) for value in macros.HOLDS], 1.0)
-        self.timeout = choice([(text, value) for value, text in macros.TIMEOUTS], 30)
-        self.repeats = choice([(f"At most {value} times", value) for value in macros.REPEATS], 50)
-        self.count = choice([(f"The next {value} step{'s' if value > 1 else ''}", value) for value in range(1, 11)], 1)
-        self.then = choice([("Stop the macro", "stop"), ("Carry on anyway", "go")], "stop")
-        self.give_up = label("Give up after", "Small")
-        self.covers = label("Covers", "Small")
+        self.tolerance = choice([(i18n.t("{text} match").format(text=i18n.t(text)), value) for value, text in vision.TOLERANCES], 0.08)
+        self.hold = choice([(i18n.t('Still for {value:g} s').format(value=value), value) for value in macros.HOLDS], 1.0)
+        self.timeout = choice([(i18n.t(text), value) for value, text in macros.TIMEOUTS], 30)
+        self.repeats = choice([(i18n.t('At most {value} times').format(value=value), value) for value in macros.REPEATS], 50)
+        self.count = choice([(i18n.n("The next {count} step", "The next {count} steps", value), value) for value in range(1, 11)], 1)
+        self.then = choice([(i18n.t("Stop the macro"), "stop"), (i18n.t("Carry on anyway"), "go")], "stop")
+        self.give_up = label(i18n.t("Give up after"), "Small")
+        self.covers = label(i18n.t("Covers"), "Small")
         self.add(self.kind)
         self.add(self.picker)
         self.add(self.hint)
-        self.add(row(label("Match", "Small"), self.tolerance, self.hold, self.covers, self.count, None, spacing=10))
-        self.add(row(self.give_up, self.timeout, self.repeats, label("Then", "Small"), self.then, None, spacing=10))
+        self.add(row(label(i18n.t("Match"), "Small"), self.tolerance, self.hold, self.covers, self.count, None, spacing=10))
+        self.add(row(self.give_up, self.timeout, self.repeats, label(i18n.t("Then"), "Small"), self.then, None, spacing=10))
         self.cancel()
-        self.action("Add step", self.add_step)
+        self.action(i18n.t("Add step"), self.add_step)
         self.kind_changed()
 
     def kind_changed(self):
@@ -1368,8 +1418,8 @@ class WaitStepDialog(Modal):
         area = kind in macros.AREA_KINDS or kind == "find"
         for widget in (self.picker, self.hint, self.tolerance):
             widget.setVisible(area)
-        self.hint.setText("Drag a small box around a button or icon. The macro looks for it anywhere on the "
-                          "screen and taps its middle." if kind == "find" else self.AREA_HINT)
+        localization.set_text(self.hint, i18n.t("Drag a small box around a button or icon. The macro looks for it anywhere on the "
+                          "screen and taps its middle.") if kind == "find" else self.AREA_HINT)
         self.hold.setVisible(kind == "still")
         self.timeout.setVisible(kind in ("area", "still", "find"))
         self.give_up.setVisible(kind in ("area", "still", "find"))
@@ -1386,28 +1436,28 @@ class WaitStepDialog(Modal):
             return True
         region = self.picker.chosen()
         if not region:
-            self.hint.setText("Drag a box over the part of the screen to look at first.")
+            localization.set_text(self.hint, i18n.t("Drag a box over the part of the screen to look at first."))
             return False
         region = vision.clean_region(region)
         if kind == "find":
             picture = macros.mark_picture(self.bridge, self.display, region)
             if picture is None:
-                self.hint.setText("Couldn't read the screen. Try again.")
+                localization.set_text(self.hint, i18n.t("Couldn't read the screen. Try again."))
                 return False
             if max(picture["w"], picture["h"]) > vision.MAX_PICTURE:
-                self.hint.setText("That box is too big to search for. Drag a smaller one around just the button "
-                                  "or icon.")
+                localization.set_text(self.hint, i18n.t("That box is too big to search for. Drag a smaller one around just the button "
+                                  "or icon."))
                 return False
             if vision.flat(vision.decode(picture["pixels"])):
-                self.hint.setText("That part of the screen is nearly one colour, so it would match almost "
-                                  "anywhere. Include some of the icon's edge or its drawing.")
+                localization.set_text(self.hint, i18n.t("That part of the screen is nearly one colour, so it would match almost "
+                                  "anywhere. Include some of the icon's edge or its drawing."))
                 return False
             self.on_add([macros.new_step("find", region, picture=picture, tolerance=self.tolerance.currentData(),
                                          timeout=timeout, then=then, display=self.display)], 1)
             return True
         seen = macros.look(self.bridge, self.display, {"wait": "area", "region": region})
         if seen is None:
-            self.hint.setText("Couldn't read the screen. Try again.")
+            localization.set_text(self.hint, i18n.t("Couldn't read the screen. Try again."))
             return False
         step = macros.new_step(kind, region, vision.encode(seen), self.tolerance.currentData(), timeout, then=then,
                                repeats=self.repeats.currentData())
@@ -1439,14 +1489,15 @@ class LibraryPage(Page):
     def refresh(self, controller):
         self.clear()
         host = self.host
-        self.intro("Apps and games", f"What's installed on {controller.instance.name}. Open one, give a game its own "
-                                     "frame rate, or put a shortcut to it on your desktop.")
+        self.intro(i18n.t("Apps and games"), i18n.t(
+                "What's installed on {name}. Open one, give a game its own frame rate, or put a shortcut to it "
+                'on your desktop.').format(name=controller.instance.name))
         if not controller.on:
-            self.add(card(label("Start Android to see what's installed.", "Muted"),
-                          row(button("Start Android", controller.start), None)))
+            self.add(card(label(i18n.t("Start Android to see what's installed."), "Muted"),
+                          row(button(i18n.t("Start Android"), controller.start), None)))
             return
         if controller.apps is None:
-            self.add(card(label("Looking at what's installed…", "Muted")))
+            self.add(card(label(i18n.t("Looking at what's installed…"), "Muted")))
             def look():
                 found = controller.emulator.apps()
                 return found, controller.emulator.running_apps(found)
@@ -1456,16 +1507,16 @@ class LibraryPage(Page):
         use_list = host.prefs["game_list"]
         if use_list:
             self.check_list(controller)
-        refresh = button("Refresh", lambda: self.reload(controller), kind="secondary")
-        browse = button("Game list", lambda: host.show_page("gamelist"), kind="secondary")
+        refresh = button(i18n.t("Refresh"), lambda: self.reload(controller), kind="secondary")
+        browse = button(i18n.t("Game list"), lambda: host.show_page("gamelist"), kind="secondary")
         browse.setVisible(use_list)
         search = QLineEdit(self.query)
-        search.setPlaceholderText("Search apps")
+        localization.set_text(search, i18n.t("Search apps"), 'setPlaceholderText')
         search.setClearButtonEnabled(True)
         search.setMinimumWidth(220)
-        stop_all = button("Stop all", lambda: host.stop_all_apps(controller), kind="secondary")
+        stop_all = button(i18n.p("instances toolbar", "Stop all"), lambda: host.stop_all_apps(controller), kind="secondary")
         stop_all.setVisible(bool(controller.running))
-        install = button("Install APK…", lambda: host.pick_apps(controller), kind="secondary")
+        install = button(i18n.t("Install APK…"), lambda: host.pick_apps(controller), kind="secondary")
         self.add(row(search, None, stop_all, browse, install, refresh))
         rows = []
         found = []
@@ -1473,43 +1524,43 @@ class LibraryPage(Page):
         for package in sorted(controller.apps, key=lambda p: (p not in controller.running, app_name(p).lower())):
             name = app_name(package)
             own = profiles.game(package).get("fps", 0)
-            rates = [("Frame rate: same as instance", 0), *[(f"{fps} FPS", fps) for fps in GAME_FRAME_RATES]]
+            rates = [(i18n.t("Frame rate: same as instance"), 0), *[(f"{fps} FPS", fps) for fps in GAME_FRAME_RATES]]
             rate = choice(rates, own)
             rate.setMinimumWidth(210)
             rate.currentIndexChanged.connect(lambda _, p=package, box=rate: host.set_game_fps(controller, p,
                                                                                                box.currentData()))
             alive = package in controller.running
-            setup = "  ·  controls set up" if keymap.profile(package).exists() else ""
+            setup = i18n.t("  ·  controls set up") if keymap.profile(package).exists() else ""
             listed = gamelist.entry(package) if use_list else None
             name = listed["name"] if listed else name
-            lines = [label(name, "Subheading"), label(package + setup + ("  ·  running" if alive else ""), "Small")]
+            lines = [label(name, "Subheading"), label(package + setup + (i18n.t("  ·  running") if alive else ""), "Small")]
             if listed:
                 lines.append(self.list_line(controller, listed))
             words = column(*lines, spacing=2)
-            from_list = [("Use the game list setup", lambda p=package: host.use_game_setup(controller, p))] \
+            from_list = [(i18n.t("Use the game list setup"), lambda p=package: host.use_game_setup(controller, p))] \
                 if listed and (listed.get("fps") or listed.get("controls")) else []
-            notes = [("Game list notes", lambda found=listed: self.show_notes(found))] \
+            notes = [(i18n.t("Game list notes"), lambda found=listed: self.show_notes(found))] \
                 if listed and listed.get("notes") else []
             more = menu_button([
-                ("Force stop", lambda p=package: host.stop_app(controller, p)),
-                ("Create desktop shortcut", lambda p=package: host.shortcut_for(controller, p)),
+                (i18n.t("Force stop"), lambda p=package: host.stop_app(controller, p)),
+                (i18n.t("Create desktop shortcut"), lambda p=package: host.shortcut_for(controller, p)),
                 (None, None),
                 *from_list, *notes,
-                *([("Share to the game list…", lambda p=package, n=name: host.share_to_game_list(controller.instance.api, p, n)),
+                *([(i18n.t("Share to the game list…"), lambda p=package, n=name: host.share_to_game_list(controller.instance.api, p, n)),
                    (None, None)] if use_list else []),
-                ("Clear data", lambda p=package: host.clear_app_data(controller, p)),
-                ("Uninstall", lambda p=package: host.uninstall_app(controller, p)),
+                (i18n.t("Clear data"), lambda p=package: host.clear_app_data(controller, p)),
+                (i18n.t("Uninstall"), lambda p=package: host.uninstall_app(controller, p)),
             ])
-            actions = [button("Stop", lambda _=False, p=package: host.stop_app(controller, p), kind="secondary")] \
+            actions = [button(i18n.t("Stop"), lambda _=False, p=package: host.stop_app(controller, p), kind="secondary")] \
                 if alive else []
             line = row(avatar(instances.initials(name), "raised"), words, None, rate, *actions,
-                       button("Open", lambda _=False, p=package: self.open_app(controller, p)), more, spacing=10)
+                       button(i18n.t("Open"), lambda _=False, p=package: self.open_app(controller, p)), more, spacing=10)
             rows.append(line)
             found.append((f"{name} {package}".lower(), line))
 
         if rows:
             heading = label("", "Section")
-            nothing = label("No apps match that search.", "Muted")
+            nothing = label(i18n.t("No apps match that search."), "Muted")
 
             def narrow(text):
                 self.query = text
@@ -1519,27 +1570,27 @@ class LibraryPage(Page):
                     match = all(word in haystack for word in words)
                     line.setVisible(match)
                     shown += match
-                heading.setText(f"Installed · {len(rows)}" if shown == len(rows) else f"Installed · {shown} of {len(rows)}")
+                localization.set_text(heading, i18n.t('Installed · {value}').format(value=len(rows)) if shown == len(rows) else i18n.t('Installed · {shown} of {value}').format(shown=shown, value=len(rows)))
                 nothing.setVisible(not shown)
 
             search.textChanged.connect(narrow)
             narrow(self.query)
             self.add(card(heading, nothing, *rows, spacing=12))
         else:
-            self.add(card(label("Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen.",
+            self.add(card(label(i18n.t("Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen."),
                                 "Muted", wrap=True)))
 
     def list_line(self, controller, listed):
-        line = label(f"Game list: {gamelist.summary(listed, controller.instance.api)}", "Small")
+        line = label(i18n.t('Game list: {value}').format(value=gamelist.summary(listed, controller.instance.api)), "Small")
         tone = {"yes": "green", "partly": "yellow", "no": "red"}[listed["works"]]
         styled(line, lambda widget: widget.setStyleSheet(f"color: {COLORS[tone]};"))
         if listed.get("notes"):
-            line.setToolTip(listed["notes"])
+            localization.set_text(line, listed["notes"], 'setToolTip')
         return line
 
     def show_notes(self, listed):
         modal = Modal(self.host.dialog_parent(), listed["name"], listed["notes"])
-        modal.action("Close")
+        modal.action(i18n.t("Close"))
         modal.open()
 
     def check_list(self, controller):
@@ -1571,18 +1622,18 @@ class LibraryPage(Page):
         self.host.show_page("screen")
 
 
-LIST_FILTERS = (("Every game", ""), ("Works", "yes"), ("Partly works", "partly"), ("Doesn't work", "no"),
-                ("Installed here", "installed"), ("Has a setup", "setup"))
+LIST_FILTERS = ((i18n.t("Every game"), ""), (i18n.t("Works"), "yes"), (i18n.t("Partly works"), "partly"), (i18n.t("Doesn't work"), "no"),
+                (i18n.t("Installed here"), "installed"), (i18n.t("Has a setup"), "setup"))
 
 
 def when(seconds_ago):
     if seconds_ago < 90:
-        return "just now"
+        return i18n.t("just now")
     if seconds_ago < 90 * 60:
-        return f"{round(seconds_ago / 60)} minutes ago"
+        return i18n.t('{value} minutes ago').format(value=round(seconds_ago / 60))
     if seconds_ago < 36 * 60 * 60:
-        return f"{round(seconds_ago / 3600)} hours ago"
-    return f"{round(seconds_ago / 86400)} days ago"
+        return i18n.t('{value} hours ago').format(value=round(seconds_ago / 3600))
+    return i18n.t('{value} days ago').format(value=round(seconds_ago / 86400))
 
 
 class GameListPage(Page):
@@ -1599,30 +1650,30 @@ class GameListPage(Page):
         self.clear()
         host = self.host
         controller = host.active()
-        self.intro("Game list", "How well games run on Androidbox, from people who checked them. Use a game's setup "
-                                "to start with its frame rate and controls, or add a game you've checked.")
+        self.intro(i18n.t("Game list"), i18n.t("How well games run on Androidbox, from people who checked them. Use a game's setup "
+                                "to start with its frame rate and controls, or add a game you've checked."))
         if not host.prefs["game_list"]:
-            self.add(card(label("The game list is off, so Androidbox doesn't read it from GitHub.", "Muted",
+            self.add(card(label(i18n.t("The game list is off, so Androidbox doesn't read it from GitHub."), "Muted",
                                 wrap=True),
-                          row(button("Turn it on", lambda: (host.set_pref("game_list", True), self.fetch())), None)))
+                          row(button(i18n.t("Turn it on"), lambda: (host.set_pref("game_list", True), self.fetch())), None)))
             return
         games = gamelist.games()
         checked = gamelist.checked()
         if self.fetching:
-            status = "Reading the list from GitHub…"
+            status = i18n.t("Reading the list from GitHub…")
         elif checked:
-            status = f"{plural(len(games), 'game')}  ·  updated {when(time.time() - checked)}"
+            status = i18n.t('{value}  ·  updated {value2}').format(value=plural(len(games), 'game'), value2=when(time.time() - checked))
         else:
-            status = "Not read from GitHub yet."
-        fetch = button("Check now", self.fetch, kind="secondary")
+            status = i18n.t("Not read from GitHub yet.")
+        fetch = button(i18n.t("Check now"), self.fetch, kind="secondary")
         fetch.setEnabled(not self.fetching)
-        contribute = button("Add a game", lambda: host.open_link(gamelist.CONTRIBUTE), kind="secondary")
+        contribute = button(i18n.t("Add a game"), lambda: host.open_link(gamelist.CONTRIBUTE), kind="secondary")
         self.add(row(label(status, "Muted"), None, contribute, fetch))
         if not games:
             if not checked and not self.fetching:
                 self.fetch()
-            self.add(card(label("Nothing to show yet. The list downloads from GitHub the first time you open it, "
-                                "and is kept for when you're offline.", "Muted", wrap=True)))
+            self.add(card(label(i18n.t("Nothing to show yet. The list downloads from GitHub the first time you open it, "
+                                "and is kept for when you're offline."), "Muted", wrap=True)))
             return
 
         self.drafts()
@@ -1630,7 +1681,7 @@ class GameListPage(Page):
         if controller and controller.on and controller.apps is None:
             host.run(controller.emulator.apps, lambda found: self.apps_loaded(controller, found), lambda _: None)
         search = QLineEdit(self.query)
-        search.setPlaceholderText("Search games")
+        localization.set_text(search, i18n.t("Search games"), 'setPlaceholderText')
         search.setClearButtonEnabled(True)
         search.setMinimumWidth(220)
         only = choice(LIST_FILTERS, self.only)
@@ -1638,7 +1689,7 @@ class GameListPage(Page):
         self.add(row(search, only, None))
 
         heading = label("", "Section")
-        nothing = label("No games match.", "Muted")
+        nothing = label(i18n.t("No games match."), "Muted")
         rows = []
         for entry in sorted(games.values(), key=lambda found: found["name"].lower()):
             line = self.game_row(controller, entry, entry["package"] in installed)
@@ -1656,7 +1707,7 @@ class GameListPage(Page):
                 match = all(word in haystack for word in words) and (not self.only or self.only in tags)
                 line.setVisible(match)
                 shown += match
-            heading.setText(f"Games · {len(rows)}" if shown == len(rows) else f"Games · {shown} of {len(rows)}")
+            localization.set_text(heading, i18n.t('Games · {value}').format(value=len(rows)) if shown == len(rows) else i18n.t('Games · {shown} of {value}').format(shown=shown, value=len(rows)))
             nothing.setVisible(not shown)
 
         search.textChanged.connect(narrow)
@@ -1677,18 +1728,20 @@ class GameListPage(Page):
             listed = gamelist.entry(package)
             name = listed["name"] if listed else app_name(package)
             crashes = record.get("crashes", 0)
-            seen = f"Played {gamelist.duration(record.get('seconds', 0))} on {gamelist.android_name(api)}  ·  " \
-                + ("no crashes seen" if not crashes else "1 crash" if crashes == 1 else f"{crashes} crashes")
+            seen = i18n.t('Played {value} on {value2}  ·  ').format(
+                    value=gamelist.duration(record.get('seconds', 0)),
+                    value2=gamelist.android_name(api)) \
+                + (i18n.t("no crashes seen") if not crashes else i18n.n("{count} crash", "{count} crashes", crashes))
             words = column(label(name, "Subheading"), label(package, "Small"), label(seen, "Small"), spacing=2)
-            dismiss = button("Dismiss", lambda _=False, p=package, a=api: self.dismiss_draft(p, a), kind="secondary")
-            draft = button("Draft it…", lambda _=False, p=package, a=api, n=name, r=record:
+            dismiss = button(i18n.t("Dismiss"), lambda _=False, p=package, a=api: self.dismiss_draft(p, a), kind="secondary")
+            draft = button(i18n.t("Draft it…"), lambda _=False, p=package, a=api, n=name, r=record:
                            self.host.share_to_game_list(a, p, n, r))
             line = row(avatar(instances.initials(name), "raised"), words, dismiss, draft, spacing=10)
             line.layout().setStretchFactor(words, 1)
             rows.append(line)
-        self.add(card(label(f"Played here, not on the list · {len(rows)}", "Section"),
-                      label("Androidbox drafts an entry from what it saw while you played. Check it before you "
-                            "send it.", "Muted", wrap=True), *rows, spacing=12))
+        self.add(card(label(i18n.t('Played here, not on the list · {value}').format(value=len(rows)), "Section"),
+                      label(i18n.t("Androidbox drafts an entry from what it saw while you played. Check it before you "
+                            "send it."), "Muted", wrap=True), *rows, spacing=12))
 
     def dismiss_draft(self, package, api):
         gamelist.mark(package, api, "done")
@@ -1702,15 +1755,15 @@ class GameListPage(Page):
         tone = {"yes": "green", "partly": "yellow", "no": "red"}[entry["works"]]
         styled(verdict, lambda widget: widget.setStyleSheet(f"color: {COLORS[tone]};"))
         lines = [label(entry["name"], "Subheading"),
-                 label(package + ("  ·  installed" if here else ""), "Small"), verdict]
+                 label(package + (i18n.t("  ·  installed") if here else ""), "Small"), verdict]
         if entry.get("notes"):
             lines.append(label(entry["notes"], "Muted", wrap=True))
         words = column(*lines, spacing=2)
         actions = []
         if entry.get("fps") or entry.get("controls"):
-            actions.append(button("Use setup", lambda: host.use_game_setup(controller, package), kind="secondary"))
+            actions.append(button(i18n.t("Use setup"), lambda: host.use_game_setup(controller, package), kind="secondary"))
         if controller and controller.on and here:
-            actions.append(button("Open", lambda: (controller.launch(package), host.show_page("screen"))))
+            actions.append(button(i18n.t("Open"), lambda: (controller.launch(package), host.show_page("screen"))))
         elif controller and controller.on and installer.has_playstore(controller.instance.api) \
                 and entry["works"] != "no":
             actions.append(button("Google Play", lambda: host.open_in_play(controller, package)))
@@ -1735,7 +1788,7 @@ class GameListPage(Page):
 
         def failed(_):
             self.fetching = False
-            self.host.toast("Couldn't read the game list from GitHub. The copy you have is kept", "bad")
+            self.host.toast(i18n.t("Couldn't read the game list from GitHub. The copy you have is kept"), "bad")
             if self.host.page == "gamelist":
                 self.refresh()
 
@@ -1763,20 +1816,21 @@ class SetupPage(QWidget):
         inner.setSpacing(12)
         inner.addWidget(avatar(ICONS["screen"], "accent", 64, glyph=True),
                         alignment=Qt.AlignmentFlag.AlignHCenter)
-        self.title = label("Welcome to Androidbox", "Heading")
+        self.title = label(i18n.t("Welcome to Androidbox"), "Heading")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.text = label(f"Androidbox downloads the official Android emulator and {installer.IMAGE_NAME} with "
-                          "Google Play, straight from Google.", "Muted", wrap=True)
+        self.text = label(i18n.t(
+                'Androidbox downloads the official Android emulator and {IMAGE_NAME} with Google Play, straight '
+                'from Google.').format(IMAGE_NAME=installer.IMAGE_NAME), "Muted", wrap=True)
         self.text.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.detail = label("Checking download size…", "Small")
+        self.detail = label(i18n.t("Checking download size…"), "Small")
         self.detail.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.bar = Bar(8)
         self.bar.hide()
-        self.action = button("Download and install", self.install, size="large")
+        self.action = button(i18n.t("Download and install"), self.install, size="large")
         self.action.setEnabled(False)
-        self.legal = button("Android SDK License", self.show_license, kind="link")
+        self.legal = button(i18n.t("Android SDK License"), self.show_license, kind="link")
         self.legal.hide()
-        self.mirrors = button("Slow or blocked? Use a mirror", lambda: self.host.edit_mirrors(self.retry),
+        self.mirrors = button(i18n.t("Slow or blocked? Use a mirror"), lambda: self.host.edit_mirrors(self.retry),
                               kind="link")
         for widget in (self.title, self.text, self.detail, self.bar):
             inner.addWidget(widget)
@@ -1787,9 +1841,9 @@ class SetupPage(QWidget):
 
     def begin(self, error=None):
         self.bar.hide()
-        self.action.setText("Download and install")
+        localization.set_text(self.action, i18n.t("Download and install"))
         self.action.setEnabled(False)
-        self.detail.setText(error or "Checking download size…")
+        localization.set_text(self.detail, error or i18n.t("Checking download size…"))
         styled(self.detail, lambda widget: widget.setStyleSheet(f"color: {COLORS['red']};" if error else ""))
         self.host.run(installer.resolve, self.ready, self.offline)
 
@@ -1798,14 +1852,15 @@ class SetupPage(QWidget):
         missing = [package for package in self.packages if not package.installed]
         size = sum(package.size for package in missing) / 1e9
         if self.detail.styleSheet() == "":
-            self.detail.setText(f"{size:.1f} GB, one-time download. By continuing you accept the license below.")
+            localization.set_text(self.detail, i18n.t('{size:.1f} GB, one-time download. By continuing you accept the license below.').format(
+                    size=size))
         self.action.setEnabled(True)
         self.legal.show()
 
     def offline(self, error):
-        self.detail.setText("Couldn't reach Google. Check your internet connection.")
+        localization.set_text(self.detail, i18n.t("Couldn't reach Google. Check your internet connection."))
         styled(self.detail, lambda widget: widget.setStyleSheet(f"color: {COLORS['red']};"))
-        self.action.setText("Try again")
+        localization.set_text(self.action, i18n.t("Try again"))
         self.action.setEnabled(True)
         self.action.clicked.disconnect()
         self.action.clicked.connect(self.retry)
@@ -1816,11 +1871,11 @@ class SetupPage(QWidget):
         self.begin()
 
     def show_license(self):
-        show_text(self.host.dialog_parent(), "Android SDK License", "\n\n".join(self.licenses.values()))
+        show_text(self.host.dialog_parent(), i18n.t("Android SDK License"), "\n\n".join(self.licenses.values()))
 
     def install(self):
         missing = [package for package in self.packages if not package.installed]
-        self.title.setText("Installing Android")
+        localization.set_text(self.title, i18n.t("Installing Android"))
         self.action.hide()
         self.legal.hide()
         self.mirrors.hide()
@@ -1838,20 +1893,20 @@ class SetupPage(QWidget):
         self.host.run(lambda: installer.install(missing, progress), self.installed, self.failed)
 
     def show_progress(self, index, count, name, done, total, stage):
-        verb = {"download": "Downloading", "verify": "Verifying", "unpack": "Unpacking"}[stage]
-        amount = f"  ·  {done / 1e6:,.0f} of {total / 1e6:,.0f} MB" if stage == "download" else ""
-        self.text.setText(f"{verb} {name}…")
-        self.detail.setText(f"Step {index + 1} of {count}{amount}")
+        verb = {"download": i18n.t("Downloading"), "verify": i18n.t("Verifying"), "unpack": i18n.t("Unpacking")}[stage]
+        amount = i18n.t("  ·  {done:,.0f} of {total:,.0f} MB").format(done=done / 1e6, total=total / 1e6) if stage == "download" else ""
+        localization.set_text(self.text, f"{verb} {name}…")
+        localization.set_text(self.detail, i18n.t('Step {value} of {count}{amount}').format(value=index + 1, count=count, amount=amount))
         self.bar.set_fraction(done / max(total, 1))
 
     def installed(self, _):
         self.host.setup_finished()
 
     def failed(self, error):
-        self.title.setText("Welcome to Androidbox")
+        localization.set_text(self.title, i18n.t("Welcome to Androidbox"))
         self.action.show()
         self.mirrors.show()
-        self.begin(f"Setup stopped: {error}")
+        self.begin(i18n.t('Setup stopped: {error}').format(error=error))
 
 
 class NoAccelerationPage(QWidget):
@@ -1862,14 +1917,14 @@ class NoAccelerationPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         box = card(avatar(ICONS["info"], "yellow", 64, glyph=True),
-                   label("Turn on virtualization", "Heading"),
-                   label("Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart your "
-                         "PC, then open Androidbox again." if native.WINDOWS else
-                         "Android needs KVM. Turn on virtualization (SVM or VT-x) in the BIOS, and make sure your "
+                   label(i18n.t("Turn on virtualization"), "Heading"),
+                   label(i18n.t("Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart your "
+                         "PC, then open Androidbox again.") if native.WINDOWS else
+                         i18n.t("Android needs KVM. Turn on virtualization (SVM or VT-x) in the BIOS, and make sure your "
                          "user can open /dev/kvm: add yourself to the kvm group, sign in again, then open "
-                         "Androidbox again.", "Muted", wrap=True),
-                   *([button("Open Windows Features", lambda: subprocess.Popen(["OptionalFeatures.exe"]),
+                         "Androidbox again."), "Muted", wrap=True),
+                   *([button(i18n.t("Open Windows Features"), lambda: subprocess.Popen(["OptionalFeatures.exe"]),
                              size="large")] if native.WINDOWS else []),
-                   button("Check again", host.check_acceleration, kind="secondary", size="large"))
+                   button(i18n.t("Check again"), host.check_acceleration, kind="secondary", size="large"))
         box.setFixedWidth(460)
         layout.addWidget(box)

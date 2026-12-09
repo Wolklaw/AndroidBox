@@ -8,6 +8,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QWidget
 
+from .. import i18n
+from . import localization
 from .. import emulator, gamepad, installer, keymap, macros
 from ..bridge import KEYDOWN, KEYUP
 from .theme import COLORS
@@ -26,20 +28,20 @@ PINCH_TOUCHES = (7, 8)
 TILT_DEGREES = 25.0
 TILT_STEP = 0.25
 TILT_INTERVAL = 0.016
-DIRECTION_NAMES = ["up", "left", "down", "right"]
+DIRECTION_NAMES = [i18n.t("up"), i18n.t("left"), i18n.t("down"), i18n.t("right")]
 # Controls whose reach is drawn as a ring, which can be resized by dragging its edge
 SIZED = (*keymap.FOUR_KEYS, "skill")
 # Keys that belong to the desktop and are never bound: Meta opens the start menu
 UNBINDABLE = {"Meta", "Super", "Hyper"}
 
 HINTS = {
-    None: "Click to place a key. Drag to move, right-click to remove, scroll to resize.",
-    "aim": "Press the key that turns shooting mode on and off. Scroll to change sensitivity.",
-    "look": "Press the key to hold while looking around. Scroll to change sensitivity.",
-    "turbo": "Press the key to hold for rapid taps",
-    "toggle": "Press the key that holds this spot down until you press it again",
-    "macro": "Press the key that plays the macro, and move the chip where you want it",
-    "swipe": "Press the key for this swipe, and drag the arrow's tip to aim it",
+    None: i18n.mark("Click to place a key. Drag to move, right-click to remove, scroll to resize."),
+    "aim": i18n.mark("Press the key that turns shooting mode on and off. Scroll to change sensitivity."),
+    "look": i18n.mark("Press the key to hold while looking around. Scroll to change sensitivity."),
+    "turbo": i18n.mark("Press the key to hold for rapid taps"),
+    "toggle": i18n.mark("Press the key that holds this spot down until you press it again"),
+    "macro": i18n.mark("Press the key that plays the macro, and move the chip where you want it"),
+    "swipe": i18n.mark("Press the key for this swipe, and drag the arrow's tip to aim it"),
 }
 
 ANDROID_KEYS = {
@@ -220,29 +222,29 @@ class EditBar(QFrame):
         styled(self.hint, lambda hint: hint.setStyleSheet(f"color: {COLORS['text']}; background: transparent;"))
         self.hint.setMinimumWidth(300)
         layout.addWidget(self.hint)
-        add = button("Add control", kind="secondary")
+        add = button(i18n.t("Add control"), kind="secondary")
         menu = QMenu(add)
-        for text, action in (("Joystick", phone.add_joystick), ("Aim (shooter mode)", phone.add_aim),
-                             ("Look (hold to aim)", phone.add_look), ("Fire", phone.add_fire),
-                             ("Scope", phone.add_scope), ("Skill (MOBA cast)", phone.add_skill),
-                             ("Turbo tap", phone.add_turbo), ("Hold (sprint, auto-run)", phone.add_toggle),
-                             ("Swipe", phone.add_swipe), ("Tilt (steer the device)", phone.add_tilt)):
-            menu.addAction(text, action)
-        self.macro_menu = menu.addMenu("Run a macro")
+        for text, action in ((i18n.mark("Joystick"), phone.add_joystick), (i18n.mark("Aim (shooter mode)"), phone.add_aim),
+                             (i18n.mark("Look (hold to aim)"), phone.add_look), (i18n.mark("Fire"), phone.add_fire),
+                             (i18n.mark("Scope"), phone.add_scope), (i18n.mark("Skill (MOBA cast)"), phone.add_skill),
+                             (i18n.mark("Turbo tap"), phone.add_turbo), (i18n.mark("Hold (sprint, auto-run)"), phone.add_toggle),
+                             (i18n.mark("Swipe"), phone.add_swipe), (i18n.mark("Tilt (steer the device)"), phone.add_tilt)):
+            localization.add_action(menu, i18n.t(text), action)
+        self.macro_menu = localization.add_menu(menu, i18n.t("Run a macro"))
         self.macro_menu.aboutToShow.connect(lambda: self.fill_macros(phone))
         add.setMenu(menu)
         layout.addWidget(add)
-        layout.addWidget(button("Clear", phone.clear_controls, kind="secondary"))
-        layout.addWidget(button("Done", phone.finish_editing))
+        layout.addWidget(button(i18n.t("Clear"), phone.clear_controls, kind="secondary"))
+        layout.addWidget(button(i18n.t("Done"), phone.finish_editing))
         self.hide()
 
     def fill_macros(self, phone):
         self.macro_menu.clear()
         saved = macros.load()
         for macro in saved:
-            self.macro_menu.addAction(macro["name"], lambda name=macro["name"]: phone.add_macro(name))
+            localization.add_action(self.macro_menu, macro["name"], lambda name=macro["name"]: phone.add_macro(name))
         if not saved:
-            self.macro_menu.addAction("No macros yet. Record one first").setEnabled(False)
+            localization.add_action(self.macro_menu, i18n.t("No macros yet. Record one first")).setEnabled(False)
 
 
 class PhoneView(QWidget):
@@ -611,8 +613,8 @@ class PhoneView(QWidget):
         QCursor.setPos(self.lock_point)
         if quiet:
             return
-        self.host.toast(f"Shooting mode: move the mouse to aim. Press {self.engine.aim_control().key} to "
-                        "get your cursor back")
+        self.host.toast(i18n.t('Shooting mode: move the mouse to aim. Press {key} to get your cursor back').format(
+                key=self.engine.aim_control().key))
 
     def stop_shooting(self):
         if not self.shooting:
@@ -845,10 +847,10 @@ class PhoneView(QWidget):
 
     def start_editing(self):
         if not self.controller or not self.controller.on:
-            self.host.toast("Start Android and open a game first")
+            self.host.toast(i18n.t("Start Android and open a game first"))
             return
         if not self.package:
-            self.host.toast("Open the game you want to set up first")
+            self.host.toast(i18n.t("Open the game you want to set up first"))
             return
         self.release_input()
         self.editing = True
@@ -878,10 +880,11 @@ class PhoneView(QWidget):
         self.bind_step = 0
         kind = self.controls[index].kind if index is not None else None
         if kind in keymap.FOUR_KEYS:
-            hint = f"Press the key for {DIRECTION_NAMES[self.bind_step]}. Drag the edge or scroll to resize"
+            hint = i18n.t("Press the key for {direction}. Drag the edge or scroll to resize").format(
+                    direction=DIRECTION_NAMES[self.bind_step])
         else:
-            hint = HINTS.get(kind, "Press a key or controller button for this spot")
-        self.edit_bar.hint.setText(hint)
+            hint = i18n.t(HINTS.get(kind, i18n.mark("Press a key or controller button for this spot")))
+        localization.set_text(self.edit_bar.hint, hint)
         self.place_edit_bar()
         self.update()
 
@@ -952,8 +955,8 @@ class PhoneView(QWidget):
         if control.kind in keymap.FOUR_KEYS:
             control.keys[self.bind_step] = name
             self.bind_step = (self.bind_step + 1) % 4
-            self.edit_bar.hint.setText(f"Press the key for {DIRECTION_NAMES[self.bind_step]}. "
-                                       "Drag the edge or scroll to resize")
+            localization.set_text(self.edit_bar.hint, i18n.t('Press the key for {value}. Drag the edge or scroll to resize').format(
+                    value=DIRECTION_NAMES[self.bind_step]))
         else:
             control.key = name
         self.save_controls()
@@ -962,7 +965,9 @@ class PhoneView(QWidget):
     def resize_control(self, control, steps):
         if control.kind in ("aim", "look", "tilt"):
             control.speed = round(min(4.0, max(0.2, control.speed + steps * 0.1)), 2)
-            self.host.toast(f"{'Tilt' if control.kind == 'tilt' else 'Aim'} sensitivity {control.speed:.1f}")
+            self.host.toast(i18n.t('{value} sensitivity {speed:.1f}').format(
+                    value=i18n.t('Tilt') if control.kind == 'tilt' else i18n.t('Aim'),
+                    speed=control.speed))
         else:
             control.size = min(0.3, max(0.04, control.size + steps * 0.01))
         self.save_controls()

@@ -3,13 +3,15 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QAbstractItemView, QComboBox, QFileDialog, QListWidget, QListWidgetItem, QSizePolicy
 
+from .. import i18n
+from . import localization
 from .tasks import background
 from .widgets import Modal, label, row
 
 ROOT = "/sdcard"
-PLACES = [("Internal storage", ROOT), ("Pictures", f"{ROOT}/Pictures"), ("Screenshots", f"{ROOT}/Pictures/Screenshots"),
-          ("Camera photos", f"{ROOT}/DCIM"), ("Downloads", f"{ROOT}/Download"), ("Movies", f"{ROOT}/Movies"),
-          ("Documents", f"{ROOT}/Documents")]
+PLACES = [(i18n.t("Internal storage"), ROOT), (i18n.t("Pictures"), f"{ROOT}/Pictures"), (i18n.t("Screenshots"), f"{ROOT}/Pictures/Screenshots"),
+          (i18n.t("Camera photos"), f"{ROOT}/DCIM"), (i18n.t("Downloads"), f"{ROOT}/Download"), (i18n.t("Movies"), f"{ROOT}/Movies"),
+          (i18n.t("Documents"), f"{ROOT}/Documents")]
 UP = ".."
 
 
@@ -17,14 +19,14 @@ class FileBrowser(Modal):
     """Looks through Android's shared storage and copies what you pick to a folder on the PC"""
 
     def __init__(self, parent, controller, notify):
-        super().__init__(parent, "Save files from Android",
-                         "Browse Android's storage, then copy files or whole folders to your PC.", width=580)
+        super().__init__(parent, i18n.t("Save files from Android"),
+                         i18n.t("Browse Android's storage, then copy files or whole folders to your PC."), width=580)
         self.controller = controller
         self.notify = notify
         self.path = ROOT
         places = QComboBox()
         for name, folder in PLACES:
-            places.addItem(name, folder)
+            localization.add_item(places, name, folder)
         places.activated.connect(lambda _: self.go(places.currentData()))
         self.where = label(ROOT, "Small")
         self.names = QListWidget()
@@ -35,10 +37,10 @@ class FileBrowser(Modal):
         self.add(row(places, None))
         self.add(self.where)
         self.add(self.names)
-        self.add(label("Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing "
-                       "selected, Save copies the whole folder you're in.", "Small", wrap=True))
-        self.cancel("Close")
-        self.action("Save to PC…", self.save)
+        self.add(label(i18n.t("Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing "
+                       "selected, Save copies the whole folder you're in."), "Small", wrap=True))
+        self.cancel(i18n.t("Close"))
+        self.action(i18n.t("Save to PC…"), self.save)
         self.go(ROOT)
 
     def go(self, folder):
@@ -46,20 +48,20 @@ class FileBrowser(Modal):
 
     def show_folder(self, folder, names):
         if names is None:
-            self.notify("Couldn't open that folder", "bad")
+            self.notify(i18n.t("Couldn't open that folder"), "bad")
             return
         self.path = folder
-        self.where.setText(folder)
+        localization.set_text(self.where, folder)
         self.names.clear()
         if folder.rstrip("/"):
-            self.add_item("⬑  Up one folder", UP)
+            self.add_item(i18n.t("⬑  Up one folder"), UP)
         for name in names:
             self.add_item(("▸  " if name.endswith("/") else "     ") + name.rstrip("/"), name)
         if not names:
-            self.add_item("This folder is empty", None)
+            self.add_item(i18n.t("This folder is empty"), None)
 
     def add_item(self, text, name):
-        item = QListWidgetItem(text)
+        item = localization.text_widget(QListWidgetItem, text)
         item.setData(256, name)
         self.names.addItem(item)
 
@@ -77,7 +79,7 @@ class FileBrowser(Modal):
         chosen = [self.remote(item.data(256)) for item in self.names.selectedItems()
                   if item.data(256) not in (UP, None)]
         sources = chosen or [self.path]
-        destination = QFileDialog.getExistingDirectory(self, "Save to", str(Path.home() / "Downloads"))
+        destination = localization.file_dialog(QFileDialog.getExistingDirectory, self, i18n.t("Save to"), str(Path.home() / i18n.t("Downloads")))
         if not destination:
             return False
         emulator = self.controller.emulator
@@ -88,10 +90,11 @@ class FileBrowser(Modal):
         def finished(results):
             failed = [reason for ok, reason in results if not ok]
             if failed:
-                self.notify(f"Couldn't copy everything: {failed[0]}", "bad")
+                self.notify(i18n.t("Couldn't copy everything: {value}").format(value=failed[0]), "bad")
             else:
-                self.notify(f"Saved {len(sources)} {'item' if len(sources) == 1 else 'items'} to {destination}", "good")
+                self.notify(i18n.n("Saved {count} item to {destination}", "Saved {count} items to {destination}",
+                                   len(sources)).format(destination=destination), "good")
 
-        self.notify(f"Copying to {destination}…", "text")
+        self.notify(i18n.t('Copying to {destination}…').format(destination=destination), "text")
         background(work, finished)
         return False

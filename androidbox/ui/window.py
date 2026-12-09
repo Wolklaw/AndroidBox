@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QHB
                                QMenu, QPlainTextEdit, QScrollArea, QStackedWidget, QSystemTrayIcon, QVBoxLayout,
                                QWidget)
 
+from .. import i18n
+from . import localization
 from .. import (VERSION, browser, claude, diagnostics, emulator, gamelist, installer, instances, keymap, macros,
                 mirror, native, paths, profiles, relocate, settings, system, updates)
 from ..hotkeys import DECLINED, UNSUPPORTED, Hotkeys
@@ -31,36 +33,38 @@ from .widgets import (STATE_WORDS, STATUS_COLORS, InstanceButton, Modal, NavButt
                       Offer, ToolButton, button, column, confirm, divider, glyph_css, label, retheme, row, style_title_bar)
 
 PAGES = {
-    "screen": ("screen", "Screen"),
-    "controls": ("game", "Game controls"),
-    "macros": ("macro", "Macros"),
-    "library": ("library", "Apps"),
-    "settings": ("settings", "Settings"),
-    "instances": ("apps", "All instances"),
-    "profile": ("person", "Profile"),
-    "gamelist": ("game", "Game list"),
+    "screen": ("screen", i18n.t("Screen")),
+    "controls": ("game", i18n.t("Game controls")),
+    "macros": ("macro", i18n.t("Macros")),
+    "library": ("library", i18n.t("Apps")),
+    "settings": ("settings", i18n.t("Settings")),
+    "instances": ("apps", i18n.t("All instances")),
+    "profile": ("person", i18n.t("Profile")),
+    "gamelist": ("game", i18n.t("Game list")),
 }
 
 GLOBAL_PAGES = ("instances", "profile", "gamelist")
 # The header detail (a package name, say) is cut down to fit, but never below this or past the longer one
 HEADER_DETAIL_WIDTHS = (120, 240)
 
+DISPLAY_NAMES = {"width": i18n.t("Width"), "height": i18n.t("Height"), "density": i18n.t("Density")}
+
 UPDATE_CHECK_HOURS = 6
 
 
 def update_permission():
     if native.WINDOWS:
-        return "Windows may ask for permission first."
+        return i18n.t("Windows may ask for permission first.")
     install = system.linux_install()
     # Installed under /usr, the update runs as root through pkexec
-    return "Your password is asked for first, because it's installed for every user." \
+    return i18n.t("Your password is asked for first, because it's installed for every user.") \
         if install and install[0] == "system" else ""
 
 
-STATES = {"on": "Running", "booting": "Starting…", "stopping": "Shutting down…", "crashed": "Stopped unexpectedly"}
-BACKUP_FILTER = "Androidbox backup (*.androidbox)"
-LAYOUT_FILTER = "Game controls (*.json)"
-PROFILE_FILTER = f"Androidbox profile (*{profiles.EXTENSION})"
+STATES = {"on": i18n.t("Running"), "booting": i18n.t("Starting…"), "stopping": i18n.t("Shutting down…"), "crashed": i18n.t("Stopped unexpectedly")}
+BACKUP_FILTER = i18n.t("Androidbox backup (*.androidbox)")
+LAYOUT_FILTER = i18n.t("Game controls (*.json)")
+PROFILE_FILTER = i18n.t('Androidbox profile (*{EXTENSION})').format(EXTENSION=profiles.EXTENSION)
 
 
 def documents():
@@ -70,7 +74,7 @@ def documents():
 class MainWindow(QMainWindow, ScreenActions):
     def __init__(self, background=False, request=None):
         super().__init__()
-        self.setWindowTitle("Androidbox")
+        localization.set_text(self, "Androidbox", 'setWindowTitle')
         self.setWindowIcon(QIcon(str(paths.ICON)))
         self.resize(1280, 840)
         self.setMinimumSize(980, 660)
@@ -213,9 +217,9 @@ class MainWindow(QMainWindow, ScreenActions):
         brand.mousePressEvent = lambda event: self.logo_clicked()
         layout.addWidget(brand)
 
-        add = ToolButton(ICONS["add"], "Create an instance", self.new_instance)
+        add = ToolButton(ICONS["add"], i18n.t("Create an instance"), self.new_instance)
         add.setFixedSize(28, 28)
-        layout.addWidget(row(label("Instances", "Section"), None, add, margins=(4, 4, 0, 2)))
+        layout.addWidget(row(label(i18n.t("Instances"), "Section"), None, add, margins=(4, 4, 0, 2)))
         self.instance_list = QVBoxLayout()
         self.instance_list.setContentsMargins(0, 0, 0, 0)
         self.instance_list.setSpacing(6)
@@ -226,19 +230,19 @@ class MainWindow(QMainWindow, ScreenActions):
         self.instance_scroll.setWidgetResizable(True)
         self.instance_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.instance_scroll)
-        self.overview = NavButton(ICONS["apps"], "All instances")
+        self.overview = NavButton(ICONS["apps"], i18n.t("All instances"))
         self.overview.clicked.connect(lambda: self.select(None))
         layout.addWidget(self.overview)
-        self.game_list_nav = NavButton(ICONS["game"], "Game list")
+        self.game_list_nav = NavButton(ICONS["game"], i18n.t("Game list"))
         self.game_list_nav.clicked.connect(lambda: self.show_page("gamelist"))
         self.game_list_nav.setVisible(self.prefs["game_list"])
         layout.addWidget(self.game_list_nav)
         layout.addStretch(1)
 
-        layout.addWidget(button("Search everything  ·  Ctrl+K", self.open_palette, kind="secondary"))
+        layout.addWidget(button(i18n.t("Search everything  ·  Ctrl+K"), self.open_palette, kind="secondary"))
         self.status = label("", "Small")
         self.status.setContentsMargins(4, 6, 0, 4)
-        self.power = button("Start Android", self.toggle_power)
+        self.power = button(i18n.t("Start Android"), self.toggle_power)
         self.power_area = column(self.status, self.power, spacing=0)
         layout.addWidget(self.power_area)
         return self.sidebar
@@ -263,7 +267,7 @@ class MainWindow(QMainWindow, ScreenActions):
         tabs_layout.setSpacing(6)
         self.nav_buttons = {}
         for name in ("screen", "controls", "macros", "library", "settings"):
-            tab = TabButton(PAGES[name][1])
+            tab = TabButton(i18n.p("page tab", "Game controls") if name == "controls" else PAGES[name][1])
             tab.clicked.connect(lambda _=False, page=name: self.show_page(page))
             self.nav_buttons[name] = tab
             tabs_layout.addWidget(tab)
@@ -274,7 +278,7 @@ class MainWindow(QMainWindow, ScreenActions):
         self.header_stats.hide()
         layout.addWidget(self.header_stats, 0, Qt.AlignmentFlag.AlignVCenter)
         self.profile_chip = ProfileButton()
-        self.profile_chip.setToolTip("Your profile: game controls, macros, presets and preferences")
+        localization.set_text(self.profile_chip, i18n.t("Your profile: game controls, macros, presets and preferences"), 'setToolTip')
         self.profile_chip.clicked.connect(self.open_profile_menu)
         self.show_profile_name()
         layout.addWidget(self.profile_chip)
@@ -295,7 +299,7 @@ class MainWindow(QMainWindow, ScreenActions):
     def report(self, details):
         paths.DATA.mkdir(parents=True, exist_ok=True)
         paths.CRASH_LOG.write_text(details)
-        modal = Modal(self.dialog_parent(), "Something went wrong", details.strip().splitlines()[-1])
+        modal = Modal(self.dialog_parent(), i18n.t("Something went wrong"), details.strip().splitlines()[-1])
         modal.action("OK")
         modal.open()
 
@@ -321,13 +325,13 @@ class MainWindow(QMainWindow, ScreenActions):
         self.check_for_updates()
         self.update_timer.start()
         if self.prefs["seen_version"] and self.prefs["seen_version"] != VERSION and not paths.MIGRATED:
-            self.toast(f"Androidbox updated to {VERSION}. What's new is on the GitHub releases page", "good")
+            self.toast(i18n.t("Androidbox updated to {VERSION}. What's new is on the GitHub releases page").format(VERSION=VERSION), "good")
         if self.prefs["seen_version"] != VERSION:
             self.set_pref("seen_version", VERSION)
         if paths.MIGRATED:
-            self.toast("Welcome back to Androidbox. Your instances and settings were moved over from DroidCore", "good")
+            self.toast(i18n.t("Welcome back to Androidbox. Your instances and settings were moved over from DroidCore"), "good")
         if profiles.sync_missing():
-            self.toast("Your sync folder isn't available. Using this PC's copy of your profiles for now", "bad")
+            self.toast(i18n.t("Your sync folder isn't available. Using this PC's copy of your profiles for now"), "bad")
         for controller in self.controllers.values():
             if controller.instance.autostart:
                 controller.start()
@@ -403,10 +407,10 @@ class MainWindow(QMainWindow, ScreenActions):
             return
         state = controller.state
         color = STATUS_COLORS.get(state, COLORS["dim"])
-        self.status.setText(f"<span style='color:{color}'>●</span>&nbsp; {STATES.get(state, 'Off')} · "
+        localization.set_text(self.status, f"<span style='color:{color}'>●</span>&nbsp; {STATES.get(state, i18n.t('Off'))} · "
                             f"{controller.instance.android}")
         off = state in ("off", "crashed")
-        self.power.setText("Start Android" if off else "Stop Android")
+        localization.set_text(self.power, i18n.t("Start Android") if off else i18n.t("Stop Android"))
         # One green button per view: the Screen page already has its own Start Android in the middle
         self.power.setProperty("kind", None if off and self.page != "screen" else "secondary")
         self.power.setEnabled(state != "stopping")
@@ -447,21 +451,21 @@ class MainWindow(QMainWindow, ScreenActions):
         if self.page in GLOBAL_PAGES or not controller:
             title = PAGES[self.page][1]
             running = sum(1 for c in self.controllers.values() if c.state == "on")
-            detail = f"{running} of {len(self.controllers)} running" if self.page == "instances" else ""
+            detail = i18n.t("{running} of {total} running").format(running=running, total=len(self.controllers)) if self.page == "instances" else ""
         else:
             title = controller.instance.name
             detail = controller.package if self.page == "screen" and controller.on and controller.package else \
-                f"{controller.instance.android}  ·  {STATE_WORDS.get(controller.state, 'Off')}"
+                f"{controller.instance.android}  ·  {STATE_WORDS.get(controller.state, i18n.t('Off'))}"
         self.header_text = (title, detail)
-        self.header_title.setToolTip(title)
-        self.header_detail.setToolTip(detail)
+        localization.set_text(self.header_title, title, 'setToolTip')
+        localization.set_text(self.header_detail, detail, 'setToolTip')
         self.update_stats()
 
     def update_stats(self):
         controller = self.active()
         usage = controller.usage if controller and controller.on else None
         if usage:
-            self.header_stats.setText(f"{usage[0]:.0f}% CPU  ·  {usage[1]:.1f} GB")
+            localization.set_text(self.header_stats, i18n.t('{value:.0f}% CPU  ·  {value2:.1f} GB').format(value=usage[0], value2=usage[1]))
         self.header_stats.setProperty("wanted", bool(usage))
         self.fit_header()
 
@@ -486,7 +490,7 @@ class MainWindow(QMainWindow, ScreenActions):
         # In a narrow window the profile shows just its badge; its name is in the menu it opens
         self.profile_chip.set_compact(room - self.profile_chip.full_width() < shortest)
         room -= self.profile_chip.width()
-        title, detail = self.header_text
+        title, detail = (i18n.render(text) for text in self.header_text)
         detail_width = self.header_detail.fontMetrics().horizontalAdvance(detail)
         title_width = self.header_title.fontMetrics().horizontalAdvance(title)
         wanted = max(title_width, min(detail_width, longest))
@@ -496,9 +500,10 @@ class MainWindow(QMainWindow, ScreenActions):
         self.header_stats.setVisible(stats)
         if stats:
             room -= chip
-        room = max(room, shortest)
-        self.header_title.setText(self.header_title.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, room))
-        self.header_detail.setText(self.header_detail.fontMetrics().elidedText(
+        # Long translated tabs may need the space normally reserved for header details.
+        room = max(room, 40)
+        localization.set_text(self.header_title, self.header_title.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, room))
+        localization.set_text(self.header_detail, self.header_detail.fontMetrics().elidedText(
             detail, Qt.TextElideMode.ElideMiddle, min(room, longest)))
 
     def controller_changed(self, controller):
@@ -574,6 +579,34 @@ class MainWindow(QMainWindow, ScreenActions):
         for popout in self.popouts.values():
             popout.refresh_tools()
             popout.screen.phone.update()
+
+    def set_language(self, name):
+        if name == self.prefs["language"] or self.closing:
+            return
+        self.prefs["language"] = name
+        settings.save(self.prefs, "language")
+        # Do not rebuild pages: they may contain an unsaved name, proxy or macro edit.
+        localization.use(name)
+        self.apply_language()
+
+    def apply_language(self):
+        localization.refresh()
+        for widget in QApplication.allWidgets():
+            if hasattr(widget, "search_words"):
+                title, text = widget.search_words
+                widget.setProperty("search", f"{title} {text}".lower())
+                widget.setProperty("title", i18n.render(title))
+            if isinstance(widget, Palette):
+                widget.narrow(widget.field.text())
+            widget.update()
+        self.update_power()
+        self.update_header()
+        self.refresh_tools()
+        for popout in self.popouts.values():
+            popout.refresh_tools()
+        for page in self.pages.values():
+            if isinstance(page, SettingsPage) and hasattr(page, "box"):
+                page.filter(page.box.text())
 
     def set_theme(self, name, box=None):
         if name == self.prefs["theme"] or self.closing:
@@ -653,10 +686,10 @@ class MainWindow(QMainWindow, ScreenActions):
 
     def set_up_browser(self, controller):
         if not controller.on:
-            self.toast("Start Android first")
+            self.toast(i18n.t("Start Android first"))
             return
-        progress = Progress(self.dialog_parent(), "Ad-free browser",
-                            "Getting Firefox from Mozilla, then opening uBlock Origin in it.")
+        progress = Progress(self.dialog_parent(), i18n.t("Ad-free browser"),
+                            i18n.t("Getting Firefox from Mozilla, then opening uBlock Origin in it."))
         last = [0.0]
 
         def report(stage, done, total):
@@ -665,19 +698,21 @@ class MainWindow(QMainWindow, ScreenActions):
                 return
             last[0] = now
             if stage == "download":
-                text, fraction = f"Downloading Firefox · {done / 1e6:,.0f} of {total / 1e6:,.0f} MB", done / total
+                text, fraction = i18n.t('Downloading Firefox · {value:,.0f} of {value2:,.0f} MB').format(
+                        value=done / 1e6,
+                        value2=total / 1e6), done / total
             else:
-                text, fraction = "Installing Firefox…", 1.0
+                text, fraction = i18n.t("Installing Firefox…"), 1.0
             self.later(lambda: progress.update_progress(text, fraction))
 
         def finished(_):
-            progress.done("One more tap", "Firefox is now your browser and it's open on uBlock Origin. Tap "
-                          "Add to Firefox, then Add. After that, ads are blocked on every website, YouTube included.")
+            progress.done(i18n.t("One more tap"), i18n.t("Firefox is now your browser and it's open on uBlock Origin. Tap "
+                          "Add to Firefox, then Add. After that, ads are blocked on every website, YouTube included."))
             if controller is self.active():
                 self.show_page("screen")
 
         self.run(lambda: browser.set_up(controller.emulator, report), finished,
-                 lambda error: progress.done("Couldn't set up Firefox", str(error)))
+                 lambda error: progress.done(i18n.t("Couldn't set up Firefox"), str(error)))
 
     def check_for_updates(self, manual=False):
         if not (manual or self.prefs["check_updates"]):
@@ -686,7 +721,7 @@ class MainWindow(QMainWindow, ScreenActions):
         def found(release):
             if not updates.newer(release.version):
                 if manual:
-                    self.toast(f"Androidbox {VERSION} is the newest version", "good")
+                    self.toast(i18n.t('Androidbox {VERSION} is the newest version').format(VERSION=VERSION), "good")
                 return
             if not manual and self.prefs["skipped_version"] == release.version:
                 return
@@ -701,39 +736,44 @@ class MainWindow(QMainWindow, ScreenActions):
 
         def failed(error):
             if manual:
-                self.toast("Couldn't reach GitHub. Check your internet connection", "bad")
+                self.toast(i18n.t("Couldn't reach GitHub. Check your internet connection"), "bad")
 
         self.run(updates.latest, found, failed)
 
     def notes_for(self, release):
-        return f"\n\nWhat's new:\n{release.notes}" if release.notes else ""
+        return i18n.t("\n\nWhat's new:\n{notes}").format(notes=release.notes) if release.notes else ""
 
     def offer_download_page(self, release):
         # A copy run from source, or a release without a checksum, is downloaded by hand
-        modal = Modal(self.dialog_parent(), f"Androidbox {release.version} is out",
-                      f"You have {VERSION}. The new version is on GitHub, ready to download.{self.notes_for(release)}")
-        modal.action("Skip this version", lambda: self.set_pref("skipped_version", release.version), kind="secondary")
-        modal.action("Download", lambda: QDesktopServices.openUrl(QUrl(release.page)))
+        modal = Modal(self.dialog_parent(), i18n.t('Androidbox {version} is out').format(version=release.version),
+                      i18n.t('You have {VERSION}. The new version is on GitHub, ready to download.{value}').format(
+                              VERSION=VERSION,
+                              value=self.notes_for(release)))
+        modal.action(i18n.t("Skip this version"), lambda: self.set_pref("skipped_version", release.version), kind="secondary")
+        modal.action(i18n.t("Download"), lambda: QDesktopServices.openUrl(QUrl(release.page)))
         modal.open()
 
     def offer_update_download(self, release):
-        modal = Modal(self.dialog_parent(), f"Androidbox {release.version} is out",
-                      f"You have {VERSION}. Androidbox can download the new version now, check it against GitHub's "
-                      f"checksum, and then ask before restarting to install it.{self.notes_for(release)}")
-        modal.action("Skip this version", lambda: self.set_pref("skipped_version", release.version), kind="secondary")
-        modal.action("Download", lambda: self.fetch_update(release, quiet=False))
+        modal = Modal(self.dialog_parent(), i18n.t('Androidbox {version} is out').format(version=release.version),
+                      i18n.t(
+                              'You have {VERSION}. Androidbox can download the new version now, check it against '
+                              "GitHub's checksum, and then ask before restarting to install it.{value}").format(
+                              VERSION=VERSION,
+                              value=self.notes_for(release)))
+        modal.action(i18n.t("Skip this version"), lambda: self.set_pref("skipped_version", release.version), kind="secondary")
+        modal.action(i18n.t("Download"), lambda: self.fetch_update(release, quiet=False))
         modal.open()
 
     def fetch_update(self, release, quiet):
-        progress = None if quiet else Progress(self.dialog_parent(), f"Androidbox {release.version}",
-                                               "Downloading the update from GitHub.")
+        progress = None if quiet else Progress(self.dialog_parent(), i18n.t('Androidbox {version}').format(version=release.version),
+                                               i18n.t("Downloading the update from GitHub."))
         last = [0.0]
 
         def report(done, total):
             now = time.monotonic()
             if progress and (now - last[0] >= 0.1 or done >= total):
                 last[0] = now
-                self.later(lambda: progress.update_progress(f"{done / 1e6:,.0f} of {total / 1e6:,.0f} MB",
+                self.later(lambda: progress.update_progress(i18n.t("{done:,.0f} of {total:,.0f} MB").format(done=done / 1e6, total=total / 1e6),
                                                             done / max(total, 1)))
 
         def fetched(file):
@@ -744,7 +784,7 @@ class MainWindow(QMainWindow, ScreenActions):
 
         def failed(error):
             if progress:
-                progress.done("The update didn't download", f"{error}. Try again later, or get it from GitHub.")
+                progress.done(i18n.t("The update didn't download"), i18n.t('{error}. Try again later, or get it from GitHub.').format(error=error))
 
         self.run(lambda: updates.download(release, report), fetched, failed)
 
@@ -756,15 +796,18 @@ class MainWindow(QMainWindow, ScreenActions):
         if not self.isVisible():
             if self.tray_active() and self.offered_update != release.version:
                 self.offered_update = release.version
-                self.tray.showMessage(f"Androidbox {release.version} is ready", "Open Androidbox to install it.",
+                self.tray.showMessage(i18n.t('Androidbox {version} is ready').format(version=release.version), i18n.t("Open Androidbox to install it."),
                                       QSystemTrayIcon.MessageIcon.Information, 8000)
             return
         self.offered_update = release.version
-        modal = Modal(self.dialog_parent(), f"Androidbox {release.version} is ready",
-                      "Androidbox saves your Androids, installs the update and opens again. "
-                      f"{update_permission()}{self.notes_for(release)}")
-        modal.action("Later", kind="secondary")
-        modal.action("Restart and update", self.install_update)
+        modal = Modal(self.dialog_parent(), i18n.t('Androidbox {version} is ready').format(version=release.version),
+                      i18n.t(
+                              'Androidbox saves your Androids, installs the update and opens again. '
+                              '{value}{value2}').format(
+                              value=update_permission(),
+                              value2=self.notes_for(release)))
+        modal.action(i18n.t("Later"), kind="secondary")
+        modal.action(i18n.t("Restart and update"), self.install_update)
         modal.open()
 
     def install_update(self):
@@ -776,38 +819,40 @@ class MainWindow(QMainWindow, ScreenActions):
             self.offered_update = None
             return self.fetch_update(release, quiet=False)
         # Show something at once; saving the Androids can take several seconds and the window used to just vanish
-        progress = Progress(self.dialog_parent(), f"Updating to Androidbox {release.version}",
-                            "Saving your Androids, then installing. Androidbox opens again by itself.")
-        progress.update_progress("Saving your Androids…", 1.0)
+        progress = Progress(self.dialog_parent(), i18n.t('Updating to Androidbox {version}').format(version=release.version),
+                            i18n.t("Saving your Androids, then installing. Androidbox opens again by itself."))
+        progress.update_progress(i18n.t("Saving your Androids…"), 1.0)
         try:
             system.install_update(file)
         except (OSError, ValueError) as error:
             self.pending_update = None
-            progress.done("The update couldn't start", f"{error}. Get it from GitHub instead.")
+            progress.done(i18n.t("The update couldn't start"), i18n.t('{error}. Get it from GitHub instead.').format(error=error))
             return
         self.quit_app(patience=25, progress=progress)
 
     def export_controls(self, package):
-        file, _ = QFileDialog.getSaveFileName(self, "Export game controls", str(documents() / f"{package}.json"),
+        file, _ = localization.file_dialog(QFileDialog.getSaveFileName, self, i18n.t("Export game controls"), str(documents() / f"{package}.json"),
                                               LAYOUT_FILTER)
         if file:
             keymap.export(package, file)
-            self.toast(f"Saved the layout to {Path(file).name}", "good")
+            self.toast(i18n.t('Saved the layout to {name}').format(name=Path(file).name), "good")
 
     def import_controls(self, package):
-        file, _ = QFileDialog.getOpenFileName(self, "Import game controls", str(documents()), LAYOUT_FILTER)
+        file, _ = localization.file_dialog(QFileDialog.getOpenFileName, self, i18n.t("Import game controls"), str(documents()), LAYOUT_FILTER)
         if not file:
             return
         try:
             count = keymap.import_layout(package, file)
         except (OSError, ValueError, TypeError, KeyError):
-            self.toast("That file isn't a game controls layout", "bad")
+            self.toast(i18n.t("That file isn't a game controls layout"), "bad")
             return
         for phone in [self.screen.phone, *(popout.screen.phone for popout in self.popouts.values())]:
             if phone.package == package:
                 phone.load_controls()
         self.controls_changed()
-        self.toast(f"Imported {count} controls for {package}", "good")
+        self.toast(i18n.n("Imported {count} control for {package}", "Imported {count} controls for {package}", count).format(
+                count=count,
+                package=package), "good")
 
     def arrange(self):
         running = [controller for controller in self.controllers.values() if controller.on]
@@ -831,18 +876,22 @@ class MainWindow(QMainWindow, ScreenActions):
         def resolved(result):
             packages, licenses = result
             size = sum(package.size for package in packages if not package.installed) / 1e9
-            modal = Modal(self.dialog_parent(), f"Download {instance.android}",
-                          f"{instance.name} runs {instance.android}, which isn't on this PC yet. It's a {size:.1f} GB "
-                          "download from Google, and you only need it once.")
+            modal = Modal(self.dialog_parent(), i18n.t('Download {android}').format(android=i18n.t(instance.android)),
+                          i18n.t(
+                                  "{name} runs {android}, which isn't on this PC yet. It's a {size:.1f} GB "
+                                  'download from Google, and you only need it once.').format(
+                                  name=instance.name,
+                                  android=i18n.t(instance.android),
+                                  size=size))
             terms = "\n\n".join(licenses.values())
-            modal.add(button("Read the license", lambda: show_text(self.dialog_parent(), "License", terms),
+            modal.add(button(i18n.t("Read the license"), lambda: show_text(self.dialog_parent(), i18n.t("License"), terms),
                              kind="link"))
             modal.cancel()
-            modal.action("Agree and download", lambda: self.download_image(controller, packages))
+            modal.action(i18n.t("Agree and download"), lambda: self.download_image(controller, packages))
             modal.open()
 
         self.run(lambda: installer.resolve(instance.api, tools=False), resolved,
-                 lambda _: self.toast("Couldn't reach Google. Check your internet connection", "bad"))
+                 lambda _: self.toast(i18n.t("Couldn't reach Google. Check your internet connection"), "bad"))
 
     def redownload_image(self, controller):
         instance = controller.instance
@@ -850,24 +899,26 @@ class MainWindow(QMainWindow, ScreenActions):
         running = [other for other in same_image if other.state not in ("off", "crashed")]
         if running:
             names = ", ".join(other.instance.name for other in running)
-            self.toast(f"Stop {names} first: they share this Android image", "bad")
+            self.toast(i18n.t('Stop {names} first: they share this Android image').format(names=names), "bad")
             return
 
         def resolved(result):
             packages, _ = result
-            confirm(self.dialog_parent(), f"Redownload {instance.android}?",
-                   f"Gets the current version of {instance.android} straight from Google again, replacing the "
-                   "copy on this PC. Worth trying if Android reports it isn't Play Protect certified, or "
-                   "otherwise seems broken: Google occasionally fixes problems like that in a newer image.",
-                   "Redownload", lambda: self.download_image(controller, packages, force=True))
+            confirm(self.dialog_parent(), i18n.t('Redownload {android}?').format(android=i18n.t(instance.android)),
+                   i18n.t(
+                           'Gets the current version of {android} straight from Google again, replacing the copy '
+                           "on this PC. Worth trying if Android reports it isn't Play Protect certified, or "
+                           'otherwise seems broken: Google occasionally fixes problems like that in a newer '
+                           'image.').format(android=i18n.t(instance.android)),
+                   i18n.t("Redownload"), lambda: self.download_image(controller, packages, force=True))
 
         self.run(lambda: installer.resolve(instance.api, tools=False), resolved,
-                 lambda _: self.toast("Couldn't reach Google. Check your internet connection", "bad"))
+                 lambda _: self.toast(i18n.t("Couldn't reach Google. Check your internet connection"), "bad"))
 
     def download_image(self, controller, packages, force=False):
         name = controller.instance.android
-        subtitle = "Straight from Google again." if force else "Straight from Google. This happens once."
-        progress = Progress(self.dialog_parent(), f"Getting {name}", subtitle)
+        subtitle = i18n.t("Straight from Google again.") if force else i18n.t("Straight from Google. This happens once.")
+        progress = Progress(self.dialog_parent(), i18n.t('Getting {name}').format(name=name), subtitle)
         last = [0.0]
 
         def report(package, done, total, stage):
@@ -875,37 +926,38 @@ class MainWindow(QMainWindow, ScreenActions):
             if now - last[0] < 0.1 and done < total:
                 return
             last[0] = now
-            verb = {"download": "Downloading", "verify": "Verifying", "unpack": "Unpacking"}[stage]
-            amount = f" · {done / 1e6:,.0f} of {total / 1e6:,.0f} MB" if stage == "download" else ""
-            self.later(lambda: progress.update_progress(f"{verb} {name}{amount}", done / max(total, 1)))
+            verb = {"download": i18n.t("Downloading"), "verify": i18n.t("Verifying"), "unpack": i18n.t("Unpacking")}[stage]
+            amount = i18n.t(" · {done:,.0f} of {total:,.0f} MB").format(done=done / 1e6, total=total / 1e6) if stage == "download" else ""
+            self.later(lambda: progress.update_progress(i18n.t("{verb} {name}{amount}").format(verb=verb, name=i18n.t(name), amount=amount), done / max(total, 1)))
 
         def installed(_):
             progress.close_modal()
             controller.start()
 
         self.run(lambda: installer.install(packages, report, force), installed,
-                 lambda error: progress.done("Download stopped", f"{error}. Start the instance again to resume."))
+                 lambda error: progress.done(i18n.t("Download stopped"), i18n.t('{error}. Start the instance again to resume.').format(error=error)))
 
     def back_up(self, controller):
         if controller.instance.real:
-            self.toast("That's for Androidbox's own instances, not a connected phone")
+            self.toast(i18n.t("That's for Androidbox's own instances, not a connected phone"))
             return
         instance = controller.instance
         if controller.state not in ("off", "crashed"):
-            self.toast(f"Stop {instance.name} before backing it up")
+            self.toast(i18n.t('Stop {name} before backing it up').format(name=instance.name))
             return
-        file, _ = QFileDialog.getSaveFileName(self, "Back up instance",
+        file, _ = localization.file_dialog(QFileDialog.getSaveFileName, self, i18n.t("Back up instance"),
                                               str(documents() / f"{instance.name} backup.androidbox"), BACKUP_FILTER)
         if not file:
             return
-        progress = Progress(self.dialog_parent(), "Backing up", f"Saving {instance.name} to {Path(file).name}.")
+        progress = Progress(self.dialog_parent(), i18n.t("Backing up"), i18n.t('Saving {name} to {name2}.').format(name=instance.name, name2=Path(file).name))
         self.run(lambda: instances.backup(instance, file, self.byte_progress(progress)),
-                 lambda _: progress.done("Backup saved", f"{instance.name} is saved in {file}. Restore it any time "
-                                                         "from All instances."),
-                 lambda error: progress.done("Backup failed", str(error)))
+                 lambda _: progress.done(i18n.t("Backup saved"), i18n.t('{name} is saved in {file}. Restore it any time from All instances.').format(
+                         name=instance.name,
+                         file=file)),
+                 lambda error: progress.done(i18n.t("Backup failed"), str(error)))
 
     def restore_backup(self):
-        file, _ = QFileDialog.getOpenFileName(self, "Restore a backup", str(documents()), BACKUP_FILTER)
+        file, _ = localization.file_dialog(QFileDialog.getOpenFileName, self, i18n.t("Restore a backup"), str(documents()), BACKUP_FILTER)
         if not file:
             return
         try:
@@ -913,18 +965,18 @@ class MainWindow(QMainWindow, ScreenActions):
         except RuntimeError as error:
             self.toast(str(error), "bad")
             return
-        progress = Progress(self.dialog_parent(), "Restoring", f"Unpacking {Path(file).name}.")
+        progress = Progress(self.dialog_parent(), i18n.t("Restoring"), i18n.t('Unpacking {name}.').format(name=Path(file).name))
 
         def restored(instance):
             if any(existing.name == instance.name for existing in self.instances):
                 instance.name = f"{instance.name} (restored)"
             instances.adopt(self.instances, instance)
             self.add_controller(instance)
-            progress.done("Restored", f"{instance.name} is back, with its apps and data.")
+            progress.done(i18n.t("Restored"), i18n.t('{name} is back, with its apps and data.').format(name=instance.name))
             self.select(instance.id)
 
         self.run(lambda: instances.restore(file, slot, self.byte_progress(progress)), restored,
-                 lambda error: progress.done("Restore failed", str(error)))
+                 lambda error: progress.done(i18n.t("Restore failed"), str(error)))
 
     def byte_progress(self, progress):
         last = [0.0]
@@ -933,7 +985,7 @@ class MainWindow(QMainWindow, ScreenActions):
             now = time.monotonic()
             if now - last[0] >= 0.1 or done >= total:
                 last[0] = now
-                self.later(lambda: progress.update_progress(f"{done / 1e9:.1f} of {total / 1e9:.1f} GB",
+                self.later(lambda: progress.update_progress(i18n.t("{done:.1f} of {total:.1f} GB").format(done=done / 1e9, total=total / 1e9),
                                                             done / total))
 
         return report
@@ -944,33 +996,33 @@ class MainWindow(QMainWindow, ScreenActions):
         except RuntimeError as error:
             self.toast(str(error), "bad")
             return
-        modal = Modal(self.dialog_parent(), "New instance",
-                      "A separate Android with its own apps, accounts and settings.")
+        modal = Modal(self.dialog_parent(), i18n.t("New instance"),
+                      i18n.t("A separate Android with its own apps, accounts and settings."))
         name = QLineEdit(f"Android {len(self.instances) + 1}")
         name.setMaxLength(32)
         display = QComboBox()
         for preset, (width, height, _) in instances.RESOLUTIONS.items():
-            display.addItem(f"{preset}  ·  {width}×{height}", preset)
+            localization.add_item(display, i18n.t("{preset}  ·  {width}×{height}").format(
+                preset=i18n.t(preset), width=width, height=height), preset)
         android = QComboBox()
-        android.addItem("Android 16 (recommended)", "36")
-        android.addItem("Android 11 (runs older 32-bit games)", "30")
-        android.addItem("Android 4.1 — for OUYA/GameStick games (experimental, slow, no Play Store)",
-                        installer.LEGACY_API)
+        localization.add_item(android, i18n.t("Android 16 (recommended)"), "36")
+        localization.add_item(android, i18n.t("Android 11 (runs older 32-bit games)"), "30")
+        localization.add_item(android, i18n.t("Android 4.1 — for OUYA/GameStick games (experimental, slow, no Play Store)"), installer.LEGACY_API)
         storage = QComboBox()
         for size in instances.DISK_SIZES:
-            storage.addItem(f"{size} GB" + ("  (big games need more)" if size == instances.DISK_SIZES[0] else ""), size)
+            localization.add_item(storage, i18n.t("{size} GB").format(size=size) + (i18n.t("  (big games need more)") if size == instances.DISK_SIZES[0] else ""), size)
         location, location_row = self.storage_location_picker(self.prefs["default_storage_path"])
-        modal.add(label("Name", "Section"))
+        modal.add(label(i18n.t("Name"), "Section"))
         modal.add(name)
         saved = profiles.presets()
         start = QComboBox()
-        start.addItem("Standard settings", None)
+        localization.add_item(start, i18n.t("Standard settings"), None)
         for values in saved:
-            start.addItem(values["name"], values)
-        custom = [label("Display", "Section"), display, label("Android version", "Section"), android,
-                  label("Storage", "Section"), storage, label("Keep its files in", "Section"), location_row]
+            localization.add_item(start, values["name"], values)
+        custom = [label(i18n.t("Display"), "Section"), display, label(i18n.t("Android version"), "Section"), android,
+                  label(i18n.t("Storage"), "Section"), storage, label(i18n.t("Keep its files in"), "Section"), location_row]
         if saved:
-            modal.add(label("Start from", "Section"))
+            modal.add(label(i18n.t("Start from"), "Section"))
             modal.add(start)
 
             def pick():
@@ -981,7 +1033,7 @@ class MainWindow(QMainWindow, ScreenActions):
         for widget in custom:
             modal.add(widget)
         modal.cancel()
-        modal.action("Create", lambda: self.create_instance(name.text(), display.currentData(), android.currentData(),
+        modal.action(i18n.t("Create"), lambda: self.create_instance(name.text(), display.currentData(), android.currentData(),
                                                             start.currentData(), storage.currentData(),
                                                             location.text()))
         modal.open()
@@ -995,44 +1047,44 @@ class MainWindow(QMainWindow, ScreenActions):
         except RuntimeError as error:
             self.toast(str(error), "bad")
             return
-        modal = Modal(self.dialog_parent(), "Connect your phone",
-                      "Shows your phone's screen here and lets you use it with your mouse, keyboard, keymaps, "
+        modal = Modal(self.dialog_parent(), i18n.t("Connect your phone"),
+                      i18n.t("Shows your phone's screen here and lets you use it with your mouse, keyboard, keymaps, "
                       "gamepad and macros. Turn on USB debugging in the phone's Developer options, plug it in, "
-                      "and allow this PC when the phone asks.", width=480)
+                      "and allow this PC when the phone asks."), width=480)
         found = QComboBox()
-        status = label("Looking for phones…", "Small", wrap=True)
+        status = label(i18n.t("Looking for phones…"), "Small", wrap=True)
         known = {instance.device for instance in self.instances if instance.real}
 
         def look():
             found.clear()
-            status.setText("Looking for phones…")
+            localization.set_text(status, i18n.t("Looking for phones…"))
 
             def listed(phones):
                 found.clear()
                 for serial, state, name in phones:
                     if serial in known:
                         continue
-                    note = {"device": "", "unauthorized": "  (allow this PC on the phone, then look again)",
-                            "offline": "  (offline, unplug it and plug it back in)"}.get(state, f"  ({state})")
-                    found.addItem(f"{name}  ·  {serial}{note}", (serial, state, name))
-                status.setText("" if found.count() else "No phone found yet. Check the cable and that USB "
-                                                        "debugging is on, or connect over Wi-Fi below.")
+                    note = {"device": "", "unauthorized": i18n.t("  (allow this PC on the phone, then look again)"),
+                            "offline": i18n.t("  (offline, unplug it and plug it back in)")}.get(state, f"  ({state})")
+                    localization.add_item(found, f"{name}  ·  {serial}{note}", (serial, state, name))
+                localization.set_text(status, "" if found.count() else i18n.t("No phone found yet. Check the cable and that USB "
+                                                        "debugging is on, or connect over Wi-Fi below."))
 
-            self.run(mirror.devices, listed, lambda _: status.setText("adb couldn't list phones"))
+            self.run(mirror.devices, listed, lambda _: localization.set_text(status, i18n.t("adb couldn't list phones")))
 
-        modal.add(label("Over USB", "Section"))
-        modal.add(row(found, button("Look again", look, kind="secondary")))
+        modal.add(label(i18n.t("Over USB"), "Section"))
+        modal.add(row(found, button(i18n.t("Look again"), look, kind="secondary")))
         modal.add(status)
-        modal.add(label("Over Wi-Fi", "Section"))
-        modal.add(label("On the phone, open Developer options, then Wireless debugging. Type the address it shows. "
-                        "The first time, tap Pair device with pairing code and type that address and code too.",
+        modal.add(label(i18n.t("Over Wi-Fi"), "Section"))
+        modal.add(label(i18n.t("On the phone, open Developer options, then Wireless debugging. Type the address it shows. "
+                        "The first time, tap Pair device with pairing code and type that address and code too."),
                         "Small", wrap=True))
         address = QLineEdit()
-        address.setPlaceholderText("Address, like 192.168.1.20:41235")
+        localization.set_text(address, i18n.t("Address, like 192.168.1.20:41235"), 'setPlaceholderText')
         pairing = QLineEdit()
-        pairing.setPlaceholderText("Pairing address (first time only)")
+        localization.set_text(pairing, i18n.t("Pairing address (first time only)"), 'setPlaceholderText')
         code = QLineEdit()
-        code.setPlaceholderText("Code")
+        localization.set_text(code, i18n.t("Code"), 'setPlaceholderText')
         code.setMaxLength(6)
         code.setFixedWidth(90)
         modal.add(address)
@@ -1048,36 +1100,36 @@ class MainWindow(QMainWindow, ScreenActions):
                 return False
             wifi = address.text().strip()
             if not wifi and pairing.text().strip():
-                wifi_status.setText("Also type the address from the main Wireless debugging screen in the top box. "
-                                    "Its port isn't the pairing one.")
+                localization.set_text(wifi_status, i18n.t("Also type the address from the main Wireless debugging screen in the top box. "
+                                    "Its port isn't the pairing one."))
                 wifi_status.show()
                 return False
             if not wifi and not found.currentData():
-                status.setText("Pick a phone, or type its Wi-Fi address")
+                localization.set_text(status, i18n.t("Pick a phone, or type its Wi-Fi address"))
                 return False
             if not wifi and found.currentData()[1] != "device":
-                status.setText("The phone hasn't allowed this PC yet. Tap Allow on the phone, then look again.")
+                localization.set_text(status, i18n.t("The phone hasn't allowed this PC yet. Tap Allow on the phone, then look again."))
                 return False
             adding.append(True)
-            status.setText("Connecting…")
+            localization.set_text(status, i18n.t("Connecting…"))
 
             def work():
                 if wifi:
                     if pairing.text().strip() and code.text().strip():
                         ok, message = mirror.pair(pairing.text(), code.text())
                         if not ok:
-                            raise OSError(f"Pairing didn't work: {message}")
+                            raise OSError(i18n.t("Pairing didn't work: {message}").format(message=message))
                     ok, message = mirror.connect(wifi)
                     if not ok:
-                        raise OSError(f"Couldn't connect: {message}")
+                        raise OSError(i18n.t("Couldn't connect: {message}").format(message=message))
                     serial = wifi if ":" in wifi else f"{wifi}:5555"
                     name = next((name for found_serial, _, name in mirror.devices() if found_serial == serial),
-                                "Phone")
+                                i18n.t("Phone"))
                 else:
                     serial, _, name = found.currentData()
                 size = mirror.screen_size(serial)
                 if not size:
-                    raise OSError("The phone didn't say its screen size. Unlock it and try again.")
+                    raise OSError(i18n.t("The phone didn't say its screen size. Unlock it and try again."))
                 return serial, name, size
 
             def done(result):
@@ -1088,12 +1140,12 @@ class MainWindow(QMainWindow, ScreenActions):
                                             density=density, block_ads=False)
                 self.add_controller(instance)
                 self.select(instance.id)
-                self.toast(f"Added {instance.name}. Start it to see its screen.", "good")
+                self.toast(i18n.t('Added {name}. Start it to see its screen.').format(name=instance.name), "good")
 
             def failed(error):
                 adding.clear()
-                status.setText("")
-                (wifi_status if wifi else status).setText(str(error))
+                localization.set_text(status, "")
+                localization.set_text(wifi_status if wifi else status, str(error))
                 if wifi:
                     wifi_status.show()
 
@@ -1101,12 +1153,12 @@ class MainWindow(QMainWindow, ScreenActions):
             self.run(work, done, failed)
             return False
 
-        modal.action("Add phone", add)
+        modal.action(i18n.t("Add phone"), add)
         modal.open()
         look()
 
     def choose_default_storage(self):
-        folder = QFileDialog.getExistingDirectory(self, "Default location for new instances",
+        folder = localization.file_dialog(QFileDialog.getExistingDirectory, self, i18n.t("Default location for new instances"),
                                                   self.prefs["default_storage_path"] or str(Path.home()))
         if folder:
             self.set_pref("default_storage_path", folder)
@@ -1120,16 +1172,16 @@ class MainWindow(QMainWindow, ScreenActions):
         default_path = self.prefs["default_storage_path"]
         field = QLineEdit(initial)
         field.setReadOnly(True)
-        field.setPlaceholderText("The default location" if default_path else "The same folder as Androidbox itself")
+        localization.set_text(field, i18n.t("The default location") if default_path else i18n.t("The same folder as Androidbox itself"), 'setPlaceholderText')
 
         def browse():
-            folder = QFileDialog.getExistingDirectory(self, "Keep this instance's files in", field.text() or
+            folder = localization.file_dialog(QFileDialog.getExistingDirectory, self, i18n.t("Keep this instance's files in"), field.text() or
                                                        default_path or str(Path.home()))
             if folder:
-                field.setText(folder)
+                localization.set_text(field, folder)
 
-        choose = button("Choose…", browse, kind="secondary")
-        default = button("Default", lambda: field.setText(default_path), kind="secondary")
+        choose = button(i18n.t("Choose…"), browse, kind="secondary")
+        default = button(i18n.t("Default"), lambda: localization.set_text(field, default_path), kind="secondary")
         return field, row(field, choose, default)
 
     def create_instance(self, name, display="Phone", api=installer.DEFAULT_API, preset=None,
@@ -1148,27 +1200,27 @@ class MainWindow(QMainWindow, ScreenActions):
         instance = instances.create(self.instances, name.strip() or "Android", **hardware)
         self.add_controller(instance)
         self.select(instance.id)
-        self.toast(f"Created {instance.name}. Its first start takes a little longer.", "good")
+        self.toast(i18n.t('Created {name}. Its first start takes a little longer.').format(name=instance.name), "good")
 
     def clone_instance(self, controller):
         if controller.instance.real:
-            self.toast("That's for Androidbox's own instances, not a connected phone")
+            self.toast(i18n.t("That's for Androidbox's own instances, not a connected phone"))
             return
         if controller.state not in ("off", "crashed"):
-            self.toast(f"Stop {controller.instance.name} before cloning it")
+            self.toast(i18n.t('Stop {name} before cloning it').format(name=controller.instance.name))
             return
         try:
             slot = instances.free_slot(self.instances)
         except RuntimeError as error:
             self.toast(str(error), "bad")
             return
-        self.toast(f"Cloning {controller.instance.name}…")
+        self.toast(i18n.t('Cloning {name}…').format(name=controller.instance.name))
 
         def cloned(copy):
             instances.adopt(self.instances, copy)
             self.add_controller(copy)
             self.pages["instances"].refresh()
-            self.toast(f"Created {copy.name}", "good")
+            self.toast(i18n.t('Created {name}').format(name=copy.name), "good")
 
         self.run(lambda: instances.clone(controller.instance, slot), cloned)
 
@@ -1189,20 +1241,20 @@ class MainWindow(QMainWindow, ScreenActions):
 
             def erased(_=None):
                 self.deleting.discard(instance.id)
-                self.toast(f"{'Removed' if instance.real else 'Deleted'} {instance.name}", "good")
+                self.toast(i18n.t("Removed {name}").format(name=instance.name) if instance.real else i18n.t("Deleted {name}").format(name=instance.name), "good")
 
             popout = self.popouts.get(instance.id)
             if popout:
                 popout.close()
-            self.toast(f"{'Removing' if instance.real else 'Deleting'} {instance.name}…")
+            self.toast(i18n.t("Removing {name}…").format(name=instance.name) if instance.real else i18n.t("Deleting {name}…").format(name=instance.name))
             controller.stop(then=stopped)
 
         if instance.real:
-            confirm(self.dialog_parent(), f"Remove {instance.name}?", "Androidbox stops showing this phone and "
-                    "takes it off the list. Nothing on the phone is touched.", "Remove", delete, danger=True)
+            confirm(self.dialog_parent(), i18n.t('Remove {name}?').format(name=instance.name), i18n.t("Androidbox stops showing this phone and "
+                    "takes it off the list. Nothing on the phone is touched."), i18n.t("Remove"), delete, danger=True)
             return
-        confirm(self.dialog_parent(), f"Delete {instance.name}?", "This removes the instance with all of its apps "
-                "and data. This can't be undone.", "Delete", delete, danger=True)
+        confirm(self.dialog_parent(), i18n.t('Delete {name}?').format(name=instance.name), i18n.t("This removes the instance with all of its apps "
+                "and data. This can't be undone."), i18n.t("Delete"), delete, danger=True)
 
     def rename(self, controller, text):
         text = text.strip()
@@ -1278,42 +1330,42 @@ class MainWindow(QMainWindow, ScreenActions):
 
         if controller:
             for name in ("screen", "controls", "macros", "library", "settings"):
-                add(f"Go to {PAGES[name][1]}", "Page", lambda name=name: self.show_page(name))
-        add("Go to All instances", "Page", lambda: self.select(None))
-        add("Go to Profile", "Page", lambda: self.show_page("profile"))
+                add(i18n.t('Go to {value}').format(value=PAGES[name][1]), i18n.t("Page"), lambda name=name: self.show_page(name))
+        add(i18n.t("Go to All instances"), i18n.t("Page"), lambda: self.select(None))
+        add(i18n.t("Go to Profile"), i18n.t("Page"), lambda: self.show_page("profile"))
         if self.prefs["game_list"]:
-            add("Go to Game list", "Page", lambda: self.show_page("gamelist"))
+            add(i18n.t("Go to Game list"), i18n.t("Page"), lambda: self.show_page("gamelist"))
         for other in self.controllers.values():
             name = other.instance.name
-            add(f"Open {name}", "Instance", lambda other=other: self.select(other.instance.id))
+            add(i18n.t('Open {name}').format(name=name), i18n.t("Instance"), lambda other=other: self.select(other.instance.id))
             if other.state in ("off", "crashed"):
-                add(f"Start {name}", "Instance", other.start)
+                add(i18n.t('Start {name}').format(name=name), i18n.t("Instance"), other.start)
             elif other.state == "on":
-                add(f"Stop {name}", "Instance", other.stop)
+                add(i18n.t('Stop {name}').format(name=name), i18n.t("Instance"), other.stop)
         for title, method, needs_live in (
-                ("Take a screenshot", "screenshot", True), ("Record the screen", "toggle_video", True),
-                ("Rotate the screen", "rotate", True), ("Full screen", "toggle_fullscreen", False),
-                ("Open in its own window", "toggle_popout", False), ("Install apps", "choose_apps", False),
-                ("Add files to Downloads", "choose_files", False), ("Save files from Android", "pull_files", True),
-                ("Set location", "choose_location", True), ("Shake the device", "shake", True),
-                ("Game controls on or off", "toggle_game_controls", False),
-                ("Edit game controls", "edit_controls", False), ("Record a macro", "record_macro", True),
-                ("Eco mode on or off", "toggle_eco", False), ("Mute on or off", "toggle_mute", False),
-                ("Sync input on or off", "toggle_sync", False), ("Keep Androidbox on top", "toggle_pin", False),
-                ("Show or hide the inspector", "toggle_inspector", False)):
+                (i18n.t("Take a screenshot"), "screenshot", True), (i18n.t("Record the screen"), "toggle_video", True),
+                (i18n.t("Rotate the screen"), "rotate", True), (i18n.t("Full screen"), "toggle_fullscreen", False),
+                (i18n.t("Open in its own window"), "toggle_popout", False), (i18n.t("Install apps"), "choose_apps", False),
+                (i18n.t("Add files to Downloads"), "choose_files", False), (i18n.t("Save files from Android"), "pull_files", True),
+                (i18n.t("Set location"), "choose_location", True), (i18n.t("Shake the device"), "shake", True),
+                (i18n.t("Game controls on or off"), "toggle_game_controls", False),
+                (i18n.t("Edit game controls"), "edit_controls", False), (i18n.t("Record a macro"), "record_macro", True),
+                (i18n.t("Eco mode on or off"), "toggle_eco", False), (i18n.t("Mute on or off"), "toggle_mute", False),
+                (i18n.t("Sync input on or off"), "toggle_sync", False), (i18n.t("Keep Androidbox on top"), "toggle_pin", False),
+                (i18n.t("Show or hide the inspector"), "toggle_inspector", False)):
             if live or not needs_live:
-                add(title, "Action", getattr(self, method))
+                add(title, i18n.t("Action"), getattr(self, method))
         if controller:
             page = self.pages["settings"]
             page.refresh(controller)
             for title in page.titles():
-                add(title, "Setting", lambda title=title: (self.show_page("settings"), page.search(title)))
+                add(title, i18n.t("Setting"), lambda title=title: (self.show_page("settings"), page.search(title)))
             if live:
                 for state in controller.emulator.snapshots():
-                    add(f"Load the saved state {state}", "Saved state",
+                    add(i18n.t('Load the saved state {state}').format(state=state), i18n.t("Saved state"),
                         lambda state=state: self.load_snapshot(controller, state))
                 for macro in macros.load():
-                    add(f"Play the macro {macro['name']}", "Macro",
+                    add(i18n.t('Play the macro {value}').format(value=macro['name']), i18n.t("Macro"),
                         lambda name=macro["name"]: controller.run_macro_named(name))
         return commands
 
@@ -1326,12 +1378,12 @@ class MainWindow(QMainWindow, ScreenActions):
         clock, stamp = time.strftime("%H:%M", now), time.strftime("%Y-%m-%d %H:%M", now)
         for controller in self.controllers.values():
             instance = controller.instance
-            for kind, at, action, message in (("start", instance.start_at, controller.start, "Started"),
-                                              ("stop", instance.stop_at, controller.stop, "Stopped")):
+            for kind, at, action, message in (("start", instance.start_at, controller.start, i18n.t("Started")),
+                                              ("stop", instance.stop_at, controller.stop, i18n.t("Stopped"))):
                 if at == clock and self.scheduled.get((instance.id, kind)) != stamp:
                     self.scheduled[(instance.id, kind)] = stamp
                     action()
-                    self.toast(f"{message} {instance.name} on schedule")
+                    self.toast(i18n.t('{message} {name} on schedule').format(message=message, name=instance.name))
 
     def set_automation(self, controller, **changes):
         for key, value in changes.items():
@@ -1342,7 +1394,7 @@ class MainWindow(QMainWindow, ScreenActions):
         text = text.strip()
         found = re.fullmatch(r"([01]?\d|2[0-3])[:.]([0-5]\d)", text)
         if text and not found:
-            self.toast("Use a time like 08:30, in 24-hour form", "bad")
+            self.toast(i18n.t("Use a time like 08:30, in 24-hour form"), "bad")
             self.refresh_settings()
             self.refresh_tools()
             return
@@ -1352,21 +1404,21 @@ class MainWindow(QMainWindow, ScreenActions):
 
     def save_snapshot(self, controller):
         if not controller.on:
-            self.toast("Start Android first", "bad")
+            self.toast(i18n.t("Start Android first"), "bad")
             return
 
         def submit(text):
             name = emulator.snapshot_name(text)
             if name in controller.emulator.snapshots():
-                self.toast(f"There is already a state called {name}. Delete it first", "bad")
+                self.toast(i18n.t('There is already a state called {name}. Delete it first').format(name=name), "bad")
                 return False
-            self.toast(f"Saving {name}…")
+            self.toast(i18n.t('Saving {name}…').format(name=name))
             self.run(lambda: controller.emulator.save_snapshot(name),
-                     lambda ok: self.snapshot_done(ok, f"Saved the state {name}", "Couldn't save the state"))
+                     lambda ok: self.snapshot_done(ok, i18n.t('Saved the state {name}').format(name=name), i18n.t("Couldn't save the state")))
 
-        self.ask("Save the current state", "Keeps this instance exactly as it is now: its apps, its data and what's "
-                                           "on screen. Load it later to come back to this moment.",
-                 "Before the next level", "Save", submit)
+        self.ask(i18n.t("Save the current state"), i18n.t("Keeps this instance exactly as it is now: its apps, its data and what's "
+                                           "on screen. Load it later to come back to this moment."),
+                 i18n.t("Before the next level"), i18n.t("Save"), submit)
 
     def snapshot_done(self, ok, success, failure):
         self.toast(success if ok else failure, "good" if ok else "bad")
@@ -1376,16 +1428,16 @@ class MainWindow(QMainWindow, ScreenActions):
 
     def load_snapshot(self, controller, name):
         if not name or not controller.on:
-            self.toast("Start Android first", "bad")
+            self.toast(i18n.t("Start Android first"), "bad")
             return
 
         def load():
-            self.toast(f"Loading {name}…")
+            self.toast(i18n.t('Loading {name}…').format(name=name))
             self.run(lambda: controller.emulator.load_snapshot(name),
-                     lambda ok: self.snapshot_done(ok, f"Back to {name}", "Couldn't load that state"))
+                     lambda ok: self.snapshot_done(ok, i18n.t('Back to {name}').format(name=name), i18n.t("Couldn't load that state")))
 
-        confirm(self.dialog_parent(), f"Go back to {name}?", "Everything done in this instance since it was saved "
-                "is lost, unless you save the current state first.", "Load it", load)
+        confirm(self.dialog_parent(), i18n.t('Go back to {name}?').format(name=name), i18n.t("Everything done in this instance since it was saved "
+                "is lost, unless you save the current state first."), i18n.t("Load it"), load)
 
     def delete_snapshot(self, controller, name):
         if not name:
@@ -1398,25 +1450,24 @@ class MainWindow(QMainWindow, ScreenActions):
             shutil.rmtree(controller.instance.folder / "snapshots" / name, ignore_errors=True)
             return True
 
-        confirm(self.dialog_parent(), f"Delete {name}?", "The saved state is removed for good.", "Delete",
-                lambda: self.run(remove, lambda ok: self.snapshot_done(ok, f"Deleted {name}",
-                                                                       "Couldn't delete that state")), danger=True)
+        confirm(self.dialog_parent(), i18n.t('Delete {name}?').format(name=name), i18n.t("The saved state is removed for good."), i18n.t("Delete"),
+                lambda: self.run(remove, lambda ok: self.snapshot_done(ok, i18n.t('Deleted {name}').format(name=name),
+                                                                       i18n.t("Couldn't delete that state"))), danger=True)
 
     def collect_diagnostics(self, controller):
         instance = controller.instance
-        file, _ = QFileDialog.getSaveFileName(self, "Save diagnostics",
+        file, _ = localization.file_dialog(QFileDialog.getSaveFileName, self, i18n.t("Save diagnostics"),
                                               str(documents() / f"{instance.name} diagnostics.zip"),
-                                              "Zip files (*.zip)")
+                                              i18n.t("Zip files (*.zip)"))
         if not file:
             return
-        self.toast("Collecting diagnostics…")
+        self.toast(i18n.t("Collecting diagnostics…"))
 
         def done(problems):
-            self.toast(f"Saved {Path(file).name}. " + (f"Found {plural(problems, 'known problem')}: open "
-                       "summary.txt first" if problems else "No known problems in the log"), "good")
+            self.toast(i18n.t('Saved {name}. ').format(name=Path(file).name) + (i18n.t('Found {value}: open summary.txt first').format(value=plural(problems, 'known problem')) if problems else i18n.t("No known problems in the log")), "good")
 
         self.run(lambda: diagnostics.collect(controller.emulator, file), done,
-                 lambda error: self.toast(f"Couldn't save diagnostics: {error}", "bad"))
+                 lambda error: self.toast(i18n.t("Couldn't save diagnostics: {error}").format(error=error), "bad"))
 
     def set_hardware(self, controller, **changes):
         # A text box reports "finished" whenever it loses focus, changed or not
@@ -1426,13 +1477,13 @@ class MainWindow(QMainWindow, ScreenActions):
             setattr(controller.instance, key, value)
         controller.save()
         if controller.state in ("on", "booting"):
-            self.toast("Saved. Restart Android to use it")
+            self.toast(i18n.t("Saved. Restart Android to use it"))
 
     def test_proxy(self, text):
-        self.toast("Testing the proxy…")
+        self.toast(i18n.t("Testing the proxy…"))
         self.run(lambda: instances.test_proxy(text),
                  lambda result: self.toast(result[1], "good" if result[0] else "bad"),
-                 lambda error: self.toast(f"Couldn't test the proxy: {error}", "bad"))
+                 lambda error: self.toast(i18n.t("Couldn't test the proxy: {error}").format(error=error), "bad"))
 
     def set_resolution(self, controller, preset):
         width, height, density = instances.RESOLUTIONS[preset]
@@ -1446,29 +1497,32 @@ class MainWindow(QMainWindow, ScreenActions):
 
     def custom_resolution(self, controller):
         instance = controller.instance
-        modal = Modal(self.dialog_parent(), "Custom display",
-                      "Any size from 320 to 3840 pixels. Density is how large things look: 160 is small, 420 is a "
-                      "phone and 640 is huge.")
+        modal = Modal(self.dialog_parent(), i18n.t("Custom display"),
+                      i18n.t("Any size from 320 to 3840 pixels. Density is how large things look: 160 is small, 420 is a "
+                      "phone and 640 is huge."))
         fields = {key: QLineEdit(str(getattr(instance, key))) for key in instances.SIZE_LIMITS}
-        modal.add(label("Width and height, in pixels", "Section"))
+        modal.add(label(i18n.t("Width and height, in pixels"), "Section"))
         modal.add(row(fields["width"], fields["height"]))
-        modal.add(label("Density, in dpi", "Section"))
+        modal.add(label(i18n.t("Density, in dpi"), "Section"))
         modal.add(fields["density"])
 
         def apply():
             try:
                 values = {key: int(field.text()) for key, field in fields.items()}
             except ValueError:
-                self.toast("Use whole numbers", "bad")
+                self.toast(i18n.t("Use whole numbers"), "bad")
                 return False
             for key, (low, high) in instances.SIZE_LIMITS.items():
                 if not low <= values[key] <= high:
-                    self.toast(f"{key.capitalize()} has to be between {low} and {high}", "bad")
+                    self.toast(i18n.t('{value} has to be between {low} and {high}').format(
+                            value=DISPLAY_NAMES[key],
+                            low=low,
+                            high=high), "bad")
                     return False
             self.set_hardware(controller, **values)
 
         modal.cancel()
-        modal.action("Use this display", apply)
+        modal.action(i18n.t("Use this display"), apply)
         modal.closed.connect(self.refresh_settings)
         modal.open()
 
@@ -1488,10 +1542,12 @@ class MainWindow(QMainWindow, ScreenActions):
             if controller.state in ("on", "booting"):
                 controller.stop(then=controller.start)
             else:
-                self.toast(f"{instance.name} gets {size} GB the next time it starts")
+                self.toast(i18n.t('{name} gets {size} GB the next time it starts').format(name=instance.name, size=size))
 
-        modal = confirm(self.dialog_parent(), "Change storage?", f"{instance.name} gets {size} GB, which erases every "
-                        "app and all data on it. This can't be undone.", "Erase and change", erase, danger=True)
+        modal = confirm(self.dialog_parent(), i18n.t("Change storage?"), i18n.t(
+                "{name} gets {size} GB, which erases every app and all data on it. This can't be undone.").format(
+                name=instance.name,
+                size=size), i18n.t("Erase and change"), erase, danger=True)
         modal.closed.connect(self.refresh_settings)
 
     def ask(self, title, text, default, action, submit):
@@ -1507,13 +1563,13 @@ class MainWindow(QMainWindow, ScreenActions):
         field.selectAll()
 
     def edit_mirrors(self, then=None):
-        modal = Modal(self.dialog_parent(), "Download mirrors",
+        modal = Modal(self.dialog_parent(), i18n.t("Download mirrors"),
                       "Other places to get Android from when Google's servers are slow or blocked, one web address "
                       "per line. They're tried in order after Google. Downloads are still checked against the "
                       "checksums in the package list, whichever source they came from. Example: "
                       "https://mirrors.cloud.tencent.com/AndroidSDK/")
         field = QPlainTextEdit("\n".join(self.prefs["mirrors"]))
-        field.setPlaceholderText("https://mirrors.cloud.tencent.com/AndroidSDK/")
+        localization.set_text(field, "https://mirrors.cloud.tencent.com/AndroidSDK/", 'setPlaceholderText')
         field.setMinimumHeight(110)
         modal.add(field)
         modal.cancel()
@@ -1522,14 +1578,14 @@ class MainWindow(QMainWindow, ScreenActions):
             lines = [line.strip() for line in field.toPlainText().splitlines() if line.strip()]
             valid = [mirror for mirror in map(installer.normalize_mirror, lines) if mirror]
             if len(valid) < len(lines):
-                self.toast("Skipped lines that aren't web addresses starting with http:// or https://", "bad")
+                self.toast(i18n.t("Skipped lines that aren't web addresses starting with http:// or https://"), "bad")
             self.set_pref("mirrors", valid)
-            self.toast(f"Using {len(valid)} mirror{'s' if len(valid) != 1 else ''} after Google" if valid
-                       else "Downloading from Google only", "good")
+            self.toast(i18n.n("Using {count} mirror after Google", "Using {count} mirrors after Google", len(valid)) if valid
+                       else i18n.t("Downloading from Google only"), "good")
             if then:
                 then()
 
-        modal.action("Save", save)
+        modal.action(i18n.t("Save"), save)
         modal.open()
         field.setFocus()
 
@@ -1541,12 +1597,12 @@ class MainWindow(QMainWindow, ScreenActions):
         menu = QMenu(self)
         current = profiles.active()
         for name in profiles.names():
-            action = menu.addAction(name)
+            action = localization.add_action(menu, name)
             action.setCheckable(True)
             action.setChecked(name == current)
             action.triggered.connect(lambda _=False, target=name: self.switch_profile(target))
         menu.addSeparator()
-        menu.addAction("Manage profiles…", lambda: self.show_page("profile"))
+        localization.add_action(menu, i18n.t("Manage profiles…"), lambda: self.show_page("profile"))
         menu.exec(self.profile_chip.mapToGlobal(QPoint(0, self.profile_chip.height() + 4)))
 
     def phones(self):
@@ -1574,14 +1630,14 @@ class MainWindow(QMainWindow, ScreenActions):
             return
         if profiles.changed_outside():
             self.reload_profile()
-            self.toast("Your profile was updated from another PC")
+            self.toast(i18n.t("Your profile was updated from another PC"))
 
     def switch_profile(self, name):
         if name == profiles.active():
             return
         profiles.activate(name)
         self.reload_profile()
-        self.toast(f"Switched to {name}", "good")
+        self.toast(i18n.t('Switched to {name}').format(name=name), "good")
 
     def new_profile(self):
         def submit(text):
@@ -1592,7 +1648,7 @@ class MainWindow(QMainWindow, ScreenActions):
                 return False
             self.switch_profile(name)
 
-        self.ask("New profile", "Start fresh with your own game controls, macros and presets.", "", "Create", submit)
+        self.ask(i18n.t("New profile"), i18n.t("Start fresh with your own game controls, macros and presets."), "", i18n.t("Create"), submit)
 
     def rename_profile(self, name):
         def submit(text):
@@ -1603,7 +1659,7 @@ class MainWindow(QMainWindow, ScreenActions):
                 return False
             self.reload_profile()
 
-        self.ask("Rename profile", f"A new name for {name}.", name, "Rename", submit)
+        self.ask(i18n.t("Rename profile"), i18n.t('A new name for {name}.').format(name=name), name, i18n.t("Rename"), submit)
 
     def duplicate_profile(self, name):
         def submit(text):
@@ -1613,17 +1669,17 @@ class MainWindow(QMainWindow, ScreenActions):
                 self.toast(str(error), "bad")
                 return False
             self.pages["profile"].refresh()
-            self.toast(f"Created {text.strip()}", "good")
+            self.toast(i18n.t('Created {value}').format(value=text.strip()), "good")
 
-        self.ask("Duplicate profile", f"Copy {name} with all of its layouts, macros and presets.",
-                 profiles.unique(f"{name} copy"), "Duplicate", submit)
+        self.ask(i18n.t("Duplicate profile"), i18n.t('Copy {name} with all of its layouts, macros and presets.').format(name=name),
+                 profiles.unique(f"{name} copy"), i18n.t("Duplicate"), submit)
 
     def delete_profile(self, name):
         if len(profiles.names()) < 2:
-            self.toast("Keep at least one profile", "bad")
+            self.toast(i18n.t("Keep at least one profile"), "bad")
             return
         layouts, saved, presets = profiles.summary(name)
-        note = " It is deleted on every PC that syncs it." if profiles.syncing() else ""
+        note = i18n.t(" It is deleted on every PC that syncs it.") if profiles.syncing() else ""
 
         def delete():
             if name == profiles.active():
@@ -1635,20 +1691,21 @@ class MainWindow(QMainWindow, ScreenActions):
                 self.toast(str(error), "bad")
                 return
             self.pages["profile"].refresh()
-            self.toast(f"Deleted {name}", "good")
+            self.toast(i18n.t('Deleted {name}').format(name=name), "good")
 
-        confirm(self.dialog_parent(), f"Delete {name}?", f"This removes its {layouts} game layouts, {saved} macros "
-                f"and {presets} presets. This can't be undone.{note}", "Delete", delete, danger=True)
+        confirm(self.dialog_parent(), i18n.t('Delete {name}?').format(name=name), i18n.t(
+                "This removes its {layouts} game layouts, {saved} macros and {presets} presets. This can't be "
+                'undone.{note}').format(layouts=layouts, saved=saved, presets=presets, note=note), i18n.t("Delete"), delete, danger=True)
 
     def export_profile(self, name):
-        file, _ = QFileDialog.getSaveFileName(self, "Export profile", str(documents() / f"{name}{profiles.EXTENSION}"),
+        file, _ = localization.file_dialog(QFileDialog.getSaveFileName, self, i18n.t("Export profile"), str(documents() / f"{name}{profiles.EXTENSION}"),
                                               PROFILE_FILTER)
         if file:
             profiles.export(name, file)
-            self.toast(f"Saved {name} to {Path(file).name}", "good")
+            self.toast(i18n.t('Saved {name} to {name2}').format(name=name, name2=Path(file).name), "good")
 
     def import_profile(self):
-        file, _ = QFileDialog.getOpenFileName(self, "Import a profile", str(documents()), PROFILE_FILTER)
+        file, _ = localization.file_dialog(QFileDialog.getOpenFileName, self, i18n.t("Import a profile"), str(documents()), PROFILE_FILTER)
         if not file:
             return
         try:
@@ -1657,34 +1714,34 @@ class MainWindow(QMainWindow, ScreenActions):
             self.toast(str(error), "bad")
             return
         self.pages["profile"].refresh()
-        self.toast(f"Imported {name}. Switch to it whenever you like", "good")
+        self.toast(i18n.t('Imported {name}. Switch to it whenever you like').format(name=name), "good")
 
     def choose_sync_folder(self):
         start = profiles.sync_folder() or str(Path.home())
-        folder = QFileDialog.getExistingDirectory(self, "Choose a sync folder", start)
+        folder = localization.file_dialog(QFileDialog.getExistingDirectory, self, i18n.t("Choose a sync folder"), start)
         if not folder or Path(folder) == Path(profiles.sync_folder() or "."):
             return
         try:
             uploaded, found = profiles.start_sync(folder)
         except OSError as error:
-            self.toast(f"Couldn't use that folder: {error}", "bad")
+            self.toast(i18n.t("Couldn't use that folder: {error}").format(error=error), "bad")
             return
         self.reload_profile()
         parts = []
         if uploaded:
-            parts.append(f"added {plural(uploaded, 'profile')} from this PC")
+            parts.append(i18n.t('added {value} from this PC').format(value=plural(uploaded, 'profile')))
         if found:
-            parts.append(f"found {plural(found, 'profile')} already there")
-        self.toast(f"Syncing through {Path(folder).name}" + (f": {', '.join(parts)}" if parts else ""), "good")
+            parts.append(i18n.t('found {value} already there').format(value=plural(found, 'profile')))
+        self.toast(i18n.t('Syncing through {name}').format(name=Path(folder).name) + (f": {', '.join(parts)}" if parts else ""), "good")
 
     def stop_syncing(self):
         try:
             profiles.stop_sync()
         except OSError as error:
-            self.toast(f"Couldn't copy your profiles back: {error}", "bad")
+            self.toast(i18n.t("Couldn't copy your profiles back: {error}").format(error=error), "bad")
             return
         self.reload_profile()
-        self.toast("Sync is off. This PC keeps its own copy of your profiles", "good")
+        self.toast(i18n.t("Sync is off. This PC keeps its own copy of your profiles"), "good")
 
     def save_preset(self, controller):
         instance = controller.instance
@@ -1695,9 +1752,9 @@ class MainWindow(QMainWindow, ScreenActions):
             except (OSError, ValueError) as error:
                 self.toast(str(error), "bad")
                 return False
-            self.toast(f"Saved the preset {name} to {profiles.active()}", "good")
+            self.toast(i18n.t('Saved the preset {name} to {value}').format(name=name, value=profiles.active()), "good")
 
-        self.ask("Save as a preset", "Name it, and it shows up when you create an instance.", instance.name, "Save",
+        self.ask(i18n.t("Save as a preset"), i18n.t("Name it, and it shows up when you create an instance."), instance.name, i18n.t("Save"),
                  submit)
 
     def delete_preset(self, name):
@@ -1743,11 +1800,13 @@ class MainWindow(QMainWindow, ScreenActions):
                 if phone.package == package:
                     phone.load_controls()
             self.controls_changed()
-            self.toast(f"Started from the {name} layout. Move each control onto the game's button", "good")
+            self.toast(i18n.t("Started from the {name} layout. Move each control onto the game's button").format(name=name), "good")
 
         if keymap.load(package):
-            confirm(self.dialog_parent(), "Replace this game's controls?",
-                    f"The {name} layout takes the place of the controls you set up for {package}.", "Replace", apply,
+            confirm(self.dialog_parent(), i18n.t("Replace this game's controls?"),
+                    i18n.t('The {name} layout takes the place of the controls you set up for {package}.').format(
+                            name=name,
+                            package=package), i18n.t("Replace"), apply,
                     danger=True)
         else:
             apply()
@@ -1763,10 +1822,12 @@ class MainWindow(QMainWindow, ScreenActions):
         if keymap.load(package) or profiles.game(package).get("fps"):
             return
         self.set_pref("game_list_offered", [*self.prefs["game_list_offered"], package][-500:])
-        parts = [part for part, there in (("a frame rate", listed.get("fps")), ("controls", listed.get("controls")))
+        parts = [part for part, there in ((i18n.t("a frame rate"), listed.get("fps")), (i18n.t("controls"), listed.get("controls")))
                  if there]
-        self.offer.show_offer(f"The game list has {' and '.join(parts)} for {listed['name']}. Use them?",
-                              "Use them", lambda: self.use_game_setup(controller, package))
+        self.offer.show_offer(i18n.t('The game list has {value} for {value2}. Use them?').format(
+                value=i18n.t(' and ').join(parts),
+                value2=listed['name']),
+                              i18n.t("Use them"), lambda: self.use_game_setup(controller, package))
 
     def open_link(self, url):
         QDesktopServices.openUrl(QUrl(url))
@@ -1775,12 +1836,13 @@ class MainWindow(QMainWindow, ScreenActions):
         def opened(result):
             code, output = result
             if code != 0:
-                self.toast(f"Google Play didn't open: {output.splitlines()[-1] if output else 'no answer'}", "bad")
+                self.toast(i18n.t("Google Play didn't open: {value}").format(
+                        value=output.splitlines()[-1] if output else i18n.t('no answer')), "bad")
                 return
             self.select(controller.instance.id)
 
         self.run(lambda: controller.emulator.open_url(gamelist.play_link(package)), opened,
-                 lambda error: self.toast(f"Google Play didn't open: {error}", "bad"))
+                 lambda error: self.toast(i18n.t("Google Play didn't open: {error}").format(error=error), "bad"))
 
     def use_game_setup(self, controller, package):
         listed = gamelist.entry(package)
@@ -1798,12 +1860,16 @@ class MainWindow(QMainWindow, ScreenActions):
             self.controls_changed()
             if self.page in ("library", "gamelist") and (self.active() or self.page == "gamelist"):
                 self.show_page(self.page)
-            self.toast(f"Using the game list's {' and '.join(changed)} for {listed['name']}", "good")
+            self.toast(i18n.t("Using the game list's {value} for {value2}").format(
+                    value=i18n.t(' and ').join(i18n.t(part) for part in changed),
+                    value2=listed['name']), "good")
 
         if listed.get("controls") and keymap.load(package):
-            confirm(self.dialog_parent(), "Replace this game's controls?",
-                    f"The game list's layout takes the place of the controls you set up for {listed['name']}. "
-                    "Export yours first on the Controls page if you want to keep them.", "Replace", apply, danger=True)
+            confirm(self.dialog_parent(), i18n.t("Replace this game's controls?"),
+                    i18n.t(
+                            "The game list's layout takes the place of the controls you set up for {value}. "
+                            'Export yours first on the Controls page if you want to keep them.').format(
+                            value=listed['name']), i18n.t("Replace"), apply, danger=True)
         else:
             apply()
 
@@ -1846,33 +1912,34 @@ class MainWindow(QMainWindow, ScreenActions):
             gamelist.mark(package, api, "offered")
             listed = gamelist.entry(package)
             name = listed["name"] if listed else app_name(package)
-            self.offer.show_offer(f"The game list doesn't say how {name} runs on {gamelist.android_name(api)} yet. "
-                                  "Add what you saw?", "Draft it",
+            self.offer.show_offer(i18n.t("The game list doesn't say how {name} runs on {value} yet. Add what you saw?").format(
+                    name=name,
+                    value=gamelist.android_name(api)), i18n.t("Draft it"),
                                   lambda: self.share_to_game_list(api, package, name, record))
 
         self.run(look, noted, lambda _: None)
 
     def share_to_game_list(self, api, package, name, record=None):
-        modal = Modal(self.dialog_parent(), "Share to the game list",
-                      "Makes an entry with how this game runs here, its frame rate and its controls, for the game "
-                      "list on GitHub. Only share what you have checked yourself."
-                      + (" Androidbox filled in what it saw while you played; change anything that's wrong."
+        modal = Modal(self.dialog_parent(), i18n.t("Share to the game list"),
+                      i18n.t("Makes an entry with how this game runs here, its frame rate and its controls, for the game "
+                      "list on GitHub. Only share what you have checked yourself.")
+                      + (i18n.t(" Androidbox filled in what it saw while you played; change anything that's wrong.")
                          if record else ""), width=520)
         title = QLineEdit(name)
         title.setMaxLength(gamelist.NAME_LIMIT)
         works = QComboBox()
         for value, words in gamelist.WORKS.items():
-            works.addItem(words, value)
+            localization.add_item(works, words, value)
         notes = QLineEdit(gamelist.guess_notes(record) if record else "")
         notes.setMaxLength(gamelist.NOTES_LIMIT)
-        notes.setPlaceholderText("Anything worth knowing: a setting to change, what doesn't work")
+        localization.set_text(notes, i18n.t("Anything worth knowing: a setting to change, what doesn't work"), 'setPlaceholderText')
         if record:
             works.setCurrentIndex(works.findData(gamelist.guess_works(record)))
-        modal.add(label("Name", "Section"))
+        modal.add(label(i18n.t("Name"), "Section"))
         modal.add(title)
-        modal.add(label(f"How it runs on {gamelist.android_name(api)}", "Section"))
+        modal.add(label(i18n.t('How it runs on {value}').format(value=gamelist.android_name(api)), "Section"))
         modal.add(works)
-        modal.add(label("Notes", "Section"))
+        modal.add(label(i18n.t("Notes"), "Section"))
         modal.add(notes)
         modal.cancel()
 
@@ -1896,27 +1963,29 @@ class MainWindow(QMainWindow, ScreenActions):
                 return False
             self.open_link(gamelist.propose_link(entry))
             finished()
-            self.toast("GitHub opened with the entry filled in. Commit it there to open the pull request", "good")
+            self.toast(i18n.t("GitHub opened with the entry filled in. Commit it there to open the pull request"), "good")
 
         def save():
             entry = made()
             if not entry:
                 return False
-            file, _ = QFileDialog.getSaveFileName(self, "Save the game list entry",
+            file, _ = localization.file_dialog(QFileDialog.getSaveFileName, self, i18n.t("Save the game list entry"),
                                                   str(documents() / f"{package}.json"), LAYOUT_FILTER)
             if not file:
                 return False
             Path(file).write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             finished()
-            done = Modal(self.dialog_parent(), "Saved",
-                         f"{Path(file).name} is ready. Add it to the games folder on GitHub in a pull request, or "
-                         "upload it there with Add file, and it shows up for everyone once it is merged.")
-            done.cancel("Close")
-            done.action("Open the games folder", lambda: self.open_link(gamelist.CONTRIBUTE))
+            done = Modal(self.dialog_parent(), i18n.t("Saved"),
+                         i18n.t(
+                                 '{name} is ready. Add it to the games folder on GitHub in a pull request, or '
+                                 'upload it there with Add file, and it shows up for everyone once it is merged.').format(
+                                 name=Path(file).name))
+            done.cancel(i18n.t("Close"))
+            done.action(i18n.t("Open the games folder"), lambda: self.open_link(gamelist.CONTRIBUTE))
             done.open()
 
-        modal.action("Save file…", save, kind="secondary")
-        modal.action("Send on GitHub", send)
+        modal.action(i18n.t("Save file…"), save, kind="secondary")
+        modal.action(i18n.t("Send on GitHub"), send)
         modal.open()
 
     def set_game_fps(self, controller, package, fps):
@@ -1930,14 +1999,14 @@ class MainWindow(QMainWindow, ScreenActions):
                 controller.running.discard(package)
                 if self.page == "library" and self.active() is controller:
                     self.show_page("library")
-            self.toast(f"Stopped {app_name(package)}" if ok else f"Couldn't stop {app_name(package)}",
+            self.toast(i18n.t('Stopped {value}').format(value=app_name(package)) if ok else i18n.t("Couldn't stop {value}").format(value=app_name(package)),
                        "good" if ok else "bad")
 
         self.run(lambda: controller.emulator.force_stop(package), finished)
 
     def pick_apps(self, controller):
-        files, _ = QFileDialog.getOpenFileNames(self, "Install apps", str(documents()),
-                                                "Android apps (*.apk *.apkm *.xapk *.apks);;All files (*)")
+        files, _ = localization.file_dialog(QFileDialog.getOpenFileNames, self, i18n.t("Install apps"), str(documents()),
+                                                i18n.t("Android apps (*.apk *.apkm *.xapk *.apks);;All files (*)"))
         if files:
             controller.open_files(files)
 
@@ -1951,7 +2020,7 @@ class MainWindow(QMainWindow, ScreenActions):
             controller.running.clear()
             if self.page == "library" and self.active() is controller:
                 self.show_page("library")
-            self.toast(f"Stopped {count} app{'s' if count != 1 else ''}", "good")
+            self.toast(i18n.n("Stopped {count} app", "Stopped {count} apps", count), "good")
 
         self.run(stop, finished)
 
@@ -1959,14 +2028,14 @@ class MainWindow(QMainWindow, ScreenActions):
         def clear():
             def finished(ok):
                 controller.running.discard(package)
-                self.toast(f"Cleared {app_name(package)}'s data" if ok else f"Couldn't clear {app_name(package)}",
+                self.toast(i18n.t("Cleared {value}'s data").format(value=app_name(package)) if ok else i18n.t("Couldn't clear {value}").format(value=app_name(package)),
                            "good" if ok else "bad")
 
             self.run(lambda: controller.emulator.clear_data(package), finished)
 
-        confirm(self.dialog_parent(), f"Clear {app_name(package)}'s data?",
-                "Its saved games, settings and sign-ins on this instance are erased. The app stays installed.",
-                "Clear data", clear, danger=True)
+        confirm(self.dialog_parent(), i18n.t("Clear {value}'s data?").format(value=app_name(package)),
+                i18n.t("Its saved games, settings and sign-ins on this instance are erased. The app stays installed."),
+                i18n.t("Clear data"), clear, danger=True)
 
     def uninstall_app(self, controller, package):
         def uninstall():
@@ -1974,13 +2043,13 @@ class MainWindow(QMainWindow, ScreenActions):
                 controller.apps = None
                 if self.page == "library":
                     self.show_page("library")
-                text = f"Removed {app_name(package)}" if ok else f"Couldn't remove {package}"
+                text = i18n.t('Removed {value}').format(value=app_name(package)) if ok else i18n.t("Couldn't remove {package}").format(package=package)
                 self.toast(text, "good" if ok else "bad")
 
             self.run(lambda: controller.emulator.uninstall(package), finished)
 
-        confirm(self.dialog_parent(), f"Uninstall {app_name(package)}?", "Its data on this instance goes with it.",
-                "Uninstall", uninstall, danger=True)
+        confirm(self.dialog_parent(), i18n.t('Uninstall {value}?').format(value=app_name(package)), i18n.t("Its data on this instance goes with it."),
+                i18n.t("Uninstall"), uninstall, danger=True)
 
     def shortcut_for(self, controller, package=None):
         instance = controller.instance
@@ -1988,10 +2057,10 @@ class MainWindow(QMainWindow, ScreenActions):
         title = re.sub(r'[\\/:*?"<>|]', "", f"{name} on {instance.name}" if package else f"{name} (Androidbox)").strip()
         arguments = ["--instance", instance.id] + (["--launch", package, "--fullscreen"] if package else [])
         desktop = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation))
-        text = f"Opens {name} in Androidbox" if package else f"Starts {instance.name} in Androidbox"
+        text = i18n.t('Opens {name} in Androidbox').format(name=name) if package else i18n.t('Starts {name} in Androidbox').format(name=instance.name)
         self.run(lambda: system.shortcut(desktop / f"{title}{system.SHORTCUT_SUFFIX}", arguments, text),
-                 lambda _: self.toast(f"Put {title} on your desktop", "good"),
-                 lambda error: self.toast(f"Couldn't make the shortcut: {error}", "bad"))
+                 lambda _: self.toast(i18n.t('Put {title} on your desktop').format(title=title), "good"),
+                 lambda error: self.toast(i18n.t("Couldn't make the shortcut: {error}").format(error=error), "bad"))
 
     def find_instance(self, wanted):
         wanted = (wanted or "").lower()
@@ -2012,7 +2081,7 @@ class MainWindow(QMainWindow, ScreenActions):
             self.bring_back()
         controller = self.find_instance(request.get("instance")) or (self.active() if request.get("launch") else None)
         if request.get("instance") and not controller:
-            self.toast(f"There's no instance called {request['instance']}", "bad")
+            self.toast(i18n.t("There's no instance called {value}").format(value=request['instance']), "bad")
         if not controller:
             return
         if request.get("launch"):
@@ -2030,7 +2099,7 @@ class MainWindow(QMainWindow, ScreenActions):
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
         self.tray = QSystemTrayIcon(QIcon(str(paths.ICON)), self)
-        self.tray.setToolTip("Androidbox")
+        localization.set_text(self.tray, "Androidbox", 'setToolTip')
         self.tray_menu = QMenu()
         self.tray_menu.aboutToShow.connect(self.fill_tray_menu)
         self.tray.setContextMenu(self.tray_menu)
@@ -2049,13 +2118,13 @@ class MainWindow(QMainWindow, ScreenActions):
     def fill_tray_menu(self):
         menu = self.tray_menu
         menu.clear()
-        menu.addAction("Open Androidbox", self.bring_back)
+        localization.add_action(menu, i18n.t("Open Androidbox"), self.bring_back)
         menu.addSeparator()
         for controller in self.controllers.values():
-            verb = "Stop" if controller.state not in ("off", "crashed") else "Start"
-            menu.addAction(f"{verb} {controller.instance.name}", lambda c=controller: self.toggle_controller(c))
+            verb = i18n.t("Stop") if controller.state not in ("off", "crashed") else i18n.t("Start")
+            localization.add_action(menu, f"{verb} {controller.instance.name}", lambda c=controller: self.toggle_controller(c))
         menu.addSeparator()
-        menu.addAction("Quit Androidbox", self.quit_app)
+        localization.add_action(menu, i18n.t("Quit Androidbox"), self.quit_app)
 
     def toggle_controller(self, controller):
         if controller.state in ("off", "crashed"):
@@ -2096,11 +2165,11 @@ class MainWindow(QMainWindow, ScreenActions):
         wanted, labels = {}, {}
         if self.prefs["boss_key"]:
             wanted[self.prefs["boss_key"]] = self.boss
-            labels[self.prefs["boss_key"]] = "Androidbox: hide everything (boss key)"
+            labels[self.prefs["boss_key"]] = i18n.t("Androidbox: hide everything (boss key)")
         for macro in macros.load():
             if macro.get("global") and macro.get("hotkey") and macro["hotkey"] not in wanted:
                 wanted[macro["hotkey"]] = lambda text=macro["hotkey"]: self.global_macro(text)
-                labels[macro["hotkey"]] = f"Androidbox macro: {macro.get('name') or macro['hotkey']}"
+                labels[macro["hotkey"]] = i18n.t('Androidbox macro: {value}').format(value=macro.get('name') or macro['hotkey'])
         # The answer can take a while on Linux, where the desktop may ask the user first
         self.announce_hotkeys = self.announce_hotkeys or announce
         self.hotkeys.set(wanted, labels)
@@ -2111,18 +2180,21 @@ class MainWindow(QMainWindow, ScreenActions):
             return
         keys = ", ".join(refused)
         if why == UNSUPPORTED:
-            self.toast("This desktop doesn't let a program listen for shortcuts while another one is in front. Adding "
+            self.toast(i18n.t("This desktop doesn't let a program listen for shortcuts while another one is in front. Adding "
                        "yourself to the input group makes it possible: sudo usermod -aG input $USER, then sign in "
-                       "again", "bad")
+                       "again"), "bad")
         elif why == DECLINED:
-            self.toast(f"The desktop didn't give Androidbox {keys}. You can allow it in the desktop's shortcut "
-                       "settings", "bad")
+            self.toast(i18n.t(
+                    "The desktop didn't give Androidbox {keys}. You can allow it in the desktop's shortcut "
+                    'settings').format(keys=keys), "bad")
         elif native.WINDOWS:
-            self.toast(f"Windows won't give Androidbox {keys}. Use Ctrl, Alt, Shift or Win with a key, and one no "
-                       "other program has taken", "bad")
+            self.toast(i18n.t(
+                    "Windows won't give Androidbox {keys}. Use Ctrl, Alt, Shift or Win with a key, and one no "
+                    'other program has taken').format(keys=keys), "bad")
         else:
-            self.toast(f"Androidbox couldn't take {keys}. Use Ctrl, Alt, Shift or Super with a key, and one no other "
-                       "program has taken", "bad")
+            self.toast(i18n.t(
+                    "Androidbox couldn't take {keys}. Use Ctrl, Alt, Shift or Super with a key, and one no other "
+                    'program has taken').format(keys=keys), "bad")
 
     def set_boss_key(self, text):
         self.set_pref("boss_key", text)
@@ -2161,36 +2233,38 @@ class MainWindow(QMainWindow, ScreenActions):
         try:
             system.start_with_windows(enabled)
         except OSError as error:
-            self.toast(f"{system.SIGN_IN_NAME.capitalize()} wouldn't allow that: {error}", "bad")
+            self.toast(i18n.t("{value} wouldn't allow that: {error}").format(value=i18n.t(system.SIGN_IN_NAME).capitalize(), error=error), "bad")
             return
-        self.toast("Androidbox will open in the tray when you sign in" if enabled else "Androidbox no longer starts "
-                   f"with {system.SIGN_IN_NAME}")
+        self.toast(i18n.t("Androidbox will open in the tray when you sign in") if enabled else i18n.t('Androidbox no longer starts with {SIGN_IN_NAME}').format(
+                SIGN_IN_NAME=i18n.t(system.SIGN_IN_NAME)))
 
     def move_files(self):
         if any(controller.state not in ("off", "crashed") for controller in self.controllers.values()):
-            self.toast("Stop every Android first", "bad")
+            self.toast(i18n.t("Stop every Android first"), "bad")
             return
-        folder = QFileDialog.getExistingDirectory(self, "Choose where Androidbox keeps its files",
+        folder = localization.file_dialog(QFileDialog.getExistingDirectory, self, i18n.t("Choose where Androidbox keeps its files"),
                                                   str(paths.HOME.parent))
         if not folder:
             return
         target = relocate.target_for(folder)
-        confirm(self.dialog_parent(), "Move Androidbox's files?",
-                f"Everything moves to {target}. That can take a few minutes, and Androidbox restarts when it's done. "
-                "The old copy is deleted after the restart.", "Move", lambda: self.start_move(folder))
+        confirm(self.dialog_parent(), i18n.t("Move Androidbox's files?"),
+                i18n.t(
+                        'Everything moves to {target}. That can take a few minutes, and Androidbox restarts when '
+                        "it's done. The old copy is deleted after the restart.").format(
+                        target=target), i18n.t("Move"), lambda: self.start_move(folder))
 
     def start_move(self, folder):
-        progress = Progress(self.dialog_parent(), "Moving files", "Copying Android's files to the new place.")
+        progress = Progress(self.dialog_parent(), i18n.t("Moving files"), i18n.t("Copying Android's files to the new place."))
 
         def moved(target):
             progress.close_modal()
-            modal = Modal(self.dialog_parent(), "Files moved", f"Androidbox now keeps its files in {target}. It has "
-                          "to restart to use them.", dismissable=False)
-            modal.action("Restart Androidbox", self.restart)
+            modal = Modal(self.dialog_parent(), i18n.t("Files moved"), i18n.t('Androidbox now keeps its files in {target}. It has to restart to use them.').format(
+                    target=target), dismissable=False)
+            modal.action(i18n.t("Restart Androidbox"), self.restart)
             modal.open()
 
         self.run(lambda: relocate.move(folder, self.byte_progress(progress)), moved,
-                 lambda error: progress.done("Couldn't move the files", str(error)))
+                 lambda error: progress.done(i18n.t("Couldn't move the files"), str(error)))
 
     def restart(self):
         # Once only: a second helper would start a second copy of Androidbox
@@ -2219,7 +2293,7 @@ class MainWindow(QMainWindow, ScreenActions):
             part.hide()
         self.screen.set_edge_to_edge(True)
         self.showFullScreen()
-        self.toast("Press F11 to leave full screen")
+        self.toast(i18n.t("Press F11 to leave full screen"))
 
     def closeEvent(self, event):
         event.ignore()
@@ -2227,8 +2301,8 @@ class MainWindow(QMainWindow, ScreenActions):
             self.hide_to_tray()
             if not self.told_about_tray:
                 self.told_about_tray = True
-                self.tray.showMessage("Androidbox is still running", "Open it again from the tray icon. Quit from "
-                                      "there to shut Android down.", QSystemTrayIcon.MessageIcon.Information, 5000)
+                self.tray.showMessage(i18n.t("Androidbox is still running"), i18n.t("Open it again from the tray icon. Quit from "
+                                      "there to shut Android down."), QSystemTrayIcon.MessageIcon.Information, 5000)
             return
         self.quit_app()
 

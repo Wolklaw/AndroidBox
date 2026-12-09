@@ -725,6 +725,12 @@ in `tests/test_linux.py`.
 
 </details>
 
+## Interface language
+
+Choose **All instances → Everywhere → Interface language** for English, Russian, or the system language.
+The change applies immediately to Androidbox; Android keeps its own language. See
+[Translating Androidbox](androidbox/locales/README.md) to maintain or add a translation.
+
 ## Contributing
 
 Androidbox is my project, and I decide what goes in it. Pull requests are welcome. Send fixes and game list entries

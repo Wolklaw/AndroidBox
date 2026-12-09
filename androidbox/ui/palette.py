@@ -1,6 +1,8 @@
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem
 
+from .. import i18n
+from . import localization
 from .widgets import Modal
 
 RESULT_LIMIT = 12
@@ -11,12 +13,12 @@ class Palette(Modal):
     command is (title, what kind of thing it is, what to do)."""
 
     def __init__(self, parent, commands, secret=None, on_secret=None):
-        super().__init__(parent, "Search everything", width=580)
+        super().__init__(parent, i18n.t("Search everything"), width=580)
         self.commands = commands
         self.secret = secret
         self.on_secret = on_secret
         self.field = QLineEdit()
-        self.field.setPlaceholderText("Try: screenshot, proxy, start, saved state")
+        localization.set_text(self.field, i18n.t("Try: screenshot, proxy, start, saved state"), 'setPlaceholderText')
         self.field.textChanged.connect(self.narrow)
         self.field.installEventFilter(self)
         self.results = QListWidget()
@@ -33,27 +35,33 @@ class Palette(Modal):
         return self
 
     def narrow(self, text):
+        selected = self.results.currentItem()
+        previous = selected.data(Qt.ItemDataRole.UserRole) if selected else None
         words = text.lower().split()
         ranked = []
         for index, (title, kind, action) in enumerate(self.commands):
-            haystack = f"{title} {kind}".lower()
+            aliases = f"{i18n.english(title)} {i18n.english(kind)}"
+            title, kind = i18n.render(title), i18n.render(kind)
+            haystack = f"{title} {kind} {aliases}".lower()
             if all(word in haystack for word in words):
                 # Titles that start with what was typed come first, then the order they were listed in
                 ranked.append((not (words and title.lower().startswith(words[0])), index, title, kind, action))
         self.results.clear()
         key = self.secret(text) if self.secret else None
         if key:
-            item = QListWidgetItem(f"{text.strip()}    ·    Easter egg")
+            item = localization.text_widget(QListWidgetItem, i18n.t('{value}    ·    Easter egg').format(value=text.strip()))
             item.setData(Qt.ItemDataRole.UserRole, lambda key=key: self.on_secret(key))
             self.results.addItem(item)
         for _, _, title, kind, action in sorted(ranked, key=lambda found: found[:2])[:RESULT_LIMIT]:
-            item = QListWidgetItem(f"{title}    ·    {kind}")
+            item = localization.text_widget(QListWidgetItem, f"{title}    ·    {kind}")
             item.setData(Qt.ItemDataRole.UserRole, action)
             self.results.addItem(item)
         # As tall as what was found, so a short list isn't a big empty box
         self.results.setFixedHeight(max(1, min(self.results.count(), 8)) * 40 + 12)
         if self.results.count():
-            self.results.setCurrentRow(0)
+            chosen = next((index for index in range(self.results.count())
+                           if self.results.item(index).data(Qt.ItemDataRole.UserRole) is previous), 0)
+            self.results.setCurrentRow(chosen)
 
     def run(self, item=None):
         item = item or self.results.currentItem()

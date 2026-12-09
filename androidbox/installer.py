@@ -12,6 +12,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import i18n
 from . import native, paths
 
 REPOSITORY = "https://dl.google.com/android/repository/"
@@ -161,12 +162,12 @@ def resolve(api=DEFAULT_API, tools=True):
     packages = []
     if tools:
         packages += [newest(repository, "platform-tools", REPOSITORY, "adb", REQUIRED[0]),
-                     newest(repository, "emulator", REPOSITORY, "the emulator", REQUIRED[1])]
+                     newest(repository, "emulator", REPOSITORY, i18n.mark("the emulator"), REQUIRED[1])]
     packages.append(newest(images, f"system-images;android-{api};{image_tag(api)};{image_abi(api)}",
                            image_repo, ANDROID_VERSIONS[api], image_dir(api)))
     if needs_legacy_emulator(api):
-        current = newest(repository, "emulator", REPOSITORY, "the emulator", REQUIRED[1])
-        packages.insert(0, Package(label="the emulator for Android 4.1", url=LEGACY_EMULATOR_URL,
+        current = newest(repository, "emulator", REPOSITORY, i18n.mark("the emulator"), REQUIRED[1])
+        packages.insert(0, Package(label=i18n.mark("the emulator for Android 4.1"), url=LEGACY_EMULATOR_URL,
                                    size=LEGACY_EMULATOR_SIZE, sha1=LEGACY_EMULATOR_SHA1, license=current.license,
                                    folder=LEGACY_EMULATOR))
     texts = {**licenses(images), **licenses(repository)}
@@ -260,7 +261,9 @@ def newest(root, sdk_path, base_url, label, folder):
                     folder=folder,
                 )
     if best is None:
-        raise RuntimeError(f"Google's repository has no {HOST_OS.capitalize()} build of {sdk_path}")
+        raise RuntimeError(i18n.t("Google's repository has no {value} build of {sdk_path}").format(
+                value=HOST_OS.capitalize(),
+                sdk_path=sdk_path))
     return best[1]
 
 
@@ -283,7 +286,7 @@ def fetch(address, partial, have, package, progress):
     if have < package.size:
         # A connection that closes early just reads as the end of the file. Said out loud, what arrived is
         # kept and carried on from, where the checksum would fail and throw all of it away
-        raise OSError(f"The connection dropped while downloading {package.label}")
+        raise OSError(i18n.t('The connection dropped while downloading {label}').format(label=i18n.t(package.label)))
     return have
 
 
@@ -329,7 +332,7 @@ def download(package, progress):
     if not matches(partial, package):
         note(f"{package.label}: checksum doesn't match Google's, download thrown away")
         partial.unlink()
-        raise RuntimeError(f"The download of {package.label} was damaged. Try again.")
+        raise RuntimeError(i18n.t('The download of {label} was damaged. Try again.').format(label=i18n.t(package.label)))
     note(f"{package.label}: checksum matches Google's")
     partial.rename(final)
     return final

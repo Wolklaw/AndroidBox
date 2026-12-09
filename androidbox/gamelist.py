@@ -8,6 +8,7 @@ import urllib.request
 from dataclasses import asdict, fields
 from urllib.parse import urlencode
 
+from . import i18n
 from . import REPOSITORY, installer, keymap, paths, profiles
 
 FORMAT = 1
@@ -89,7 +90,7 @@ def parse(text):
     can't hide the rest"""
     data = json.loads(text)
     if not isinstance(data, dict) or data.get("format") != FORMAT or not isinstance(data.get("games"), list):
-        raise ValueError("Not a game list this version of Androidbox can read")
+        raise ValueError(i18n.t("Not a game list this version of Androidbox can read"))
     return {entry["package"]: entry for entry in data["games"] if valid(entry)}
 
 
@@ -148,7 +149,7 @@ def refresh(force=False, opener=urllib.request.urlopen):
 
 def play_link(package):
     if not PACKAGE.match(package):
-        raise ValueError("Not a package name")
+        raise ValueError(i18n.t("Not a package name"))
     return f"market://details?id={package}"
 
 
@@ -162,14 +163,14 @@ def android_name(api):
 
 def summary(found, api=None):
     """One short line for the Apps page: how well it runs, where, and whether there is a setup to use"""
-    text = WORKS[found["works"]]
+    text = i18n.t(WORKS[found["works"]])
     wanted = found.get("android")
     if wanted:
-        text += f" on {android_name(wanted)}"
+        text += i18n.t(" on {android}").format(android=android_name(wanted))
     if wanted and api and wanted != api:
-        return f"{text}, this is {android_name(api)}"
+        return i18n.t("{text}, this is {android}").format(text=text, android=android_name(api))
     if found.get("fps") or found.get("controls"):
-        text += "  ·  has a setup"
+        text += i18n.t("  ·  has a setup")
     return text
 
 
@@ -178,7 +179,7 @@ def apply(found):
     changed = []
     if found.get("fps"):
         profiles.set_game(found["package"], fps=found["fps"])
-        changed.append("frame rate")
+        changed.append(i18n.mark("frame rate"))
     if found.get("controls"):
         keymap.save(found["package"], keymap.parse(found["controls"]))
         changed.append("controls")
@@ -282,11 +283,11 @@ def to_report(api=None):
 def duration(seconds):
     minutes = round(seconds / 60)
     if minutes < 1:
-        return "under a minute"
+        return i18n.t("under a minute")
     if minutes < 90:
-        return "1 minute" if minutes == 1 else f"{minutes} minutes"
+        return i18n.n("{count} minute", "{count} minutes", minutes)
     hours = round(seconds / 3600)
-    return f"{hours} hours"
+    return i18n.n("{count} hour", "{count} hours", hours)
 
 
 def guess_works(record):

@@ -4,19 +4,20 @@ import re
 import threading
 import time
 
+from . import i18n
 from . import profiles, vision
 from .proto import emulator_controller_pb2 as pb
 
 SPEEDS = (0.5, 1.0, 2.0, 4.0)
-LOOPS = ((1, "Once"), (2, "2 times"), (5, "5 times"), (10, "10 times"), (25, "25 times"), (50, "50 times"),
-         (100, "100 times"), (0, "Until I stop it"))
+LOOPS = ((1, i18n.mark("Once")), (2, i18n.mark("2 times")), (5, i18n.mark("5 times")), (10, i18n.mark("10 times")), (25, i18n.mark("25 times")), (50, i18n.mark("50 times")),
+         (100, i18n.mark("100 times")), (0, i18n.mark("Until I stop it")))
 GAPS = (0.0, 0.3, 1.0, 2.0, 5.0, 10.0, 30.0, 60.0)
 TAP_SECONDS = 0.35
 TAP_TRAVEL = 40
 POLL = 0.3
 LOOK_WIDTH = 160
 STILL_LIMIT = 0.012
-TIMEOUTS = ((10, "10 seconds"), (30, "30 seconds"), (60, "1 minute"), (300, "5 minutes"), (0, "No limit"))
+TIMEOUTS = ((10, i18n.mark("10 seconds")), (30, i18n.mark("30 seconds")), (60, i18n.mark("1 minute")), (300, i18n.mark("5 minutes")), (0, i18n.mark("No limit")))
 HOLDS = (0.5, 1.0, 2.0, 3.0)
 REPEATS = (5, 10, 25, 50, 100)
 AREA_KINDS = ("area", "if", "until")
@@ -83,7 +84,7 @@ def update(current, **changes):
     if "name" in changes:
         changes["name"] = re.sub(r'[\\/:*?"<>|]', "", changes["name"]).strip() or current
         if changes["name"] != current and file(changes["name"]).exists():
-            raise ValueError(f"A macro called {changes['name']} already exists")
+            raise ValueError(i18n.t('A macro called {value} already exists').format(value=changes['name']))
     macro.update(changes)
     write(macro)
     if macro["name"] != current:
@@ -152,36 +153,36 @@ def actions(macro):
 def describe_step(step):
     kind = step.get("wait")
     if kind == "if":
-        return "If the marked area looks the same, do the steps up to End if"
+        return i18n.t("If the marked area looks the same, do the steps up to End if")
     if kind == "end":
-        return "End if"
+        return i18n.t("End if")
     if kind == "repeat":
-        return "Repeat the steps up to Until"
+        return i18n.t("Repeat the steps up to Until")
     if kind == "until":
-        return f"Until the marked area looks the same (at most {step.get('max', 50)} times)"
-    limit = f"up to {step['timeout']:g} s" if step.get("timeout") else "no time limit"
+        return i18n.t('Until the marked area looks the same (at most {value} times)').format(value=step.get('max', 50))
+    limit = i18n.t('up to {value:g} s').format(value=step['timeout']) if step.get("timeout") else i18n.t("no time limit")
     if kind == "find":
-        return f"Tap the marked picture when it shows up ({limit})"
+        return i18n.t('Tap the marked picture when it shows up ({limit})').format(limit=limit)
     if kind == "still":
-        return f"Wait until the screen stops changing for {step.get('hold', 1.0):g} s ({limit})"
-    return f"Wait until the marked area looks the same ({limit})"
+        return i18n.t('Wait until the screen stops changing for {value:g} s ({limit})').format(value=step.get('hold', 1.0), limit=limit)
+    return i18n.t('Wait until the marked area looks the same ({limit})').format(limit=limit)
 
 
 def describe(action):
     if "step" in action:
         return describe_step(action["step"])
     if "key" in action:
-        return f"Key {action['key'] or '?'}"
+        return i18n.t('Key {value}').format(value=action['key'] or '?')
     if "points" not in action:
-        return "Other input"
+        return i18n.t("Other input")
     points = action["points"]
     (x1, y1), (x2, y2) = points[0], points[-1]
     seconds = action["end"] - action["start"]
     if max(abs(x2 - x1), abs(y2 - y1)) > TAP_TRAVEL:
-        return f"Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s"
+        return i18n.t('Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s').format(x1=x1, y1=y1, x2=x2, y2=y2, seconds=seconds)
     if seconds >= TAP_SECONDS:
-        return f"Hold at {x1}, {y1} for {seconds:.1f}s"
-    return f"Tap at {x1}, {y1}"
+        return i18n.t('Hold at {x1}, {y1} for {seconds:.1f}s').format(x1=x1, y1=y1, seconds=seconds)
+    return i18n.t('Tap at {x1}, {y1}').format(x1=x1, y1=y1)
 
 
 def new_step(kind, region=None, reference=None, tolerance=0.08, timeout=30, hold=1.0, then="stop", repeats=50,

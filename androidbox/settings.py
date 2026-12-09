@@ -16,6 +16,7 @@ LOCAL = {
     "always_on_top": False,
     "compact_tools": False,
     "theme": "classic",
+    "language": "system",
     "inspector": True,
     "default_storage_path": "",
     "mirrors": [],

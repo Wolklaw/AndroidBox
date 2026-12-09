@@ -11,6 +11,7 @@ import zipfile
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
+from . import i18n
 from . import installer, native, paths
 
 CONSOLE_PORTS = [5580, 5582, 5584, 5578, 5576, 5574, 5572, 5570, 5568, 5566, 5564, 5562, 5560, 5558, 5556, 5554]
@@ -19,7 +20,7 @@ FRAME_RATES = (60, 90, 120, 144, 240)
 DISK_SIZES = (16, 32, 64, 128)
 CPU_LIMITS = (10, 25, 40, 50, 60, 75, 90)
 # What the emulator's -gpu option takes. Hardware is the fast one, the others are there for GPUs that crash it
-GPU_MODES = {"host": "Graphics card", "auto": "Automatic", "swangle": "Software (slow)"}
+GPU_MODES = {"host": i18n.mark("Graphics card"), "auto": i18n.mark("Automatic"), "swangle": i18n.mark("Software (slow)")}
 DEFAULT_GPU = "host"
 BACKUP_SKIPS = {"snapshots", "hardware-qemu.ini.lock", "multiinstance.lock", "hardware-qemu.ini",
                 "emu-launch-params.txt"}
@@ -28,14 +29,14 @@ CHUNK = 1 << 22
 SEP = os.sep
 
 RESOLUTIONS = {
-    "Phone": (1080, 1920, 420),
-    "Phone (light)": (720, 1280, 320),
-    "Phone (tall)": (1080, 2400, 420),
-    "Tablet": (1920, 1080, 240),
-    "Tablet (light)": (1600, 900, 240),
-    "Tablet (QHD)": (2560, 1440, 320),
-    "OUYA": (1920, 1080, 320),
-    "GameStick": (1280, 720, 213),
+    i18n.mark("Phone"): (1080, 1920, 420),
+    i18n.mark("Phone (light)"): (720, 1280, 320),
+    i18n.mark("Phone (tall)"): (1080, 2400, 420),
+    i18n.mark("Tablet"): (1920, 1080, 240),
+    i18n.mark("Tablet (light)"): (1600, 900, 240),
+    i18n.mark("Tablet (QHD)"): (2560, 1440, 320),
+    i18n.mark("OUYA"): (1920, 1080, 320),
+    i18n.mark("GameStick"): (1280, 720, 213),
 }
 # What to emulate: the label, then the emulator's -netspeed and -netdelay names
 
@@ -115,9 +116,9 @@ def test_proxy(text):
     from . import socks_relay
     proxy = effective_proxy(text)
     if not text.strip():
-        return False, "Type a proxy first"
+        return False, i18n.t("Type a proxy first")
     if not proxy:
-        return False, "That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port"
+        return False, i18n.t("That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port")
     return socks_relay.check(*proxy)
 
 
@@ -128,13 +129,15 @@ def hardware_warnings(instance, everyone, host_megabytes, free_gb, reserved=4096
     others = [other for other in everyone if other.id != instance.id]
     total = instance.ram + sum(other.ram for other in others)
     if others and total > host_megabytes - reserved:
-        notes.append(f"All your instances together are set to {total / 1024:.0f} GB of memory and this PC has "
-                     f"{host_megabytes / 1024:.0f} GB. Running them at the same time can slow Windows down or "
-                     "make Android close. Lower some of them, or run fewer at once.")
+        notes.append(i18n.t(
+                'All your instances together are set to {value:.0f} GB of memory and this PC has {value2:.0f} '
+                'GB. Running them at the same time can slow Windows down or make Android close. Lower some of '
+                'them, or run fewer at once.').format(value=total / 1024, value2=host_megabytes / 1024))
     if free_gb < 10:
-        notes.append(f"Only {free_gb:.0f} GB is free on the drive that holds this instance. Android needs room "
-                     "to grow, and it stops when the drive fills up. Free some space, or move the instance to "
-                     "another drive.")
+        notes.append(i18n.t(
+                'Only {free_gb:.0f} GB is free on the drive that holds this instance. Android needs room to '
+                'grow, and it stops when the drive fills up. Free some space, or move the instance to another '
+                'drive.').format(free_gb=free_gb))
     return notes
 
 
@@ -154,11 +157,11 @@ def proxy_label(text):
 
 
 NETWORK_PROFILES = {
-    "": ("Your connection", "full", "none"),
+    "": (i18n.mark("Your connection"), "full", "none"),
     "lte": ("4G", "lte", "none"),
     "umts": ("3G", "umts", "umts"),
-    "edge": ("Slow (EDGE)", "edge", "edge"),
-    "gprs": ("Very slow (GPRS)", "gprs", "gprs"),
+    "edge": (i18n.mark("Slow (EDGE)"), "edge", "edge"),
+    "gprs": (i18n.mark("Very slow (GPRS)"), "gprs", "gprs"),
 }
 SIZE_LIMITS = {"width": (320, 3840), "height": (320, 3840), "density": (120, 640)}
 LEGACY_SDCARD = "1024M"
@@ -353,7 +356,7 @@ def free_slot(instances):
     used = {instance.slot for instance in instances}
     slot = next((slot for slot in range(len(CONSOLE_PORTS)) if slot not in used), None)
     if slot is None:
-        raise RuntimeError(f"Androidbox supports up to {len(CONSOLE_PORTS)} instances")
+        raise RuntimeError(i18n.t('Androidbox supports up to {value} instances').format(value=len(CONSOLE_PORTS)))
     return slot
 
 
@@ -429,7 +432,7 @@ def restore(file, slot, progress):
         try:
             saved = json.loads(archive.read("instance.json"))
         except KeyError:
-            raise RuntimeError("This file isn't an Androidbox backup") from None
+            raise RuntimeError(i18n.t("This file isn't an Androidbox backup")) from None
         # The backup's original storage location may not exist on this PC, so restore to the default
         # folder; the instance can be moved to a custom one again afterwards
         instance = from_dict(saved, id=new_id(), slot=slot, storage_path="")
@@ -442,7 +445,7 @@ def restore(file, slot, progress):
             for member in members:
                 target = (root / member.filename[4:]).resolve()
                 if not target.is_relative_to(root):
-                    raise RuntimeError("This backup contains unsafe file paths")
+                    raise RuntimeError(i18n.t("This backup contains unsafe file paths"))
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(member) as source, open(target, "wb") as output:
                     while chunk := source.read(CHUNK):

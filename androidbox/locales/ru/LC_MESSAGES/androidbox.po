@@ -1,0 +1,4510 @@
+# Russian translation of Androidbox.
+# Released under the same MIT license as Androidbox.
+msgid ""
+msgstr ""
+"Project-Id-Version: Androidbox\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 14:48+0300\n"
+"PO-Revision-Date: 2026-12-08 00:00+0000\n"
+"Last-Translator: Androidbox contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: androidbox/browser.py:49
+msgid "The Firefox download was damaged. Try again."
+msgstr "Загруженный файл Firefox повреждён. Попробуйте ещё раз."
+
+#: androidbox/browser.py:61
+#, python-brace-format
+msgid "Firefox didn't install: {reason}"
+msgstr "Не удалось установить Firefox: {reason}"
+
+#: androidbox/diagnostics.py:11
+msgid "ARM translator crash"
+msgstr "Сбой транслятора ARM"
+
+#: androidbox/diagnostics.py:14
+msgid "An ARM game crashed inside Android's ARM-to-x86 translator, usually while copying memory it had just protected. No newer Android image fixes this, so the game itself has to avoid it."
+msgstr "Игра ARM завершилась с ошибкой в трансляторе ARM–x86 Android, обычно при копировании только что защищённой памяти. Новые образы Android это не исправляют: изменение требуется в самой игре."
+
+#: androidbox/diagnostics.py:16
+msgid "App crash"
+msgstr "Сбой приложения"
+
+#: androidbox/diagnostics.py:17
+msgid "An app threw an error it didn't handle and closed. The lines around it name the app and the error."
+msgstr "Приложение закрылось из-за необработанной ошибки. Имя приложения и причина указаны в соседних строках журнала."
+
+#: androidbox/diagnostics.py:18
+msgid "App not responding"
+msgstr "Приложение не отвечает"
+
+#: androidbox/diagnostics.py:18
+msgid "An app froze for several seconds and Android offered to close it."
+msgstr "Приложение зависло на несколько секунд, и Android предложил его закрыть."
+
+#: androidbox/diagnostics.py:19
+msgid "Out of memory"
+msgstr "Недостаточно памяти"
+
+#: androidbox/diagnostics.py:20
+msgid "Android ran out of memory and closed an app. Give this instance more memory in its Settings."
+msgstr "Android закрыл приложение из-за нехватки памяти. Увеличьте память экземпляра в настройках."
+
+#: androidbox/diagnostics.py:21
+msgid "Graphics trouble"
+msgstr "Проблема с графикой"
+
+#: androidbox/diagnostics.py:22
+msgid "Something went wrong with the graphics. Try Automatic or Software graphics in this instance's Settings."
+msgstr "Произошла ошибка графики. Попробуйте автоматический или программный режим в настройках экземпляра."
+
+#: androidbox/diagnostics.py:23
+msgid "Missing Play certification"
+msgstr "Нет сертификации Play"
+
+#: androidbox/diagnostics.py:24
+msgid "Google doesn't consider this image certified. Redownloading the image in Settings sometimes fixes it."
+msgstr "Google не считает этот образ сертифицированным. Иногда помогает повторная загрузка образа в настройках."
+
+#: androidbox/diagnostics.py:29
+msgid "Windows' virtualization isn't working"
+msgstr "Виртуализация Windows не работает"
+
+#: androidbox/diagnostics.py:32
+msgid "Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart the PC, and check that virtualization is enabled in the BIOS. Other virtual machine software can also take it over."
+msgstr "Для Android нужна Windows Hypervisor Platform. Включите её в компонентах Windows, перезагрузите компьютер и проверьте виртуализацию в BIOS. Другие программы виртуализации также могут мешать её работе."
+
+#: androidbox/diagnostics.py:34
+msgid "KVM isn't working"
+msgstr "KVM не работает"
+
+#: androidbox/diagnostics.py:37
+msgid "Android needs KVM. Check that virtualization (SVM or VT-x) is on in the BIOS, that /dev/kvm exists, and that your user can open it: it is usually allowed by default, otherwise add yourself to the kvm group and sign in again."
+msgstr "Для Android нужен KVM. Проверьте виртуализацию (SVM или VT-x) в BIOS, наличие /dev/kvm и доступ пользователя к нему. Обычно доступ уже есть; иначе добавьте себя в группу kvm и войдите в систему заново."
+
+#: androidbox/diagnostics.py:40
+msgid "The drive is full"
+msgstr "Диск заполнен"
+
+#: androidbox/diagnostics.py:43
+msgid "There isn't enough free space on the drive that holds this instance. Free some space, or move the instance to another drive in Settings."
+msgstr "На диске экземпляра недостаточно места. Освободите место или переместите экземпляр на другой диск в настройках."
+
+#: androidbox/diagnostics.py:45
+msgid "The PC ran out of memory"
+msgstr "На компьютере закончилась память"
+
+#: androidbox/diagnostics.py:48
+msgid "The PC couldn't give this instance the memory it asked for. Close other programs or lower its Memory in Settings, especially if other instances are running."
+msgstr "Компьютер не смог выделить запрошенную память. Закройте другие программы или уменьшите память экземпляра в настройках, особенно если запущены другие экземпляры."
+
+#: androidbox/diagnostics.py:50
+msgid "Graphics couldn't start"
+msgstr "Не удалось запустить графику"
+
+#: androidbox/diagnostics.py:54
+msgid "The graphics card or its driver failed. Update your graphics driver, or choose Automatic or Software graphics in this instance's Settings."
+msgstr "Сбой видеокарты или её драйвера. Обновите драйвер или выберите автоматическую либо программную графику в настройках экземпляра."
+
+#: androidbox/diagnostics.py:56
+msgid "The Android image is damaged or missing"
+msgstr "Образ Android повреждён или отсутствует"
+
+#: androidbox/diagnostics.py:59
+msgid "A file Android needs to start is missing or damaged. Download the Android image again from Settings."
+msgstr "Файл, необходимый для запуска Android, отсутствует или повреждён. Скачайте образ заново в настройках."
+
+#: androidbox/diagnostics.py:60
+msgid "Another copy of this instance is running"
+msgstr "Другая копия экземпляра уже работает"
+
+#: androidbox/diagnostics.py:63
+msgid "This instance is still open somewhere, maybe in a window that is shutting down. Wait a moment, or end qemu-system-x86_64 in Task Manager, then start it again."
+msgstr "Экземпляр ещё открыт, возможно, в завершающем работу окне. Подождите или завершите qemu-system-x86_64 в диспетчере задач, затем запустите снова."
+
+#: androidbox/diagnostics.py:65
+msgid "The emulator crashed"
+msgstr "Эмулятор завершился с ошибкой"
+
+#: androidbox/diagnostics.py:68
+msgid "The emulator program itself crashed. Try Automatic or Software graphics in this instance's Settings, and update your graphics driver."
+msgstr "Сбой самой программы эмулятора. Попробуйте автоматическую или программную графику в настройках экземпляра и обновите видеодрайвер."
+
+#: androidbox/emulator.py:354
+msgid "No APK files inside this package"
+msgstr "В пакете нет файлов APK"
+
+#: androidbox/emulator.py:379
+msgid "The copy took too long and was stopped"
+msgstr "Копирование заняло слишком много времени и было остановлено"
+
+#: androidbox/emulator.py:390
+msgid "The file arrived incomplete"
+msgstr "Файл скопирован не полностью"
+
+#: androidbox/gamelist.py:93
+msgid "Not a game list this version of Androidbox can read"
+msgstr "Эта версия Androidbox не поддерживает данный список игр"
+
+#: androidbox/gamelist.py:152
+msgid "Not a package name"
+msgstr "Недопустимое имя пакета"
+
+#: androidbox/gamelist.py:169
+#, python-brace-format
+msgid " on {android}"
+msgstr " на {android}"
+
+#: androidbox/gamelist.py:171
+#, python-brace-format
+msgid "{text}, this is {android}"
+msgstr "{text}, здесь {android}"
+
+#: androidbox/gamelist.py:173
+msgid "  ·  has a setup"
+msgstr "  ·  есть настройки"
+
+#: androidbox/gamelist.py:182
+msgid "frame rate"
+msgstr "частота кадров"
+
+#: androidbox/gamelist.py:286
+msgid "under a minute"
+msgstr "меньше минуты"
+
+#: androidbox/gamelist.py:288
+#, python-brace-format
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} минута"
+msgstr[1] "{count} минуты"
+msgstr[2] "{count} минут"
+
+#: androidbox/gamelist.py:290
+#, python-brace-format
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} час"
+msgstr[1] "{count} часа"
+msgstr[2] "{count} часов"
+
+#: androidbox/installer.py:165 androidbox/installer.py:169
+msgid "the emulator"
+msgstr "эмулятор"
+
+#: androidbox/installer.py:170
+msgid "the emulator for Android 4.1"
+msgstr "эмулятор Android 4.1"
+
+#: androidbox/installer.py:264
+#, python-brace-format
+msgid "Google's repository has no {value} build of {sdk_path}"
+msgstr "В репозитории Google нет сборки {sdk_path} для {value}"
+
+#: androidbox/installer.py:289
+#, python-brace-format
+msgid "The connection dropped while downloading {label}"
+msgstr "Соединение прервано при загрузке {label}"
+
+#: androidbox/installer.py:335
+#, python-brace-format
+msgid "The download of {label} was damaged. Try again."
+msgstr "Загруженный файл {label} повреждён. Попробуйте ещё раз."
+
+#: androidbox/instances.py:23
+msgid "Graphics card"
+msgstr "Видеокарта"
+
+#: androidbox/instances.py:23
+msgid "Automatic"
+msgstr "Автоматически"
+
+#: androidbox/instances.py:23
+msgid "Software (slow)"
+msgstr "Программная (медленно)"
+
+#: androidbox/instances.py:32 androidbox/ui/window.py:1127
+msgid "Phone"
+msgstr "Телефон"
+
+#: androidbox/instances.py:33
+msgid "Phone (light)"
+msgstr "Телефон (облегчённый)"
+
+#: androidbox/instances.py:34
+msgid "Phone (tall)"
+msgstr "Телефон (вытянутый)"
+
+#: androidbox/instances.py:35
+msgid "Tablet"
+msgstr "Планшет"
+
+#: androidbox/instances.py:36
+msgid "Tablet (light)"
+msgstr "Планшет (облегчённый)"
+
+#: androidbox/instances.py:37
+msgid "Tablet (QHD)"
+msgstr "Планшет (QHD)"
+
+#: androidbox/instances.py:38
+msgid "OUYA"
+msgstr "OUYA"
+
+#: androidbox/instances.py:39
+msgid "GameStick"
+msgstr "GameStick"
+
+#: androidbox/instances.py:119
+msgid "Type a proxy first"
+msgstr "Сначала введите прокси"
+
+#: androidbox/instances.py:121
+msgid "That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port"
+msgstr "Не похоже на адрес прокси. Попробуйте host:port или socks5://user:pass@host:port"
+
+#: androidbox/instances.py:133
+#, python-brace-format
+msgid "All your instances together are set to {value:.0f} GB of memory and this PC has {value2:.0f} GB. Running them at the same time can slow Windows down or make Android close. Lower some of them, or run fewer at once."
+msgstr "Всем экземплярам выделено {value:.0f} ГБ памяти, а на компьютере всего {value2:.0f} ГБ. Совместный запуск может замедлить Windows или привести к закрытию Android. Уменьшите объём памяти или число одновременно работающих экземпляров."
+
+#: androidbox/instances.py:138
+#, python-brace-format
+msgid "Only {free_gb:.0f} GB is free on the drive that holds this instance. Android needs room to grow, and it stops when the drive fills up. Free some space, or move the instance to another drive."
+msgstr "На диске экземпляра осталось только {free_gb:.0f} ГБ. Android нужно свободное место; при заполнении диска он останавливается. Освободите место или переместите экземпляр на другой диск."
+
+#: androidbox/instances.py:160
+msgid "Your connection"
+msgstr "Ваше подключение"
+
+#: androidbox/instances.py:163
+msgid "Slow (EDGE)"
+msgstr "Медленно (EDGE)"
+
+#: androidbox/instances.py:164
+msgid "Very slow (GPRS)"
+msgstr "Очень медленно (GPRS)"
+
+#: androidbox/instances.py:359
+#, python-brace-format
+msgid "Androidbox supports up to {value} instances"
+msgstr "Androidbox поддерживает не более {value} экземпляров"
+
+#: androidbox/instances.py:435
+msgid "This file isn't an Androidbox backup"
+msgstr "Это не резервная копия Androidbox"
+
+#: androidbox/instances.py:448
+msgid "This backup contains unsafe file paths"
+msgstr "Резервная копия содержит небезопасные пути к файлам"
+
+#: androidbox/keymap.py:49
+#, python-brace-format
+msgid "Joystick on {value}, the D-pad and the left stick"
+msgstr "Джойстик: {value}, крестовина и левый стик"
+
+#: androidbox/keymap.py:51
+#, python-brace-format
+msgid "Tilt: {value} tip the device, like steering a wheel"
+msgstr "Наклон: {value} наклоняют устройство, как руль"
+
+#: androidbox/keymap.py:53
+#, python-brace-format
+msgid "Aim: {key} locks the mouse to look around. The right stick works too"
+msgstr "Прицеливание: {key} захватывает мышь для обзора. Правый стик тоже работает"
+
+#: androidbox/keymap.py:55
+#, python-brace-format
+msgid "Look: hold {key} and move the mouse to look around"
+msgstr "Обзор: удерживайте {key} и двигайте мышью"
+
+#: androidbox/keymap.py:57
+#, python-brace-format
+msgid "Skill: hold {key}, point with the mouse, release to cast"
+msgstr "Способность: удерживайте {key}, наведите мышь и отпустите для применения"
+
+#: androidbox/keymap.py:59
+#, python-brace-format
+msgid "Turbo: hold {key} to tap rapidly at {x:.0%} across, {y:.0%} down"
+msgstr "Турбо: удерживайте {key} для быстрых касаний в точке {x:.0%} по горизонтали, {y:.0%} по вертикали"
+
+#: androidbox/keymap.py:61
+#, python-brace-format
+msgid "Swipe: {key} drags along the arrow"
+msgstr "Свайп: {key} выполняет свайп вдоль стрелки"
+
+#: androidbox/keymap.py:64
+#, python-brace-format
+msgid "Hold: {key} presses {x:.0%} across, {y:.0%} down and holds until you press it again"
+msgstr "Удержание: {key} зажимает точку {x:.0%} по горизонтали, {y:.0%} по вертикали до повторного нажатия"
+
+#: androidbox/keymap.py:69
+#, python-brace-format
+msgid "Macro: {key} plays {value}, and stops it if you press it again"
+msgstr "Макрос: {key} запускает {value} и останавливает его при повторном нажатии"
+
+#: androidbox/keymap.py:71
+msgid "a macro"
+msgstr "макрос"
+
+#: androidbox/keymap.py:72
+#, python-brace-format
+msgid "Tap at {x:.0%} across, {y:.0%} down"
+msgstr "Касание: {x:.0%} по горизонтали, {y:.0%} по вертикали"
+
+#: androidbox/keymap.py:85
+msgid "Shooter"
+msgstr "Шутер"
+
+#: androidbox/keymap.py:85
+msgid "Move, aim with the mouse, fire, scope, jump, reload, crouch and sprint"
+msgstr "Перемещение, прицеливание мышью, огонь, прицел, прыжок, перезарядка, приседание и бег"
+
+#: androidbox/keymap.py:91
+msgid "MOBA"
+msgstr "MOBA"
+
+#: androidbox/keymap.py:91
+msgid "Move, attack, four skills you aim with the mouse, two spells and recall"
+msgstr "Перемещение, атака, четыре направляемые мышью способности, два заклинания и возврат"
+
+#: androidbox/keymap.py:99
+msgid "Racing (tilt)"
+msgstr "Гонки (наклон)"
+
+#: androidbox/keymap.py:99
+msgid "Steer by tilting the device with A and D, plus gas, brake and boost"
+msgstr "Поворот наклоном устройства с A и D, газ, тормоз и ускорение"
+
+#: androidbox/keymap.py:102
+msgid "Action platformer"
+msgstr "Экшен-платформер"
+
+#: androidbox/keymap.py:102
+msgid "Move, jump and two attacks"
+msgstr "Перемещение, прыжок и две атаки"
+
+#: androidbox/keymap.py:105
+msgid "Endless runner"
+msgstr "Бесконечный раннер"
+
+#: androidbox/keymap.py:105
+msgid "Swipe up, down, left and right with the arrow keys"
+msgstr "Свайпы вверх, вниз, влево и вправо клавишами со стрелками"
+
+#: androidbox/macros.py:12
+msgid "Once"
+msgstr "Один раз"
+
+#: androidbox/macros.py:12
+msgid "2 times"
+msgstr "2 раза"
+
+#: androidbox/macros.py:12
+msgid "5 times"
+msgstr "5 раз"
+
+#: androidbox/macros.py:12
+msgid "10 times"
+msgstr "10 раз"
+
+#: androidbox/macros.py:12
+msgid "25 times"
+msgstr "25 раз"
+
+#: androidbox/macros.py:12
+msgid "50 times"
+msgstr "50 раз"
+
+#: androidbox/macros.py:13
+msgid "100 times"
+msgstr "100 раз"
+
+#: androidbox/macros.py:13
+msgid "Until I stop it"
+msgstr "Пока не остановлю"
+
+#: androidbox/macros.py:20
+msgid "10 seconds"
+msgstr "10 секунд"
+
+#: androidbox/macros.py:20
+msgid "30 seconds"
+msgstr "30 секунд"
+
+#: androidbox/macros.py:20
+msgid "1 minute"
+msgstr "1 минута"
+
+#: androidbox/macros.py:20
+msgid "5 minutes"
+msgstr "5 минут"
+
+#: androidbox/macros.py:20 androidbox/ui/pages.py:642
+msgid "No limit"
+msgstr "Без ограничений"
+
+#: androidbox/macros.py:87
+#, python-brace-format
+msgid "A macro called {value} already exists"
+msgstr "Макрос с именем {value} уже существует"
+
+#: androidbox/macros.py:156
+msgid "If the marked area looks the same, do the steps up to End if"
+msgstr "Если выделенная область выглядит так же, выполнить шаги до «Конец условия»"
+
+#: androidbox/macros.py:158
+msgid "End if"
+msgstr "Конец условия"
+
+#: androidbox/macros.py:160
+msgid "Repeat the steps up to Until"
+msgstr "Повторять шаги до «Пока»"
+
+#: androidbox/macros.py:162
+#, python-brace-format
+msgid "Until the marked area looks the same (at most {value} times)"
+msgstr "Пока выделенная область не станет такой же (не более {value} раз)"
+
+#: androidbox/macros.py:163
+#, python-brace-format
+msgid "up to {value:g} s"
+msgstr "до {value:g} с"
+
+#: androidbox/macros.py:163
+msgid "no time limit"
+msgstr "без ограничения времени"
+
+#: androidbox/macros.py:165
+#, python-brace-format
+msgid "Tap the marked picture when it shows up ({limit})"
+msgstr "Нажать на выделенное изображение при его появлении ({limit})"
+
+#: androidbox/macros.py:167
+#, python-brace-format
+msgid "Wait until the screen stops changing for {value:g} s ({limit})"
+msgstr "Ждать, пока экран не перестанет меняться на {value:g} с ({limit})"
+
+#: androidbox/macros.py:168
+#, python-brace-format
+msgid "Wait until the marked area looks the same ({limit})"
+msgstr "Ждать, пока выделенная область станет такой же ({limit})"
+
+#: androidbox/macros.py:175
+#, python-brace-format
+msgid "Key {value}"
+msgstr "Клавиша {value}"
+
+#: androidbox/macros.py:177
+msgid "Other input"
+msgstr "Другой ввод"
+
+#: androidbox/macros.py:182
+#, python-brace-format
+msgid "Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s"
+msgstr "Свайп от {x1}, {y1} до {x2}, {y2} за {seconds:.1f} с"
+
+#: androidbox/macros.py:184
+#, python-brace-format
+msgid "Hold at {x1}, {y1} for {seconds:.1f}s"
+msgstr "Удержание в точке {x1}, {y1} на {seconds:.1f} с"
+
+#: androidbox/macros.py:185
+#, python-brace-format
+msgid "Tap at {x1}, {y1}"
+msgstr "Касание в точке {x1}, {y1}"
+
+#: androidbox/mirror.py:107
+msgid "The download of scrcpy's server didn't match its checksum"
+msgstr "Контрольная сумма загруженного сервера scrcpy не совпала"
+
+#: androidbox/mirror.py:183
+#, python-brace-format
+msgid "Unknown message from the phone: {kind}"
+msgstr "Неизвестное сообщение от телефона: {kind}"
+
+#: androidbox/mirror.py:231
+#, python-brace-format
+msgid "SDL couldn't start its sound: {value}"
+msgstr "SDL не смог запустить звук: {value}"
+
+#: androidbox/mirror.py:235
+#, python-brace-format
+msgid "SDL couldn't open a sound device: {value}"
+msgstr "SDL не смог открыть звуковое устройство: {value}"
+
+#: androidbox/mirror.py:290
+#, python-brace-format
+msgid "Couldn't copy scrcpy's server to the phone: {value}"
+msgstr "Не удалось скопировать сервер scrcpy на телефон: {value}"
+
+#: androidbox/mirror.py:295
+#, python-brace-format
+msgid "adb couldn't forward a port to the phone: {value}"
+msgstr "adb не смог перенаправить порт на телефон: {value}"
+
+#: androidbox/mirror.py:368
+msgid "scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is still allowed"
+msgstr "Сервер scrcpy не запустился на телефоне. Разблокируйте телефон и проверьте разрешение отладки по USB"
+
+#: androidbox/mirror.py:714
+msgid "The phone didn't send a screenshot"
+msgstr "Телефон не отправил снимок экрана"
+
+#: androidbox/mirror.py:734
+msgid "The phone hasn't sent a picture yet"
+msgstr "Телефон ещё не отправил изображение"
+
+#: androidbox/profiles.py:142
+msgid "Give the profile a name"
+msgstr "Введите имя профиля"
+
+#: androidbox/profiles.py:144
+#, python-brace-format
+msgid "A profile called {name} already exists"
+msgstr "Профиль с именем {name} уже существует"
+
+#: androidbox/profiles.py:173 androidbox/ui/window.py:1679
+msgid "Keep at least one profile"
+msgstr "Оставьте хотя бы один профиль"
+
+#: androidbox/profiles.py:221
+msgid "Give the preset a name"
+msgstr "Введите имя набора настроек"
+
+#: androidbox/profiles.py:245 androidbox/profiles.py:251
+msgid "This file isn't an Androidbox profile"
+msgstr "Это не файл профиля Androidbox"
+
+#: androidbox/profiles.py:261
+msgid "This profile contains unsafe file paths"
+msgstr "Профиль содержит небезопасные пути к файлам"
+
+#: androidbox/relocate.py:42
+msgid "Androidbox already keeps its files there"
+msgstr "Androidbox уже хранит файлы в этой папке"
+
+#: androidbox/relocate.py:44
+msgid "Pick a folder outside the current Androidbox folder"
+msgstr "Выберите папку вне текущей папки Androidbox"
+
+#: androidbox/relocate.py:46
+#, python-brace-format
+msgid "{target} already has files in it. Pick an empty folder"
+msgstr "В {target} уже есть файлы. Выберите пустую папку"
+
+#: androidbox/relocate.py:51
+#, python-brace-format
+msgid "That drive has {value:.1f} GB free and Androidbox needs {value2:.1f} GB"
+msgstr "На диске свободно {value:.1f} ГБ, а Androidbox нужно {value2:.1f} ГБ"
+
+#: androidbox/socks_relay.py:178
+#, python-brace-format
+msgid "The proxy works ({kind})"
+msgstr "Прокси работает ({kind})"
+
+#: androidbox/socks_relay.py:180
+#, python-brace-format
+msgid "Couldn't use the proxy: {detail}"
+msgstr "Не удалось использовать прокси: {detail}"
+
+#: androidbox/system.py:18
+msgid "your desktop"
+msgstr "рабочий стол"
+
+#: androidbox/ui/app.py:75
+msgid "Androidbox's files aren't there"
+msgstr "Файлы Androidbox недоступны"
+
+#: androidbox/ui/app.py:77
+#, python-brace-format
+msgid "Androidbox keeps its files in {HOME}, and that folder isn't available. If it's on a drive that's unplugged, connect it and open Androidbox again. Or start fresh in the default folder."
+msgstr "Androidbox хранит файлы в {HOME}, но эта папка недоступна. Если она находится на отключённом диске, подключите его и снова откройте Androidbox. Или начните заново в папке по умолчанию."
+
+#: androidbox/ui/app.py:80
+msgid "Use the default folder"
+msgstr "Использовать папку по умолчанию"
+
+#: androidbox/ui/app.py:81
+msgid "Quit"
+msgstr "Выйти"
+
+#: androidbox/ui/controller.py:38
+msgid "Volume unknown"
+msgstr "Громкость неизвестна"
+
+#: androidbox/ui/controller.py:40
+#, python-brace-format
+msgid "Volume {level}, muted"
+msgstr "Громкость {level}, звук выключен"
+
+#: androidbox/ui/controller.py:40
+#, python-brace-format
+msgid "Volume {level}"
+msgstr "Громкость {level}"
+
+#: androidbox/ui/controller.py:46
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} файл"
+msgstr[1] "{count} файла"
+msgstr[2] "{count} файлов"
+
+#: androidbox/ui/controller.py:47
+#, python-brace-format
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} приложение"
+msgstr[1] "{count} приложения"
+msgstr[2] "{count} приложений"
+
+#: androidbox/ui/controller.py:48
+#, python-brace-format
+msgid "{count} control"
+msgid_plural "{count} controls"
+msgstr[0] "{count} элемент управления"
+msgstr[1] "{count} элемента управления"
+msgstr[2] "{count} элементов управления"
+
+#: androidbox/ui/controller.py:49
+#, python-brace-format
+msgid "{count} game layout"
+msgid_plural "{count} game layouts"
+msgstr[0] "{count} игровая раскладка"
+msgstr[1] "{count} игровые раскладки"
+msgstr[2] "{count} игровых раскладок"
+
+#: androidbox/ui/controller.py:50
+#, python-brace-format
+msgid "{count} macro"
+msgid_plural "{count} macros"
+msgstr[0] "{count} макрос"
+msgstr[1] "{count} макроса"
+msgstr[2] "{count} макросов"
+
+#: androidbox/ui/controller.py:51
+#, python-brace-format
+msgid "{count} preset"
+msgid_plural "{count} presets"
+msgstr[0] "{count} набор настроек"
+msgstr[1] "{count} набора настроек"
+msgstr[2] "{count} наборов настроек"
+
+#: androidbox/ui/controller.py:52
+#, python-brace-format
+msgid "{count} game"
+msgid_plural "{count} games"
+msgstr[0] "{count} игра"
+msgstr[1] "{count} игры"
+msgstr[2] "{count} игр"
+
+#: androidbox/ui/controller.py:53
+#, python-brace-format
+msgid "{count} profile"
+msgid_plural "{count} profiles"
+msgstr[0] "{count} профиль"
+msgstr[1] "{count} профиля"
+msgstr[2] "{count} профилей"
+
+#: androidbox/ui/controller.py:54
+#, python-brace-format
+msgid "{count} known problem"
+msgid_plural "{count} known problems"
+msgstr[0] "{count} известная неполадка"
+msgstr[1] "{count} известные неполадки"
+msgstr[2] "{count} известных неполадок"
+
+#: androidbox/ui/controller.py:188
+#, python-brace-format
+msgid "{name}: Quick Boot stalled, doing a full restart"
+msgstr "{name}: быстрая загрузка зависла, выполняется полный перезапуск"
+
+#: androidbox/ui/controller.py:192
+#, python-brace-format
+msgid "{name}: Android didn't finish starting, so it was stopped"
+msgstr "{name}: Android не завершил загрузку и был остановлен"
+
+#: androidbox/ui/controller.py:248
+#, python-brace-format
+msgid "{name}: {package} had stopped, opening it again"
+msgstr "{name}: приложение {package} закрылось, открываем его снова"
+
+#: androidbox/ui/controller.py:403
+#, python-brace-format
+msgid "{value} will be added once Android is ready"
+msgstr "{value} будут добавлены, когда Android будет готов"
+
+#: androidbox/ui/controller.py:406
+#, python-brace-format
+msgid "Adding {first}…"
+msgstr "Добавление {first}…"
+
+#: androidbox/ui/controller.py:406
+#, python-brace-format
+msgid "Adding {value} files…"
+msgstr "Добавление файлов: {value}…"
+
+#: androidbox/ui/controller.py:414
+#, python-brace-format
+msgid "{prefix}Installing {name}…"
+msgstr "{prefix}Установка {name}…"
+
+#: androidbox/ui/controller.py:418
+#, python-brace-format
+msgid "{prefix}Copying {name} · {value}%"
+msgstr "{prefix}Копирование {name} · {value}%"
+
+#: androidbox/ui/controller.py:436
+#, python-brace-format
+msgid "Couldn't add {name}: {reason}"
+msgstr "Не удалось добавить {name}: {reason}"
+
+#: androidbox/ui/controller.py:439
+#, python-brace-format
+msgid "installed {value}"
+msgstr "установлено: {value}"
+
+#: androidbox/ui/controller.py:441
+#, python-brace-format
+msgid "copied {value} to Downloads"
+msgstr "скопировано в «Загрузки»: {value}"
+
+#: androidbox/ui/controller.py:443 androidbox/ui/window.py:1828
+#: androidbox/ui/window.py:1864
+msgid " and "
+msgstr " и "
+
+#: androidbox/ui/controller.py:466
+#, python-brace-format
+msgid "Location set to {latitude:.4f}, {longitude:.4f}"
+msgstr "Местоположение задано: {latitude:.4f}, {longitude:.4f}"
+
+#: androidbox/ui/controller.py:480
+#, python-brace-format
+msgid "Screenshot saved to {value}"
+msgstr "Снимок экрана сохранён в {value}"
+
+#: androidbox/ui/controller.py:502
+msgid "Recording the screen. Click record again to stop"
+msgstr "Запись экрана. Нажмите кнопку записи ещё раз, чтобы остановить"
+
+#: androidbox/ui/controller.py:507
+msgid "Couldn't start recording"
+msgstr "Не удалось начать запись"
+
+#: androidbox/ui/controller.py:522
+msgid "The recording couldn't be saved"
+msgstr "Не удалось сохранить запись"
+
+#: androidbox/ui/controller.py:524
+#, python-brace-format
+msgid "Recording saved to {value} in {parts} parts"
+msgstr "Запись сохранена в {value}, частей: {parts}"
+
+#: androidbox/ui/controller.py:528
+#, python-brace-format
+msgid "Recording saved to {value}"
+msgstr "Запись сохранена в {value}"
+
+#: androidbox/ui/controller.py:558
+#, python-brace-format
+msgid "The macro {name} isn't in this profile"
+msgstr "Макроса {name} нет в этом профиле"
+
+#: androidbox/ui/controller.py:579
+msgid "Recording a macro. Use Android, then click the macro button again"
+msgstr "Запись макроса. Выполните действия в Android, затем снова нажмите кнопку макроса"
+
+#: androidbox/ui/controller.py:584
+#, python-brace-format
+msgid "Saved {value} ({value2:.1f}s)"
+msgstr "Сохранено: {value} ({value2:.1f} с)"
+
+#: androidbox/ui/controller.py:586
+msgid "Nothing was recorded"
+msgstr "Ничего не записано"
+
+#: androidbox/ui/controller.py:593
+msgid "Start Android to play macros"
+msgstr "Запустите Android для воспроизведения макросов"
+
+#: androidbox/ui/controller.py:598
+#, python-brace-format
+msgid "{value} was recorded on a {value2}×{value3} display, so it only plays on an instance with the same one"
+msgstr "{value} записан на экране {value2}×{value3} и воспроизводится только на экземпляре с таким же разрешением"
+
+#: androidbox/ui/controller.py:650
+msgid "This PC can't limit the processor here"
+msgstr "На этом компьютере нельзя ограничить использование процессора"
+
+#: androidbox/ui/files.py:12
+msgid "Internal storage"
+msgstr "Внутренняя память"
+
+#: androidbox/ui/files.py:12
+msgid "Pictures"
+msgstr "Изображения"
+
+#: androidbox/ui/files.py:12
+msgid "Screenshots"
+msgstr "Снимки экрана"
+
+#: androidbox/ui/files.py:13
+msgid "Camera photos"
+msgstr "Фотографии камеры"
+
+#: androidbox/ui/files.py:13 androidbox/ui/files.py:82
+msgid "Downloads"
+msgstr "Загрузки"
+
+#: androidbox/ui/files.py:13
+msgid "Movies"
+msgstr "Видео"
+
+#: androidbox/ui/files.py:14
+msgid "Documents"
+msgstr "Документы"
+
+#: androidbox/ui/files.py:22 androidbox/ui/window.py:1349
+msgid "Save files from Android"
+msgstr "Сохранить файлы из Android"
+
+#: androidbox/ui/files.py:23
+msgid "Browse Android's storage, then copy files or whole folders to your PC."
+msgstr "Откройте хранилище Android и скопируйте файлы или целые папки на компьютер."
+
+#: androidbox/ui/files.py:40
+msgid "Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing selected, Save copies the whole folder you're in."
+msgstr "Дважды щёлкните папку, чтобы открыть её. Выбирайте несколько файлов с Ctrl или Shift. Если ничего не выбрано, будет скопирована вся текущая папка."
+
+#: androidbox/ui/files.py:42 androidbox/ui/pages.py:191
+#: androidbox/ui/pages.py:1593 androidbox/ui/window.py:1983
+msgid "Close"
+msgstr "Закрыть"
+
+#: androidbox/ui/files.py:43
+msgid "Save to PC…"
+msgstr "Сохранить на ПК…"
+
+#: androidbox/ui/files.py:51
+msgid "Couldn't open that folder"
+msgstr "Не удалось открыть папку"
+
+#: androidbox/ui/files.py:57
+msgid "⬑  Up one folder"
+msgstr "⬑  На уровень выше"
+
+#: androidbox/ui/files.py:61
+msgid "This folder is empty"
+msgstr "Эта папка пуста"
+
+#: androidbox/ui/files.py:82
+msgid "Save to"
+msgstr "Папка для сохранения"
+
+#: androidbox/ui/files.py:93
+#, python-brace-format
+msgid "Couldn't copy everything: {value}"
+msgstr "Не удалось скопировать всё: {value}"
+
+#: androidbox/ui/files.py:95
+#, python-brace-format
+msgid "Saved {count} item to {destination}"
+msgid_plural "Saved {count} items to {destination}"
+msgstr[0] "Сохранён {count} объект в {destination}"
+msgstr[1] "Сохранено {count} объекта в {destination}"
+msgstr[2] "Сохранено {count} объектов в {destination}"
+
+#: androidbox/ui/files.py:98
+#, python-brace-format
+msgid "Copying to {destination}…"
+msgstr "Копирование в {destination}…"
+
+#: androidbox/ui/fun.py:17
+msgid "Androidbox: now with 100% more green robot."
+msgstr "Androidbox: теперь на 100% больше зелёного робота."
+
+#: androidbox/ui/fun.py:18
+msgid "You found the logo. It does nothing. It's very proud of that."
+msgstr "Вы нашли логотип. Он ничего не делает и очень этим гордится."
+
+#: androidbox/ui/fun.py:19
+msgid "Fun fact: this is a phone pretending to be a window pretending to be a phone."
+msgstr "Забавный факт: это телефон, который притворяется окном, которое притворяется телефоном."
+
+#: androidbox/ui/fun.py:20
+msgid "Seven clicks. Your mouse is fine. Your commitment is noted."
+msgstr "Семь нажатий. Мышь исправна. Ваша настойчивость замечена."
+
+#: androidbox/ui/fun.py:21
+msgid "No ads were harmed in the making of this app."
+msgstr "При создании этого приложения ни одна реклама не пострадала."
+
+#: androidbox/ui/fun.py:26
+msgid "Nothing happens."
+msgstr "Ничего не происходит."
+
+#: androidbox/ui/fun.py:27
+msgid "Nice try. You're already root, in a way that matters to nobody."
+msgstr "Хорошая попытка. В каком-то смысле вы уже root, но никого это не волнует."
+
+#: androidbox/ui/fun.py:28
+msgid "The answer. Now, what was the question?"
+msgstr "Ответ найден. А какой был вопрос?"
+
+#: androidbox/ui/fun.py:29
+msgid "General Kenobi. Shall we start Android?"
+msgstr "Генерал Кеноби. Запустим Android?"
+
+#: androidbox/ui/fun.py:30
+msgid "There is no spoon, only an emulator."
+msgstr "Ложки нет. Есть только эмулятор."
+
+#: androidbox/ui/fun.py:31
+msgid "Boop."
+msgstr "Буп."
+
+#: androidbox/ui/fun.py:32
+msgid "Never gonna give you up. Never gonna let your instance down."
+msgstr "Не сдамся и не дам вашему экземпляру упасть."
+
+#: androidbox/ui/fun.py:33
+msgid "Hold on."
+msgstr "Держитесь."
+
+#: androidbox/ui/fun.py:34
+msgid "+30 lives. Cheat codes work here, never in your games."
+msgstr "+30 жизней. Чит-коды работают здесь, но никогда в ваших играх."
+
+#: androidbox/ui/fun.py:35
+msgid "Congratulations on nothing in particular."
+msgstr "Поздравляем без особого повода."
+
+#: androidbox/ui/host.py:10
+msgid "New York"
+msgstr "Нью-Йорк"
+
+#: androidbox/ui/host.py:11
+msgid "San Francisco"
+msgstr "Сан-Франциско"
+
+#: androidbox/ui/host.py:12
+msgid "Toronto"
+msgstr "Торонто"
+
+#: androidbox/ui/host.py:13
+msgid "London"
+msgstr "Лондон"
+
+#: androidbox/ui/host.py:14
+msgid "Paris"
+msgstr "Париж"
+
+#: androidbox/ui/host.py:15
+msgid "Berlin"
+msgstr "Берлин"
+
+#: androidbox/ui/host.py:16
+msgid "Tokyo"
+msgstr "Токио"
+
+#: androidbox/ui/host.py:17
+msgid "Seoul"
+msgstr "Сеул"
+
+#: androidbox/ui/host.py:18
+msgid "Sydney"
+msgstr "Сидней"
+
+#: androidbox/ui/host.py:19
+msgid "São Paulo"
+msgstr "Сан-Паулу"
+
+#: androidbox/ui/host.py:67
+msgid "Androidbox can't shake a real phone"
+msgstr "Androidbox не может встряхнуть настоящий телефон"
+
+#: androidbox/ui/host.py:70
+msgid "Shaking the device"
+msgstr "Встряхивание устройства"
+
+#: androidbox/ui/host.py:88 androidbox/ui/host.py:122
+#: androidbox/ui/window.py:689 androidbox/ui/window.py:1407
+#: androidbox/ui/window.py:1431
+msgid "Start Android first"
+msgstr "Сначала запустите Android"
+
+#: androidbox/ui/host.py:99
+msgid "Eco mode on: fewer frames, lower CPU use"
+msgstr "Экономный режим включён: меньше кадров и ниже нагрузка на процессор"
+
+#: androidbox/ui/host.py:99
+msgid "Eco mode off"
+msgstr "Экономный режим выключен"
+
+#: androidbox/ui/host.py:104
+msgid "Input now goes to every running instance"
+msgstr "Ввод передаётся во все запущенные экземпляры"
+
+#: androidbox/ui/host.py:104
+msgid "Input sync off"
+msgstr "Синхронизация ввода выключена"
+
+#: androidbox/ui/host.py:110
+#, python-brace-format
+msgid "{name} is muted"
+msgstr "Звук {name} выключен"
+
+#: androidbox/ui/host.py:110
+msgid "Sound is back on"
+msgstr "Звук включён"
+
+#: androidbox/ui/host.py:115
+msgid "Androidbox stays on top"
+msgstr "Androidbox закреплён поверх окон"
+
+#: androidbox/ui/host.py:115
+msgid "Androidbox no longer stays on top"
+msgstr "Androidbox больше не закреплён поверх окон"
+
+#: androidbox/ui/host.py:129
+msgid "Game controls on"
+msgstr "Игровое управление включено"
+
+#: androidbox/ui/host.py:129
+msgid "Game controls off"
+msgstr "Игровое управление выключено"
+
+#: androidbox/ui/host.py:141 androidbox/ui/window.py:1348
+#: androidbox/ui/window.py:2008
+msgid "Install apps"
+msgstr "Установить приложения"
+
+#: androidbox/ui/host.py:142
+msgid "Android apps (*.apk *.apks *.xapk *.apkm);;All files (*.*)"
+msgstr "Приложения Android (*.apk *.apks *.xapk *.apkm);;Все файлы (*.*)"
+
+#: androidbox/ui/host.py:147
+msgid "Add files to Android"
+msgstr "Добавить файлы в Android"
+
+#: androidbox/ui/host.py:147
+msgid "All files (*.*)"
+msgstr "Все файлы (*.*)"
+
+#: androidbox/ui/host.py:156
+msgid "Your phone uses its own GPS, so Androidbox can't set its location"
+msgstr "Телефон использует собственный GPS, поэтому Androidbox не может задать его местоположение"
+
+#: androidbox/ui/host.py:158 androidbox/ui/host.py:189
+#: androidbox/ui/window.py:1350
+msgid "Set location"
+msgstr "Задать местоположение"
+
+#: androidbox/ui/host.py:158
+msgid "Apps will see this as the device's GPS position."
+msgstr "Приложения будут видеть эти координаты как местоположение устройства по GPS."
+
+#: androidbox/ui/host.py:160
+msgid "Custom"
+msgstr "Своё значение"
+
+#: androidbox/ui/host.py:176
+msgid "Enter numbers like 40.7128 and -74.0060"
+msgstr "Введите числа, например 40.7128 и -74.0060"
+
+#: androidbox/ui/host.py:179
+msgid "That spot is off the map"
+msgstr "Координаты выходят за пределы карты"
+
+#: androidbox/ui/host.py:184
+msgid "Place"
+msgstr "Место"
+
+#: androidbox/ui/host.py:186
+msgid "Latitude and longitude"
+msgstr "Широта и долгота"
+
+#: androidbox/ui/inspector.py:74 androidbox/ui/pages.py:752
+msgid "None saved yet"
+msgstr "Пока нет сохранённых состояний"
+
+#: androidbox/ui/inspector.py:76 androidbox/ui/pages.py:754
+msgid "Load"
+msgstr "Загрузить"
+
+#: androidbox/ui/inspector.py:78 androidbox/ui/pages.py:497
+#: androidbox/ui/pages.py:756 androidbox/ui/pages.py:934
+#: androidbox/ui/pages.py:1107 androidbox/ui/pages.py:1151
+#: androidbox/ui/window.py:1257 androidbox/ui/window.py:1453
+#: androidbox/ui/window.py:1698
+msgid "Delete"
+msgstr "Удалить"
+
+#: androidbox/ui/inspector.py:81 androidbox/ui/pages.py:759
+msgid "Saved states"
+msgstr "Сохранённые состояния"
+
+#: androidbox/ui/inspector.py:82
+msgid "Save current state"
+msgstr "Сохранить текущее состояние"
+
+#: androidbox/ui/inspector.py:89
+msgid "the game"
+msgstr "игру"
+
+#: androidbox/ui/inspector.py:91 androidbox/ui/pages.py:924
+#: androidbox/ui/window.py:2124
+msgid "Start"
+msgstr "Запустить"
+
+#: androidbox/ui/inspector.py:91 androidbox/ui/pages.py:492
+#: androidbox/ui/pages.py:926 androidbox/ui/pages.py:1554
+#: androidbox/ui/window.py:2124
+msgid "Stop"
+msgstr "Остановить"
+
+#: androidbox/ui/inspector.py:97 androidbox/ui/pages.py:738
+#: androidbox/ui/pages.py:830
+msgid "Automation"
+msgstr "Автоматизация"
+
+#: androidbox/ui/inspector.py:98
+#, python-brace-format
+msgid "Keep {what} running"
+msgstr "Поддерживать работу: {what}"
+
+#: androidbox/ui/inspector.py:99
+msgid "Start and stop every day"
+msgstr "Запуск и остановка каждый день"
+
+#: androidbox/ui/inspector.py:105
+msgid "Network"
+msgstr "Сеть"
+
+#: androidbox/ui/inspector.py:109 androidbox/ui/pages.py:494
+msgid "Play"
+msgstr "Воспроизвести"
+
+#: androidbox/ui/inspector.py:111 androidbox/ui/inspector.py:113
+#: androidbox/ui/pages.py:456 androidbox/ui/window.py:38
+msgid "Macros"
+msgstr "Макросы"
+
+#: androidbox/ui/inspector.py:114
+msgid "Record one with Ctrl+Shift+M and it shows up here."
+msgstr "Запишите макрос с Ctrl+Shift+M, и он появится здесь."
+
+#: androidbox/ui/pages.py:26
+msgid " Your desktop may ask you to allow it first. On desktops without a way for programs to listen for shortcuts, it needs you in the input group."
+msgstr " Сначала рабочий стол может запросить разрешение. Если он не позволяет приложениям отслеживать сочетания клавиш, потребуется членство в группе input."
+
+#: androidbox/ui/pages.py:28 androidbox/ui/widgets.py:257
+#: androidbox/ui/window.py:64
+msgid "Running"
+msgstr "Работает"
+
+#: androidbox/ui/pages.py:28 androidbox/ui/window.py:64
+msgid "Starting…"
+msgstr "Запуск…"
+
+#: androidbox/ui/pages.py:28 androidbox/ui/pages.py:263
+#: androidbox/ui/window.py:64
+msgid "Shutting down…"
+msgstr "Завершение работы…"
+
+#: androidbox/ui/pages.py:28 androidbox/ui/window.py:64
+msgid "Stopped unexpectedly"
+msgstr "Неожиданно остановлен"
+
+#: androidbox/ui/pages.py:259 androidbox/ui/pages.py:929
+#: androidbox/ui/pages.py:1072 androidbox/ui/window.py:1348
+msgid "Open in its own window"
+msgstr "Открыть в отдельном окне"
+
+#: androidbox/ui/pages.py:259
+#, python-brace-format
+msgid "{name} is showing in a separate window."
+msgstr "{name} открыт в отдельном окне."
+
+#: androidbox/ui/pages.py:261
+msgid "Starting Android…"
+msgstr "Запуск Android…"
+
+#: androidbox/ui/pages.py:261
+msgid "This takes a few seconds, or up to a minute on the very first start."
+msgstr "Это занимает несколько секунд, при первом запуске — до минуты."
+
+#: androidbox/ui/pages.py:263
+msgid "Android is saving its state so it resumes quickly next time."
+msgstr "Android сохраняет состояние для быстрого запуска в следующий раз."
+
+#: androidbox/ui/pages.py:265
+msgid "Android didn't finish starting"
+msgstr "Android не завершил запуск"
+
+#: androidbox/ui/pages.py:265
+msgid "It was still starting after several minutes, so Androidbox stopped it. Save diagnostics and attach them to an issue on GitHub so it can be looked into."
+msgstr "Android не загрузился за несколько минут и был остановлен. Сохраните диагностику и приложите её к issue на GitHub для выяснения причины."
+
+#: androidbox/ui/pages.py:270 androidbox/ui/pages.py:275
+#, python-brace-format
+msgid "{title}. {advice}"
+msgstr "{title}. {advice}"
+
+#: androidbox/ui/pages.py:272
+msgid "Android stopped unexpectedly"
+msgstr "Android неожиданно остановлен"
+
+#: androidbox/ui/pages.py:272
+msgid "The log may say why. Starting again usually fixes it."
+msgstr "Журнал может содержать причину. Повторный запуск обычно помогает."
+
+#: androidbox/ui/pages.py:277 androidbox/ui/window.py:1114
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: androidbox/ui/pages.py:277
+msgid "Android is running. Connecting to its screen."
+msgstr "Android работает. Подключение к экрану."
+
+#: androidbox/ui/pages.py:279
+msgid "Android is off"
+msgstr "Android выключен"
+
+#: androidbox/ui/pages.py:279
+msgid "Start it to use your apps and games. Drop APK files here to install them."
+msgstr "Запустите для доступа к приложениям и играм. Перетащите файлы APK сюда для установки."
+
+#: androidbox/ui/pages.py:283
+#, python-brace-format
+msgid "Tip: {value}"
+msgstr "Совет: {value}"
+
+#: androidbox/ui/pages.py:293
+msgid "Bring it back"
+msgstr "Вернуть в главное окно"
+
+#: androidbox/ui/pages.py:295 androidbox/ui/pages.py:1497
+#: androidbox/ui/window.py:245 androidbox/ui/window.py:413
+msgid "Start Android"
+msgstr "Запустить Android"
+
+#: androidbox/ui/pages.py:297
+msgid "Open log"
+msgstr "Открыть журнал"
+
+#: androidbox/ui/pages.py:298 androidbox/ui/window.py:1459
+msgid "Save diagnostics"
+msgstr "Сохранить диагностику"
+
+#: androidbox/ui/pages.py:379 androidbox/ui/window.py:37
+msgid "Game controls"
+msgstr "Игровое управление"
+
+#: androidbox/ui/pages.py:379
+msgid "Play with a keyboard, mouse or controller. Place controls on the screen and Androidbox touches there for you. Every game keeps its own layout."
+msgstr "Играйте с клавиатурой, мышью или геймпадом. Разместите элементы управления на экране, и Androidbox будет нажимать за вас. У каждой игры своя раскладка."
+
+#: androidbox/ui/pages.py:383
+msgid "Start Android and open a game to set up its controls."
+msgstr "Запустите Android и откройте игру, чтобы настроить управление."
+
+#: androidbox/ui/pages.py:385
+msgid "Edit on screen"
+msgstr "Настроить на экране"
+
+#: androidbox/ui/pages.py:387 androidbox/ui/phone.py:237
+msgid "Clear"
+msgstr "Очистить"
+
+#: androidbox/ui/pages.py:389
+msgid "Import…"
+msgstr "Импорт…"
+
+#: androidbox/ui/pages.py:391
+msgid "Export…"
+msgstr "Экспорт…"
+
+#: androidbox/ui/pages.py:393
+msgid "Starter layouts"
+msgstr "Готовые раскладки"
+
+#: androidbox/ui/pages.py:398
+#, python-brace-format
+msgid "From the game list  ·  {value}"
+msgstr "Из списка игр  ·  {value}"
+
+#: androidbox/ui/pages.py:401
+#, python-brace-format
+msgid "{name}  ·  {what}"
+msgstr "{name}  ·  {what}"
+
+#: androidbox/ui/pages.py:403
+#, python-brace-format
+msgid "The game list has a layout for {value}. Use it from Starter layouts."
+msgstr "В списке игр есть раскладка для {value}. Выберите её в готовых раскладках."
+
+#: androidbox/ui/pages.py:405
+msgid "Current app"
+msgstr "Текущее приложение"
+
+#: androidbox/ui/pages.py:411
+msgid "Use game controls"
+msgstr "Использовать игровое управление"
+
+#: androidbox/ui/pages.py:411
+msgid "Turn this off to type normally in games that have controls."
+msgstr "Выключите для обычного ввода текста в играх с настроенным управлением."
+
+#: androidbox/ui/pages.py:413
+msgid "Show key hints"
+msgstr "Показывать подсказки клавиш"
+
+#: androidbox/ui/pages.py:413
+msgid "Draw your controls on top of the game."
+msgstr "Показывать элементы управления поверх игры."
+
+#: androidbox/ui/pages.py:416
+msgid "This game"
+msgstr "Эта игра"
+
+#: androidbox/ui/pages.py:420
+msgid "Tap"
+msgstr "Касание"
+
+#: androidbox/ui/pages.py:420
+msgid "Click the screen while editing, then press a key or controller button"
+msgstr "Щёлкните по экрану при редактировании, затем нажмите клавишу или кнопку геймпада"
+
+#: androidbox/ui/pages.py:421 androidbox/ui/phone.py:227
+msgid "Joystick"
+msgstr "Джойстик"
+
+#: androidbox/ui/pages.py:421
+msgid "Moves with WASD, the D-pad or the left stick. Select it and press four keys to rebind"
+msgstr "Перемещение с WASD, крестовиной или левым стиком. Выберите элемент и нажмите четыре клавиши, чтобы изменить привязки"
+
+#: androidbox/ui/pages.py:423 androidbox/ui/phone.py:969
+msgid "Aim"
+msgstr "Прицеливание"
+
+#: androidbox/ui/pages.py:423
+msgid "Shooter mode: its key locks the mouse, and moving the mouse turns the camera"
+msgstr "Режим шутера: клавиша захватывает мышь, движение мыши поворачивает камеру"
+
+#: androidbox/ui/pages.py:424
+msgid "Look"
+msgstr "Обзор"
+
+#: androidbox/ui/pages.py:424
+msgid "Like Aim, but only while you hold its key"
+msgstr "Как прицеливание, но только пока вы удерживаете клавишу"
+
+#: androidbox/ui/pages.py:425
+msgid "Fire and Scope"
+msgstr "Огонь и прицел"
+
+#: androidbox/ui/pages.py:425
+msgid "Taps for the left and right mouse buttons while aiming"
+msgstr "Касания левой и правой кнопками мыши во время прицеливания"
+
+#: androidbox/ui/pages.py:426
+msgid "Skill"
+msgstr "Способность"
+
+#: androidbox/ui/pages.py:426
+msgid "MOBA casting: hold the key, point with the mouse, release to cast"
+msgstr "Применение способностей в MOBA: удерживайте клавишу, наведите мышь и отпустите для применения"
+
+#: androidbox/ui/pages.py:427
+msgid "Turbo"
+msgstr "Турбо"
+
+#: androidbox/ui/pages.py:427
+msgid "Hold the key to tap the same spot rapidly"
+msgstr "Удерживайте клавишу для быстрых повторных касаний"
+
+#: androidbox/ui/pages.py:428
+msgid "Hold"
+msgstr "Удержание"
+
+#: androidbox/ui/pages.py:428
+msgid "Press once to hold a spot down, again to let go. For sprint and auto-run"
+msgstr "Первое нажатие зажимает точку, второе отпускает. Для бега и автоматического движения"
+
+#: androidbox/ui/pages.py:429 androidbox/ui/phone.py:231
+msgid "Swipe"
+msgstr "Свайп"
+
+#: androidbox/ui/pages.py:429
+msgid "One key performs a drag along an arrow you place"
+msgstr "Одна клавиша выполняет свайп вдоль размещённой вами стрелки"
+
+#: androidbox/ui/pages.py:430 androidbox/ui/phone.py:969
+msgid "Tilt"
+msgstr "Наклон"
+
+#: androidbox/ui/pages.py:430
+msgid "Keys tip the device, like steering a wheel. For racing games. The left stick tilts too"
+msgstr "Клавиши наклоняют устройство, как руль в гонках. Левый стик тоже управляет наклоном"
+
+#: androidbox/ui/pages.py:431 androidbox/ui/window.py:1368
+msgid "Macro"
+msgstr "Макрос"
+
+#: androidbox/ui/pages.py:431
+msgid "One key plays a macro you recorded, and stops it if you press it again"
+msgstr "Одна клавиша запускает записанный макрос и останавливает его при повторном нажатии"
+
+#: androidbox/ui/pages.py:432
+msgid "Zoom"
+msgstr "Масштаб"
+
+#: androidbox/ui/pages.py:432
+msgid "Hold Ctrl and scroll to pinch in and out, no setup needed"
+msgstr "Удерживайте Ctrl и вращайте колесо для изменения масштаба. Настройка не нужна"
+
+#: androidbox/ui/pages.py:433
+msgid "Controls you can add"
+msgstr "Доступные элементы управления"
+
+#: androidbox/ui/pages.py:437
+msgid "Left-click taps, drag swipes, the scroll wheel scrolls"
+msgstr "Левая кнопка — касание, перетаскивание — свайп, колесо — прокрутка"
+
+#: androidbox/ui/pages.py:438
+msgid "Right-click goes Back, middle-click goes Home"
+msgstr "Правая кнопка — назад, средняя — на главный экран"
+
+#: androidbox/ui/pages.py:439
+msgid "Controllers navigate Android too: A is Enter, B is Back, Start is Home"
+msgstr "Геймпад управляет и Android: A — ввод, B — назад, Start — главный экран"
+
+#: androidbox/ui/pages.py:440
+msgid "Drop APK or XAPK files on the screen to install them"
+msgstr "Перетащите файлы APK или XAPK на экран для установки"
+
+#: androidbox/ui/pages.py:441
+msgid "Mouse, keyboard and controller"
+msgstr "Мышь, клавиатура и геймпад"
+
+#: androidbox/ui/pages.py:456
+msgid "Record taps, swipes and key presses once, then replay them as often as you like. Macros belong to your profile, so they follow it to every instance and PC."
+msgstr "Запишите касания, свайпы и нажатия клавиш, затем повторяйте их сколько нужно. Макросы хранятся в профиле и доступны во всех его экземплярах и на других компьютерах."
+
+#: androidbox/ui/pages.py:459
+msgid "Stop recording"
+msgstr "Остановить запись"
+
+#: androidbox/ui/pages.py:461 androidbox/ui/pages.py:1071
+#: androidbox/ui/window.py:1352
+msgid "Record a macro"
+msgstr "Записать макрос"
+
+#: androidbox/ui/pages.py:465
+msgid "No macros yet. Record one, and it shows up here."
+msgstr "Пока нет макросов. Запишите макрос, и он появится здесь."
+
+#: androidbox/ui/pages.py:467 androidbox/ui/window.py:1978
+msgid "Saved"
+msgstr "Сохранённые"
+
+#: androidbox/ui/pages.py:487
+#, python-brace-format
+msgid "{value:.1f} seconds · {value2} actions{size}"
+msgstr "{value:.1f} с · действий: {value2}{size}"
+
+#: androidbox/ui/pages.py:495
+msgid "Edit steps"
+msgstr "Изменить шаги"
+
+#: androidbox/ui/pages.py:504
+#, python-brace-format
+msgid "{gap:g} s"
+msgstr "{gap:g} с"
+
+#: androidbox/ui/pages.py:504
+msgid "No wait"
+msgstr "Без паузы"
+
+#: androidbox/ui/pages.py:514
+msgid "Speed"
+msgstr "Скорость"
+
+#: androidbox/ui/pages.py:514
+msgid "Repeat"
+msgstr "Повторы"
+
+#: androidbox/ui/pages.py:514
+msgid "Wait between"
+msgstr "Пауза между повторами"
+
+#: androidbox/ui/pages.py:516
+msgid "Hotkey"
+msgstr "Сочетание клавиш"
+
+#: androidbox/ui/pages.py:516
+msgid "Works in any program"
+msgstr "Работает в любой программе"
+
+#: androidbox/ui/pages.py:518
+#, python-brace-format
+msgid "Press the hotkey on the screen to play or stop. To use it from any program, turn on Works in any program and include Ctrl, Alt, Shift or {MODIFIER_KEY}, like Ctrl+1."
+msgstr "Нажмите сочетание клавиш на экране для запуска или остановки. Для работы в любой программе включите соответствующую настройку и добавьте Ctrl, Alt, Shift или {MODIFIER_KEY}, например Ctrl+1."
+
+#: androidbox/ui/pages.py:541
+msgid "Press Ctrl+K to search every page, setting, action and saved state."
+msgstr "Нажмите Ctrl+K для поиска по страницам, настройкам, действиям и сохранённым состояниям."
+
+#: androidbox/ui/pages.py:542
+msgid "Save the state of an instance before a risky level, and come back to it in a few seconds."
+msgstr "Сохраните состояние перед сложным уровнем, чтобы вернуться к нему за несколько секунд."
+
+#: androidbox/ui/pages.py:543
+msgid "Keep a game running: Androidbox opens it again if it closes or crashes."
+msgstr "Поддерживайте работу игры: Androidbox откроет её снова, если она закроется или завершится с ошибкой."
+
+#: androidbox/ui/pages.py:544
+msgid "Drop an APK, XAPK or APKS file on this window to install it."
+msgstr "Перетащите файл APK, XAPK или APKS в это окно для установки."
+
+#: androidbox/ui/pages.py:545
+msgid "Open an instance in its own window, or tile several side by side from All instances."
+msgstr "Откройте экземпляр в отдельном окне или расположите несколько рядом на странице «Все экземпляры»."
+
+#: androidbox/ui/pages.py:546
+msgid "Record a macro with Ctrl+Shift+M and give it a hotkey that works in any program."
+msgstr "Запишите макрос с Ctrl+Shift+M и назначьте сочетание клавиш, работающее в любой программе."
+
+#: androidbox/ui/pages.py:547
+msgid "Slow an instance's network to 3G or EDGE to see how an app copes with a bad signal."
+msgstr "Замедлите сеть экземпляра до 3G или EDGE, чтобы проверить работу приложения при плохой связи."
+
+#: androidbox/ui/pages.py:548
+msgid "Each game keeps its own controls, and its own frame rate if you give it one."
+msgstr "Каждая игра хранит собственное управление и, при желании, свою частоту кадров."
+
+#: androidbox/ui/pages.py:553
+msgctxt "settings shortcut"
+msgid "States"
+msgstr "Состояния"
+
+#: androidbox/ui/pages.py:554
+msgctxt "settings shortcut"
+msgid "Fixes"
+msgstr "Сбои"
+
+#: androidbox/ui/pages.py:555
+msgctxt "settings shortcut"
+msgid "Danger"
+msgstr "Сброс"
+
+#: androidbox/ui/pages.py:556
+msgctxt "settings shortcut"
+msgid "Performance"
+msgstr "Ресурсы"
+
+#: androidbox/ui/pages.py:557
+msgctxt "settings shortcut"
+msgid "Extras"
+msgstr "Прочее"
+
+#: androidbox/ui/pages.py:558
+msgctxt "settings shortcut"
+msgid "Automation"
+msgstr "Авто"
+
+#: androidbox/ui/pages.py:559
+msgctxt "settings shortcut"
+msgid "Keep"
+msgstr "Данные"
+
+#: androidbox/ui/pages.py:578
+msgid "Search settings"
+msgstr "Поиск настроек"
+
+#: androidbox/ui/pages.py:614 androidbox/ui/pages.py:1211
+#: androidbox/ui/window.py:40
+msgid "Settings"
+msgstr "Настройки"
+
+#: androidbox/ui/pages.py:615
+#, python-brace-format
+msgid "Settings for {name}, which runs {android}. Hardware changes apply the next time it starts."
+msgstr "Настройки {name} с {android}. Изменения оборудования применятся при следующем запуске."
+
+#: androidbox/ui/pages.py:622 androidbox/ui/window.py:1015
+#: androidbox/ui/window.py:1938
+msgid "Name"
+msgstr "Имя"
+
+#: androidbox/ui/pages.py:627
+#, python-brace-format
+msgid "{count} core"
+msgid_plural "{count} cores"
+msgstr[0] "{count} ядро"
+msgstr[1] "{count} ядра"
+msgstr[2] "{count} ядер"
+
+#: androidbox/ui/pages.py:628 androidbox/ui/pages.py:640
+#: androidbox/ui/window.py:1013
+#, python-brace-format
+msgid "{size} GB"
+msgstr "{size} ГБ"
+
+#: androidbox/ui/pages.py:628
+#, python-brace-format
+msgid "{size:.1f} GB"
+msgstr "{size:.1f} ГБ"
+
+#: androidbox/ui/pages.py:630 androidbox/ui/window.py:1005
+#, python-brace-format
+msgid "{preset}  ·  {width}×{height}"
+msgstr "{preset}  ·  {width}×{height}"
+
+#: androidbox/ui/pages.py:633
+#, python-brace-format
+msgid "Custom  ·  {width}×{height}  ·  {density} dpi"
+msgstr "Своё разрешение  ·  {width}×{height}  ·  {density} dpi"
+
+#: androidbox/ui/pages.py:637
+msgid "Custom…"
+msgstr "Своё разрешение…"
+
+#: androidbox/ui/pages.py:642
+#, python-brace-format
+msgid "{percent}% of this PC"
+msgstr "{percent}% этого компьютера"
+
+#: androidbox/ui/pages.py:653
+msgid "Restart Android to use new hardware settings."
+msgstr "Перезапустите Android для применения новых параметров оборудования."
+
+#: androidbox/ui/pages.py:654
+msgid "Restart"
+msgstr "Перезапустить"
+
+#: androidbox/ui/pages.py:657
+msgid "Performance"
+msgstr "Производительность"
+
+#: androidbox/ui/pages.py:658
+msgid "Processor"
+msgstr "Процессор"
+
+#: androidbox/ui/pages.py:658
+msgid "More cores help heavy games."
+msgstr "Больше ядер полезно для требовательных игр."
+
+#: androidbox/ui/pages.py:659
+msgid "Processor limit"
+msgstr "Лимит процессора"
+
+#: androidbox/ui/pages.py:659
+msgid "The most of your PC's processor this instance may use, so several running together leave room for everything else. Applies right away."
+msgstr "Максимальная доля процессора компьютера для этого экземпляра. Оставляет ресурсы другим программам при совместном запуске. Применяется сразу."
+
+#: androidbox/ui/pages.py:662
+msgid "Memory"
+msgstr "Память"
+
+#: androidbox/ui/pages.py:662
+msgid "4 GB suits most apps and games."
+msgstr "Для большинства приложений и игр достаточно 4 ГБ."
+
+#: androidbox/ui/pages.py:663 androidbox/ui/window.py:1022
+msgid "Display"
+msgstr "Экран"
+
+#: androidbox/ui/pages.py:663
+msgid "Tablet runs in landscape, which most games prefer."
+msgstr "Планшет использует горизонтальную ориентацию, подходящую большинству игр."
+
+#: androidbox/ui/pages.py:664
+msgid "Frame rate"
+msgstr "Частота кадров"
+
+#: androidbox/ui/pages.py:664
+msgid "Higher is smoother in games that support it, and uses more power."
+msgstr "Более плавное изображение в поддерживаемых играх, но выше энергопотребление."
+
+#: androidbox/ui/pages.py:666
+msgid "Graphics"
+msgstr "Графика"
+
+#: androidbox/ui/pages.py:666
+msgid "Your graphics card is fastest. If Android crashes while starting, try Automatic, then Software."
+msgstr "Видеокарта работает быстрее всего. Если Android падает при запуске, попробуйте автоматический, затем программный режим."
+
+#: androidbox/ui/pages.py:668 androidbox/ui/window.py:1023
+msgid "Storage"
+msgstr "Хранилище"
+
+#: androidbox/ui/pages.py:668
+msgid "Room for apps and games. Big games need 64 GB or more. Changing it erases this instance's apps and data."
+msgstr "Место для приложений и игр. Крупным играм нужно 64 ГБ или больше. Изменение удалит приложения и данные экземпляра."
+
+#: androidbox/ui/pages.py:681
+msgid "Set up"
+msgstr "Настроить"
+
+#: androidbox/ui/pages.py:686
+msgid "Test"
+msgstr "Проверить"
+
+#: androidbox/ui/pages.py:691
+msgid "Extras"
+msgstr "Дополнительно"
+
+#: androidbox/ui/pages.py:692
+msgid "Eco mode"
+msgstr "Экономный режим"
+
+#: androidbox/ui/pages.py:692
+msgid "Draws fewer frames and lowers Android's CPU priority. Good for idle games running in the background."
+msgstr "Снижает частоту кадров и приоритет процессора Android. Подходит для игр, работающих в фоне."
+
+#: androidbox/ui/pages.py:694
+msgid "Mute"
+msgstr "Без звука"
+
+#: androidbox/ui/pages.py:695
+#, python-brace-format
+msgid "Silences this instance's media and notification sounds, so a game in the background stays quiet. {value}."
+msgstr "Выключает звуки приложений и уведомлений этого экземпляра, чтобы игра в фоне не мешала. {value}."
+
+#: androidbox/ui/pages.py:699
+msgid "Silences this instance's media and notification sounds, so a game in the background stays quiet."
+msgstr "Выключает звуки приложений и уведомлений этого экземпляра, чтобы игра в фоне не мешала."
+
+#: androidbox/ui/pages.py:701 androidbox/ui/pages.py:813
+msgid "Start with Androidbox"
+msgstr "Запускать с Androidbox"
+
+#: androidbox/ui/pages.py:702
+#, python-brace-format
+msgid "Starts this instance whenever Androidbox opens, including when {SIGN_IN_NAME} starts it."
+msgstr "Запускает экземпляр при открытии Androidbox, в том числе через {SIGN_IN_NAME}."
+
+#: androidbox/ui/pages.py:705
+msgid "Webcam"
+msgstr "Веб-камера"
+
+#: androidbox/ui/pages.py:705
+msgid "Lets Android apps use your PC's webcam as their camera. Applies the next time Android starts."
+msgstr "Приложения Android смогут использовать веб-камеру компьютера. Применится при следующем запуске Android."
+
+#: androidbox/ui/pages.py:707
+msgid "Block ads"
+msgstr "Блокировать рекламу"
+
+#: androidbox/ui/pages.py:707
+msgid "Blocks ad networks inside apps and games. It can't remove ads that come from the same servers as the content, like YouTube's."
+msgstr "Блокирует рекламные сети в приложениях и играх. Не убирает рекламу, поступающую с тех же серверов, что и контент, например на YouTube."
+
+#: androidbox/ui/pages.py:710 androidbox/ui/window.py:691
+msgid "Ad-free browser"
+msgstr "Браузер без рекламы"
+
+#: androidbox/ui/pages.py:710
+msgid "Installs Firefox and uBlock Origin, which blocks ads on every website, YouTube included."
+msgstr "Устанавливает Firefox и uBlock Origin для блокировки рекламы на сайтах, включая YouTube."
+
+#: androidbox/ui/pages.py:712
+msgid "Network proxy"
+msgstr "Сетевой прокси"
+
+#: androidbox/ui/pages.py:718
+msgid "Network conditions"
+msgstr "Условия сети"
+
+#: androidbox/ui/pages.py:718
+msgid "Slows this instance's connection to what a phone would get, to see how an app or game copes. Applies right away."
+msgstr "Замедляет подключение экземпляра, имитируя мобильную сеть, для проверки работы приложения или игры. Применяется сразу."
+
+#: androidbox/ui/pages.py:734
+msgid "Farm"
+msgstr "Ферма"
+
+#: androidbox/ui/pages.py:739
+msgid "Group"
+msgstr "Группа"
+
+#: androidbox/ui/pages.py:739
+msgid "Instances with the same group start and stop together, from All instances or with androidbox start --group. Blank means none."
+msgstr "Экземпляры одной группы запускаются и останавливаются вместе со страницы «Все экземпляры» или командой androidbox start --group. Пустое поле — без группы."
+
+#: androidbox/ui/pages.py:742 androidbox/ui/pages.py:831
+msgid "Keep a game running"
+msgstr "Поддерживать работу игры"
+
+#: androidbox/ui/pages.py:742
+msgid "Opens this game again whenever it closes or crashes, which suits idle and farming games. Use its package name, shown on the Apps page. Blank means off."
+msgstr "Снова открывает игру, если она закрылась или завершилась с ошибкой. Удобно для фоновых игр. Введите имя пакета со страницы «Приложения». Пустое поле отключает функцию."
+
+#: androidbox/ui/pages.py:745
+msgid "Start every day at"
+msgstr "Запускать каждый день в"
+
+#: androidbox/ui/pages.py:745
+msgid "Androidbox starts this instance at this time, 24-hour like 08:30. It has to be open, in the tray is fine. Blank means never."
+msgstr "Androidbox запустит экземпляр в это время в 24-часовом формате, например 08:30. Программа должна быть открыта, хотя бы в трее. Пустое поле отключает запуск."
+
+#: androidbox/ui/pages.py:748
+msgid "Stop every day at"
+msgstr "Останавливать каждый день в"
+
+#: androidbox/ui/pages.py:748
+msgid "Shuts this instance down at this time. Blank means never."
+msgstr "Завершает работу экземпляра в указанное время. Пустое поле отключает остановку."
+
+#: androidbox/ui/pages.py:758 androidbox/ui/pages.py:766
+#: androidbox/ui/pages.py:776 androidbox/ui/pages.py:834
+msgid "Save…"
+msgstr "Сохранить…"
+
+#: androidbox/ui/pages.py:760 androidbox/ui/window.py:1419
+msgid "Save the current state"
+msgstr "Сохранить текущее состояние"
+
+#: androidbox/ui/pages.py:760
+msgid "Keeps this instance exactly as it is, apps, data and screen, so you can come back to this moment. Android has to be running."
+msgstr "Сохраняет приложения, данные и экран экземпляра в точности для возвращения к этому моменту. Android должен быть запущен."
+
+#: androidbox/ui/pages.py:763
+msgid "Go back to a saved state"
+msgstr "Загрузить состояние"
+
+#: androidbox/ui/pages.py:763
+msgid "Loads one you saved earlier. Anything done since is lost."
+msgstr "Загружает ранее сохранённое состояние. Все последующие изменения будут потеряны."
+
+#: androidbox/ui/pages.py:767 androidbox/ui/pages.py:932
+msgid "Back up"
+msgstr "Резервная копия"
+
+#: androidbox/ui/pages.py:768
+msgid "Keep"
+msgstr "Сохранение"
+
+#: androidbox/ui/pages.py:769 androidbox/ui/window.py:1757
+msgid "Save as a preset"
+msgstr "Сохранить набор настроек"
+
+#: androidbox/ui/pages.py:769
+msgid "Keeps this instance's processor, memory, display, frame rate and extras in your profile, so a new instance can start the same way on any PC that uses it."
+msgstr "Сохраняет процессор, память, экран, частоту кадров и дополнительные параметры в профиль. Новые экземпляры на любом компьютере с этим профилем смогут использовать эти настройки."
+
+#: androidbox/ui/pages.py:772
+msgid "Back up this instance"
+msgstr "Создать резервную копию экземпляра"
+
+#: androidbox/ui/pages.py:772
+msgid "Saves its apps, data and settings to one file you can restore from All instances."
+msgstr "Сохраняет приложения, данные и настройки в один файл. Восстановление — со страницы «Все экземпляры»."
+
+#: androidbox/ui/pages.py:775 androidbox/ui/window.py:913
+msgid "Redownload"
+msgstr "Скачать заново"
+
+#: androidbox/ui/pages.py:777 androidbox/ui/pages.py:835
+msgid "Troubleshooting"
+msgstr "Устранение неполадок"
+
+#: androidbox/ui/pages.py:778 androidbox/ui/pages.py:839
+msgid "Diagnostics"
+msgstr "Диагностика"
+
+#: androidbox/ui/pages.py:778
+msgid "Saves Android's log, this instance's settings and a plain summary of anything that looks wrong, such as an ARM translator crash, to one zip. Useful to attach to a bug report."
+msgstr "Сохраняет журнал Android, настройки экземпляра и описание возможных неполадок, например сбоя транслятора ARM, в ZIP-архив. Его можно приложить к отчёту об ошибке."
+
+#: androidbox/ui/pages.py:781
+#, python-brace-format
+msgid "{android} image"
+msgstr "Образ {android}"
+
+#: androidbox/ui/pages.py:781
+msgid "Gets this instance's Android system image from Google again. Worth trying if Android reports it isn't Play Protect certified, or otherwise seems broken."
+msgstr "Заново скачивает образ Android с серверов Google. Может помочь при отсутствии сертификации Play Protect или других неполадках."
+
+#: androidbox/ui/pages.py:786 androidbox/ui/pages.py:787
+#: androidbox/ui/pages.py:790
+msgid "Factory reset"
+msgstr "Сбросить настройки"
+
+#: androidbox/ui/pages.py:787
+#, python-brace-format
+msgid "Erase every app and all data on {name}? This can't be undone."
+msgstr "Стереть все приложения и данные на {name}? Это действие нельзя отменить."
+
+#: androidbox/ui/pages.py:787
+msgid "Erase everything"
+msgstr "Стереть всё"
+
+#: androidbox/ui/pages.py:788 androidbox/ui/pages.py:791
+msgid "Delete instance"
+msgstr "Удалить экземпляр"
+
+#: androidbox/ui/pages.py:789
+msgid "Danger zone"
+msgstr "Опасные действия"
+
+#: androidbox/ui/pages.py:790
+msgid "Erase all apps and data, like a new phone."
+msgstr "Стереть все приложения и данные, как на новом телефоне."
+
+#: androidbox/ui/pages.py:791
+msgid "Remove this instance and everything in it."
+msgstr "Удалить экземпляр и всё его содержимое."
+
+#: androidbox/ui/pages.py:803
+msgid "Your phone"
+msgstr "Ваш телефон"
+
+#: androidbox/ui/pages.py:805
+#, python-brace-format
+msgid "Connected over {value} as {device}. Its screen is {width}×{height}. Start this instance to show the phone here; stopping it only stops showing it, the phone stays on."
+msgstr "Подключение по {value}, устройство {device}. Экран: {width}×{height}. Запустите экземпляр для показа телефона; остановка прекращает только показ, сам телефон продолжает работать."
+
+#: androidbox/ui/pages.py:813
+msgid "Shows the phone whenever Androidbox opens, if it's connected."
+msgstr "Показывает подключённый телефон при запуске Androidbox."
+
+#: androidbox/ui/pages.py:817
+msgid "Separate screen"
+msgstr "Отдельный экран"
+
+#: androidbox/ui/pages.py:818
+msgid "Run games on a separate screen"
+msgstr "Запускать игры на отдельном экране"
+
+#: androidbox/ui/pages.py:818
+msgid "Androidbox shows the game on a second screen of its own, so you can use your phone for other things while you play. The app that's open when you turn this on moves over. Open other apps from the taskbar at the bottom. Sound plays on both."
+msgstr "Androidbox показывает игру на втором экране телефона, оставляя основной для других задач. Открытое при включении приложение переместится на него. Другие приложения открываются с панели задач внизу. Звук воспроизводится на обоих экранах."
+
+#: androidbox/ui/pages.py:824
+msgid "Screenshots, recordings and keymaps follow the separate screen. Claude Code's Androidbox tools still see the phone's own screen."
+msgstr "Снимки, записи и игровое управление используют отдельный экран. Инструменты Androidbox для Claude Code видят основной экран телефона."
+
+#: androidbox/ui/pages.py:831
+msgid "Opens this game again on the phone whenever it closes or crashes. Use its package name, shown on the Apps page. Blank means off."
+msgstr "Заново открывает игру на телефоне, если она закрылась или завершилась с ошибкой. Введите имя пакета со страницы «Приложения». Пустое поле отключает функцию."
+
+#: androidbox/ui/pages.py:836
+msgid "If the screen stays black, unlock the phone and check that it still allows USB debugging for this PC."
+msgstr "Если экран остаётся чёрным, разблокируйте телефон и проверьте, что отладка по USB для этого компьютера разрешена."
+
+#: androidbox/ui/pages.py:839
+msgid "Saves the phone's log and a plain summary to one zip. Useful to attach to a bug report."
+msgstr "Сохраняет журнал телефона и краткое описание в ZIP-архив для отчёта об ошибке."
+
+#: androidbox/ui/pages.py:841
+msgid "Remove phone"
+msgstr "Убрать телефон"
+
+#: androidbox/ui/pages.py:842 androidbox/ui/pages.py:1217
+#: androidbox/ui/window.py:1254
+msgid "Remove"
+msgstr "Убрать"
+
+#: androidbox/ui/pages.py:843
+msgid "Remove this phone"
+msgstr "Убрать этот телефон"
+
+#: androidbox/ui/pages.py:843
+msgid "Takes it off Androidbox's list. Nothing on the phone is touched."
+msgstr "Убирает телефон из списка Androidbox. Данные на телефоне не затрагиваются."
+
+#: androidbox/ui/pages.py:865 androidbox/ui/window.py:468
+#, python-brace-format
+msgid "{value:.0f}% CPU  ·  {value2:.1f} GB"
+msgstr "{value:.0f}% CPU  ·  {value2:.1f} ГБ"
+
+#: androidbox/ui/pages.py:873 androidbox/ui/window.py:222
+msgid "Instances"
+msgstr "Экземпляры"
+
+#: androidbox/ui/pages.py:873
+msgid "Run several Androids side by side. Each has its own apps, accounts and settings."
+msgstr "Запускайте несколько экземпляров Android одновременно. У каждого свои приложения, аккаунты и настройки."
+
+#: androidbox/ui/pages.py:875 androidbox/ui/pages.py:1517
+msgctxt "instances toolbar"
+msgid "Stop all"
+msgstr "Стоп всех"
+
+#: androidbox/ui/pages.py:877
+msgctxt "instances toolbar"
+msgid "Start all"
+msgstr "Запустить все"
+
+#: androidbox/ui/pages.py:879
+msgctxt "instances toolbar"
+msgid "Side by side"
+msgstr "Рядом"
+
+#: androidbox/ui/pages.py:883
+msgid "Groups"
+msgstr "Группы"
+
+#: androidbox/ui/pages.py:888
+#, python-brace-format
+msgid "Start {group}"
+msgstr "Запустить {group}"
+
+#: androidbox/ui/pages.py:889
+#, python-brace-format
+msgid "Stop {group}"
+msgstr "Остановить {group}"
+
+#: androidbox/ui/pages.py:891 androidbox/ui/pages.py:954
+msgctxt "instances toolbar"
+msgid "New instance"
+msgstr "Создать"
+
+#: androidbox/ui/pages.py:892
+msgctxt "instances toolbar"
+msgid "Connect your phone"
+msgstr "Подключить"
+
+#: androidbox/ui/pages.py:893
+msgctxt "instances toolbar"
+msgid "Restore a backup"
+msgstr "Восстановить"
+
+#: androidbox/ui/pages.py:908 androidbox/ui/widgets.py:356
+#: androidbox/ui/window.py:410 androidbox/ui/window.py:458
+msgid "Off"
+msgstr "Выключен"
+
+#: androidbox/ui/pages.py:911
+#, python-brace-format
+msgid "{android}  ·  {resolution}"
+msgstr "{android}  ·  {resolution}"
+
+#: androidbox/ui/pages.py:914
+#, python-brace-format
+msgid "Over {value}  ·  {device}"
+msgstr "По {value}  ·  {device}"
+
+#: androidbox/ui/pages.py:918
+#, python-brace-format
+msgid "{cores} cores  ·  {value} GB  ·  {fps} FPS"
+msgstr "Ядер: {cores}  ·  {value} ГБ  ·  {fps} FPS"
+
+#: androidbox/ui/pages.py:930 androidbox/ui/pages.py:1546
+msgid "Create desktop shortcut"
+msgstr "Создать ярлык на рабочем столе"
+
+#: androidbox/ui/pages.py:931
+msgid "Clone"
+msgstr "Клонировать"
+
+#: androidbox/ui/pages.py:936 androidbox/ui/pages.py:1557
+#: androidbox/ui/pages.py:1766
+msgid "Open"
+msgstr "Открыть"
+
+#: androidbox/ui/pages.py:948
+#, python-brace-format
+msgid "Your instances · {value}"
+msgstr "Ваши экземпляры · {value}"
+
+#: androidbox/ui/pages.py:951
+msgid "Start your first instance"
+msgstr "Запустите первый экземпляр"
+
+#: androidbox/ui/pages.py:952
+msgid "An instance is a separate Android with its own apps, accounts and settings."
+msgstr "Экземпляр — отдельная система Android со своими приложениями, аккаунтами и настройками."
+
+#: androidbox/ui/pages.py:962
+msgid "System language"
+msgstr "Язык системы"
+
+#: androidbox/ui/pages.py:973 androidbox/ui/pages.py:1208
+#: androidbox/ui/pages.py:1668
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+#: androidbox/ui/pages.py:981
+msgid "Everywhere"
+msgstr "Общие настройки"
+
+#: androidbox/ui/pages.py:982
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: androidbox/ui/pages.py:983
+msgid "Changes the language of Androidbox. Android keeps its own language."
+msgstr "Меняет язык Androidbox. Android использует собственную настройку языка."
+
+#: androidbox/ui/pages.py:985
+msgid "Sync input"
+msgstr "Синхронизировать ввод"
+
+#: androidbox/ui/pages.py:985
+msgid "Mirror taps and keys from the instance you're using to every other running instance. Best when they use the same display setting."
+msgstr "Передаёт касания и нажатия из текущего экземпляра во все остальные запущенные экземпляры. Лучше использовать одинаковые параметры экрана."
+
+#: androidbox/ui/pages.py:988
+msgid "Show FPS and system use"
+msgstr "Показывать FPS и нагрузку"
+
+#: androidbox/ui/pages.py:988
+msgid "Show frames per second in the corner of the screen, with how much processor and memory the emulator is using."
+msgstr "Показывает частоту кадров в углу экрана, а также использование процессора и памяти эмулятором."
+
+#: androidbox/ui/pages.py:991
+msgid "Compact toolbar"
+msgstr "Компактная панель"
+
+#: androidbox/ui/pages.py:991
+msgid "Make the row of tool buttons under the screen smaller."
+msgstr "Уменьшает панель кнопок под экраном."
+
+#: androidbox/ui/pages.py:993
+msgid "Theme"
+msgstr "Тема"
+
+#: androidbox/ui/pages.py:993
+msgid "Classic is the default. Glitch matches wolklaw.dev: indigo, mint, sharp corners and a magenta and cyan split that tears now and then. It changes straight away."
+msgstr "По умолчанию используется Classic. Glitch повторяет стиль wolklaw.dev: индиго, мятный цвет, острые углы и смещение пурпурного и голубого каналов. Применяется сразу."
+
+#: androidbox/ui/pages.py:996
+msgid "Check for updates"
+msgstr "Проверять обновления"
+
+#: androidbox/ui/pages.py:997
+#, python-brace-format
+msgid "You're on Androidbox {VERSION}. Androidbox asks GitHub when it starts, and every few hours while it runs, whether a newer version is out."
+msgstr "У вас Androidbox {VERSION}. При запуске и затем раз в несколько часов Androidbox проверяет новые версии на GitHub."
+
+#: androidbox/ui/pages.py:1000
+msgid " It only tells you: this copy can't replace itself. On SparkOS a new version arrives with the system's own updates."
+msgstr " Только уведомляет: эта копия не может обновить себя. В SparkOS новая версия поступает с обновлениями системы."
+
+#: androidbox/ui/pages.py:1003
+msgid "Download updates automatically"
+msgstr "Скачивать обновления автоматически"
+
+#: androidbox/ui/pages.py:1003
+msgid "Fetches a new version in the background and checks it against GitHub's checksum. Androidbox then asks before restarting to install it, so it never restarts on its own."
+msgstr "Скачивает новую версию в фоне и проверяет контрольную сумму с GitHub. Перед установкой и перезапуском Androidbox запрашивает подтверждение."
+
+#: androidbox/ui/pages.py:1007
+msgid " Only the installed app can do this."
+msgstr " Только для установленной программы."
+
+#: androidbox/ui/pages.py:1008
+msgid " Only a copy installed with install.sh, outside a read-only system folder, can do this."
+msgstr " Только для копии, установленной через install.sh вне системной папки, доступной лишь для чтения."
+
+#: androidbox/ui/pages.py:1011
+msgid "Look for an update now"
+msgstr "Проверить обновления сейчас"
+
+#: androidbox/ui/pages.py:1011
+msgid "Checks GitHub right away."
+msgstr "Сразу проверяет GitHub."
+
+#: androidbox/ui/pages.py:1012 androidbox/ui/pages.py:1511
+#: androidbox/ui/pages.py:1653 androidbox/ui/window.py:43
+#: androidbox/ui/window.py:236
+msgid "Game list"
+msgstr "Список игр"
+
+#: androidbox/ui/pages.py:1012
+msgid "Reads the shared list of how well games run from GitHub once a day, shows it on the Apps page and offers a game's setup the first time you open it. Nothing is sent."
+msgstr "Раз в день читает с GitHub общий список совместимости игр, показывает его в приложениях и предлагает настройки при первом запуске игры. Ничего не отправляет."
+
+#: androidbox/ui/pages.py:1015
+msgid "Draft game list entries as I play"
+msgstr "Готовить записи для списка игр во время игры"
+
+#: androidbox/ui/pages.py:1015
+msgid "Off unless you turn it on. Notes how long each game you installed is in front and whether Android closes it with a crash, on this PC only. Once you've played a game the list doesn't cover for about 10 minutes, Androidbox offers its entry, filled in, for you to check and send on GitHub. Nothing is sent unless you send it."
+msgstr "Выключено по умолчанию. Только на этом компьютере записывает время активной игры и её аварийные завершения. Примерно через 10 минут игры, которой ещё нет в списке, предложит готовую запись для проверки и отправки на GitHub. Без вашего действия ничего не отправляется."
+
+#: androidbox/ui/pages.py:1023
+msgid "Let Claude Code control Android"
+msgstr "Разрешить Claude Code управлять Android"
+
+#: androidbox/ui/pages.py:1023
+msgid "Lets Claude Code on this PC tap, type, take screenshots and install apps on your running instances to test them, as an MCP server or through a helper script in your Androidbox folder."
+msgstr "Позволяет Claude Code на этом компьютере нажимать, вводить текст, делать снимки и устанавливать приложения в запущенные экземпляры для проверки через MCP-сервер или скрипт в папке Androidbox."
+
+#: androidbox/ui/pages.py:1038
+msgid "Move…"
+msgstr "Переместить…"
+
+#: androidbox/ui/pages.py:1040 androidbox/ui/window.py:1183
+msgid "Choose…"
+msgstr "Выбрать…"
+
+#: androidbox/ui/pages.py:1041 androidbox/ui/window.py:1184
+msgid "Default"
+msgstr "По умолчанию"
+
+#: androidbox/ui/pages.py:1042
+msgid "This PC"
+msgstr "Этот компьютер"
+
+#: androidbox/ui/pages.py:1043
+msgid "Keep running in the tray"
+msgstr "Продолжать работу в трее"
+
+#: androidbox/ui/pages.py:1043
+msgid "Closing the window hides Androidbox and leaves Android running, so idle games keep going. Quit from the tray icon."
+msgstr "Закрытие окна скрывает Androidbox и оставляет Android работающим. Для завершения выберите выход в меню значка в трее."
+
+#: androidbox/ui/pages.py:1046
+msgid "Start with Windows"
+msgstr "Запускать с Windows"
+
+#: androidbox/ui/pages.py:1046
+msgid "Start when you sign in"
+msgstr "Запускать при входе в систему"
+
+#: androidbox/ui/pages.py:1047
+msgid "Opens Androidbox in the tray when you sign in, and starts the instances set to start with Androidbox."
+msgstr "Открывает Androidbox в трее при входе в систему и запускает выбранные для автозапуска экземпляры."
+
+#: androidbox/ui/pages.py:1049
+msgid "Boss key"
+msgstr "Клавиша скрытия"
+
+#: androidbox/ui/pages.py:1050
+#, python-brace-format
+msgid "A shortcut that works in any program. It hides every Androidbox window and mutes Android, and brings them back when you press it again. It needs Ctrl, Alt, Shift or {MODIFIER_KEY} with a key."
+msgstr "Сочетание работает в любой программе. Скрывает все окна Androidbox и выключает звук Android, а при повторном нажатии возвращает их. Используйте Ctrl, Alt, Shift или {MODIFIER_KEY} вместе с клавишей."
+
+#: androidbox/ui/pages.py:1055
+msgid "Where Androidbox keeps its files"
+msgstr "Где Androidbox хранит файлы"
+
+#: androidbox/ui/pages.py:1056
+#, python-brace-format
+msgid ""
+"{HOME}\n"
+"Android images, instances and profiles. Move them to another drive if this one is running out of space."
+msgstr ""
+"{HOME}\n"
+"Образы Android, экземпляры и профили. Переместите их на другой диск, если здесь мало места."
+
+#: androidbox/ui/pages.py:1058 androidbox/ui/window.py:1161
+msgid "Default location for new instances"
+msgstr "Папка для новых экземпляров"
+
+#: androidbox/ui/pages.py:1059 androidbox/ui/window.py:1175
+msgid "The same folder as Androidbox itself"
+msgstr "Та же папка, что и у Androidbox"
+
+#: androidbox/ui/pages.py:1060
+msgid ""
+"\n"
+"Where a new instance's files go unless you pick somewhere else while creating it. Good for keeping big games off a small system drive."
+msgstr ""
+"\n"
+"Папка для файлов нового экземпляра, если при создании не выбрана другая. Удобно для размещения крупных игр вне небольшого системного диска."
+
+#: androidbox/ui/pages.py:1063 androidbox/ui/window.py:1566
+msgid "Download mirrors"
+msgstr "Зеркала загрузки"
+
+#: androidbox/ui/pages.py:1064
+#, python-brace-format
+msgid "{count} added"
+msgid_plural "{count} added"
+msgstr[0] "Добавлено: {count}"
+msgstr[1] "Добавлено: {count}"
+msgstr[2] "Добавлено: {count}"
+
+#: androidbox/ui/pages.py:1064
+msgid "Google only"
+msgstr "Только Google"
+
+#: androidbox/ui/pages.py:1065
+msgid ""
+"\n"
+"Other sources for Android images and tools when Google's servers are slow or blocked. Downloads are still verified against their checksums."
+msgstr ""
+"\n"
+"Другие источники образов и инструментов Android, если серверы Google недоступны или работают медленно. Контрольные суммы загрузок по-прежнему проверяются."
+
+#: androidbox/ui/pages.py:1067
+msgid "Edit…"
+msgstr "Изменить…"
+
+#: androidbox/ui/pages.py:1069 androidbox/ui/window.py:1347
+msgid "Full screen"
+msgstr "Полный экран"
+
+#: androidbox/ui/pages.py:1069
+msgid "Screenshot"
+msgstr "Снимок экрана"
+
+#: androidbox/ui/pages.py:1069 androidbox/ui/window.py:1346
+msgid "Record the screen"
+msgstr "Запись экрана"
+
+#: androidbox/ui/pages.py:1070 androidbox/ui/window.py:1351
+msgid "Game controls on or off"
+msgstr "Включить или выключить управление"
+
+#: androidbox/ui/pages.py:1070 androidbox/ui/window.py:1352
+msgid "Edit game controls"
+msgstr "Изменить игровое управление"
+
+#: androidbox/ui/pages.py:1071
+msgid "Rotate"
+msgstr "Повернуть"
+
+#: androidbox/ui/pages.py:1072
+msgid "Esc"
+msgstr "Esc"
+
+#: androidbox/ui/pages.py:1072
+msgid "Back in Android"
+msgstr "Назад в Android"
+
+#: androidbox/ui/pages.py:1076
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+#: androidbox/ui/pages.py:1087 androidbox/ui/window.py:42
+msgid "Profile"
+msgstr "Профиль"
+
+#: androidbox/ui/pages.py:1087
+msgid "A profile keeps your game controls, macros, presets and preferences together. Switch profiles to swap all of them at once, or sync one between PCs."
+msgstr "Профиль объединяет игровое управление, макросы, наборы настроек и предпочтения. Переключайте всё сразу сменой профиля или синхронизируйте его между компьютерами."
+
+#: androidbox/ui/pages.py:1089 androidbox/ui/window.py:1651
+msgid "New profile"
+msgstr "Новый профиль"
+
+#: androidbox/ui/pages.py:1090 androidbox/ui/window.py:1708
+msgid "Import a profile"
+msgstr "Импортировать профиль"
+
+#: androidbox/ui/pages.py:1098
+msgid "Active"
+msgstr "Активен"
+
+#: androidbox/ui/pages.py:1101
+msgid "Switch"
+msgstr "Переключить"
+
+#: androidbox/ui/pages.py:1103 androidbox/ui/window.py:1662
+msgid "Rename"
+msgstr "Переименовать"
+
+#: androidbox/ui/pages.py:1104 androidbox/ui/window.py:1675
+msgid "Duplicate"
+msgstr "Дублировать"
+
+#: androidbox/ui/pages.py:1105
+msgid "Export"
+msgstr "Экспортировать"
+
+#: androidbox/ui/pages.py:1111
+#, python-brace-format
+msgid "Your profiles · {value}"
+msgstr "Ваши профили · {value}"
+
+#: androidbox/ui/pages.py:1118
+msgid "Pick a folder that OneDrive, Dropbox, Google Drive or Syncthing keeps up to date. Androidbox stores your profiles there, so every PC using the same folder shares them. Androidbox never uploads anything itself, and your instances and their apps stay on each PC."
+msgstr "Выберите папку, которую синхронизирует OneDrive, Dropbox, Google Drive или Syncthing. Androidbox будет хранить в ней профили, общие для всех компьютеров с этой папкой. Сам Androidbox ничего не загружает в сеть. Экземпляры и их приложения остаются на каждом компьютере."
+
+#: androidbox/ui/pages.py:1122 androidbox/ui/pages.py:1124
+msgid "Sync between PCs"
+msgstr "Синхронизация между компьютерами"
+
+#: androidbox/ui/pages.py:1123
+msgid "Choose a folder"
+msgstr "Выбрать папку"
+
+#: androidbox/ui/pages.py:1124
+msgid "Folder"
+msgstr "Папка"
+
+#: androidbox/ui/pages.py:1126
+msgid "That folder isn't available right now, so Androidbox is using this PC's copy until it comes back."
+msgstr "Папка сейчас недоступна. Androidbox использует локальную копию до восстановления доступа."
+
+#: androidbox/ui/pages.py:1130
+msgid "Change folder"
+msgstr "Изменить папку"
+
+#: androidbox/ui/pages.py:1131
+msgid "Stop syncing"
+msgstr "Отключить синхронизацию"
+
+#: androidbox/ui/pages.py:1136
+#, python-brace-format
+msgid "Presets in {current}"
+msgstr "Наборы настроек в {current}"
+
+#: androidbox/ui/pages.py:1138
+msgid "No presets yet. Open an instance's Settings and choose Save as a preset. They show up when you create a new instance."
+msgstr "Пока нет наборов настроек. Откройте настройки экземпляра и выберите «Сохранить набор настроек». Он станет доступен при создании нового экземпляра."
+
+#: androidbox/ui/pages.py:1145
+#, python-brace-format
+msgid "{android}  ·  {resolution}  ·  {cores} cores  ·  {value} GB  ·  {fps} FPS"
+msgstr "{android}  ·  {resolution}  ·  ядер: {cores}  ·  {value} ГБ  ·  {fps} FPS"
+
+#: androidbox/ui/pages.py:1160
+#, python-brace-format
+msgid "Edit {name}"
+msgstr "Изменить {name}"
+
+#: androidbox/ui/pages.py:1161
+msgid "Each step is a tap, swipe, hold, key press or smart step. Change how long it waits, or remove it. Smart steps wait for the screen, or choose what to do by what is on it."
+msgstr "Шаг — это касание, свайп, удержание, нажатие клавиши или умное действие. Меняйте задержки или удаляйте шаги. Умные действия ожидают изменения экрана или выбирают действие по его содержимому."
+
+#: androidbox/ui/pages.py:1166
+msgid "Add a smart step at the start"
+msgstr "Добавить умный шаг в начало"
+
+#: androidbox/ui/pages.py:1180 androidbox/ui/phone.py:238
+msgid "Done"
+msgstr "Готово"
+
+#: androidbox/ui/pages.py:1191
+msgid "This macro has no steps left."
+msgstr "В макросе больше нет шагов."
+
+#: androidbox/ui/pages.py:1214
+msgid "Add after"
+msgstr "Добавить после"
+
+#: androidbox/ui/pages.py:1215
+msgid "Waits"
+msgstr "Ожидание"
+
+#: androidbox/ui/pages.py:1240
+msgid "Start Android to add or check wait steps"
+msgstr "Запустите Android, чтобы добавлять или проверять шаги ожидания"
+
+#: androidbox/ui/pages.py:1243
+msgid "This macro was recorded on a different display size than this instance"
+msgstr "Макрос записан с другим разрешением экрана"
+
+#: androidbox/ui/pages.py:1262
+msgid "Couldn't read the screen"
+msgstr "Не удалось прочитать экран"
+
+#: androidbox/ui/pages.py:1272
+msgid "Found it"
+msgstr "Найдено"
+
+#: androidbox/ui/pages.py:1273
+msgid "Not on the screen right now"
+msgstr "Сейчас нет на экране"
+
+#: androidbox/ui/pages.py:1277
+msgid "Can't read the screen"
+msgstr "Экран недоступен"
+
+#: androidbox/ui/pages.py:1279
+msgid "Matches now"
+msgstr "Сейчас совпадает"
+
+#: androidbox/ui/pages.py:1281
+#, python-brace-format
+msgid "Doesn't match ({value:.0f}% different)"
+msgstr "Не совпадает (различие {value:.0f}%)"
+
+#: androidbox/ui/pages.py:1288
+msgid "Step settings"
+msgstr "Настройки шага"
+
+#: androidbox/ui/pages.py:1294 androidbox/ui/pages.py:1399
+#, python-brace-format
+msgid "{text} match"
+msgstr "Совпадение: {text}"
+
+#: androidbox/ui/pages.py:1297 androidbox/ui/pages.py:1400
+#, python-brace-format
+msgid "Still for {value:g} s"
+msgstr "Без изменений {value:g} с"
+
+#: androidbox/ui/pages.py:1303 androidbox/ui/pages.py:1402
+#, python-brace-format
+msgid "At most {value} times"
+msgstr "Не более {value} раз"
+
+#: androidbox/ui/pages.py:1306 androidbox/ui/pages.py:1404
+msgid "Stop the macro"
+msgstr "Остановить макрос"
+
+#: androidbox/ui/pages.py:1306 androidbox/ui/pages.py:1404
+msgid "Carry on anyway"
+msgstr "Продолжить в любом случае"
+
+#: androidbox/ui/pages.py:1311 androidbox/ui/window.py:1421
+#: androidbox/ui/window.py:1588 androidbox/ui/window.py:1757
+msgid "Save"
+msgstr "Сохранить"
+
+#: androidbox/ui/pages.py:1323
+msgid ". To look at something else, remove the step and add it again."
+msgstr ". Чтобы проверять другую область, удалите шаг и добавьте его заново."
+
+#: androidbox/ui/pages.py:1382
+msgid "Drag a box over something that only appears at the right moment, like a button or a title. This is the screen as it is right now."
+msgstr "Выделите область, которая появляется только в нужный момент, например кнопку или заголовок. Здесь показан текущий снимок экрана."
+
+#: androidbox/ui/pages.py:1386
+msgid "Add a smart step"
+msgstr "Добавить умный шаг"
+
+#: androidbox/ui/pages.py:1386
+msgid "Make the macro wait for the game, or choose what to do by what is on the screen."
+msgstr "Макрос может ждать готовности игры или выбирать действие по содержимому экрана."
+
+#: androidbox/ui/pages.py:1391
+msgid "Wait until the marked area looks the way it does now"
+msgstr "Ждать, пока выделенная область станет такой же"
+
+#: androidbox/ui/pages.py:1392
+msgid "Wait until the screen stops changing (loading screens)"
+msgstr "Ждать, пока экран перестанет меняться (загрузка)"
+
+#: androidbox/ui/pages.py:1393
+msgid "If the marked area looks the way it does now, do the next steps"
+msgstr "Если выделенная область выглядит так же, выполнить следующие шаги"
+
+#: androidbox/ui/pages.py:1394
+msgid "Repeat the next steps until the marked area looks the way it does now"
+msgstr "Повторять следующие шаги, пока выделенная область не станет такой же"
+
+#: androidbox/ui/pages.py:1395
+msgid "Tap the marked picture wherever it shows up"
+msgstr "Нажать на выделенное изображение в любом месте экрана"
+
+#: androidbox/ui/pages.py:1403
+#, python-brace-format
+msgid "The next {count} step"
+msgid_plural "The next {count} steps"
+msgstr[0] "Следующий {count} шаг"
+msgstr[1] "Следующие {count} шага"
+msgstr[2] "Следующие {count} шагов"
+
+#: androidbox/ui/pages.py:1405
+msgid "Give up after"
+msgstr "Прекратить ожидание через"
+
+#: androidbox/ui/pages.py:1406
+msgid "Covers"
+msgstr "Охватывает"
+
+#: androidbox/ui/pages.py:1410
+msgid "Match"
+msgstr "Совпадение"
+
+#: androidbox/ui/pages.py:1411
+msgid "Then"
+msgstr "Затем"
+
+#: androidbox/ui/pages.py:1413
+msgid "Add step"
+msgstr "Добавить шаг"
+
+#: androidbox/ui/pages.py:1421
+msgid "Drag a small box around a button or icon. The macro looks for it anywhere on the screen and taps its middle."
+msgstr "Выделите небольшую область вокруг кнопки или значка. Макрос найдёт её в любом месте экрана и нажмёт в центре."
+
+#: androidbox/ui/pages.py:1439
+msgid "Drag a box over the part of the screen to look at first."
+msgstr "Сначала выделите область экрана для проверки."
+
+#: androidbox/ui/pages.py:1445 androidbox/ui/pages.py:1460
+msgid "Couldn't read the screen. Try again."
+msgstr "Не удалось прочитать экран. Попробуйте ещё раз."
+
+#: androidbox/ui/pages.py:1448
+msgid "That box is too big to search for. Drag a smaller one around just the button or icon."
+msgstr "Область слишком велика для поиска. Выделите только кнопку или значок."
+
+#: androidbox/ui/pages.py:1452
+msgid "That part of the screen is nearly one colour, so it would match almost anywhere. Include some of the icon's edge or its drawing."
+msgstr "Область почти одноцветная и будет совпадать во многих местах. Захватите край значка или часть его рисунка."
+
+#: androidbox/ui/pages.py:1492
+msgid "Apps and games"
+msgstr "Приложения и игры"
+
+#: androidbox/ui/pages.py:1493
+#, python-brace-format
+msgid "What's installed on {name}. Open one, give a game its own frame rate, or put a shortcut to it on your desktop."
+msgstr "Приложения на {name}. Открывайте их, задавайте частоту кадров для игр или создавайте ярлыки на рабочем столе."
+
+#: androidbox/ui/pages.py:1496
+msgid "Start Android to see what's installed."
+msgstr "Запустите Android, чтобы увидеть установленные приложения."
+
+#: androidbox/ui/pages.py:1500
+msgid "Looking at what's installed…"
+msgstr "Чтение списка приложений…"
+
+#: androidbox/ui/pages.py:1510
+msgid "Refresh"
+msgstr "Обновить"
+
+#: androidbox/ui/pages.py:1514
+msgid "Search apps"
+msgstr "Поиск приложений"
+
+#: androidbox/ui/pages.py:1519
+msgid "Install APK…"
+msgstr "Установить APK…"
+
+#: androidbox/ui/pages.py:1527
+msgid "Frame rate: same as instance"
+msgstr "Частота кадров: как у экземпляра"
+
+#: androidbox/ui/pages.py:1533
+msgid "  ·  controls set up"
+msgstr "  ·  управление настроено"
+
+#: androidbox/ui/pages.py:1536
+msgid "  ·  running"
+msgstr "  ·  работает"
+
+#: androidbox/ui/pages.py:1540
+msgid "Use the game list setup"
+msgstr "Применить настройки из списка игр"
+
+#: androidbox/ui/pages.py:1542
+msgid "Game list notes"
+msgstr "Примечания из списка игр"
+
+#: androidbox/ui/pages.py:1545
+msgid "Force stop"
+msgstr "Остановить принудительно"
+
+#: androidbox/ui/pages.py:1549
+msgid "Share to the game list…"
+msgstr "Поделиться в списке игр…"
+
+#: androidbox/ui/pages.py:1551 androidbox/ui/window.py:2038
+msgid "Clear data"
+msgstr "Очистить данные"
+
+#: androidbox/ui/pages.py:1552 androidbox/ui/window.py:2052
+msgid "Uninstall"
+msgstr "Удалить приложение"
+
+#: androidbox/ui/pages.py:1563
+msgid "No apps match that search."
+msgstr "Приложения по запросу не найдены."
+
+#: androidbox/ui/pages.py:1573
+#, python-brace-format
+msgid "Installed · {value}"
+msgstr "Установлено · {value}"
+
+#: androidbox/ui/pages.py:1573
+#, python-brace-format
+msgid "Installed · {shown} of {value}"
+msgstr "Установлено · {shown} из {value}"
+
+#: androidbox/ui/pages.py:1580
+msgid "Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen."
+msgstr "Пока ничего не установлено. Установите приложения из Google Play или перетащите APK на экран."
+
+#: androidbox/ui/pages.py:1584
+#, python-brace-format
+msgid "Game list: {value}"
+msgstr "Список игр: {value}"
+
+#: androidbox/ui/pages.py:1625
+msgid "Every game"
+msgstr "Все игры"
+
+#: androidbox/ui/pages.py:1625
+msgid "Works"
+msgstr "Работает"
+
+#: androidbox/ui/pages.py:1625
+msgid "Partly works"
+msgstr "Работает частично"
+
+#: androidbox/ui/pages.py:1625
+msgid "Doesn't work"
+msgstr "Не работает"
+
+#: androidbox/ui/pages.py:1626
+msgid "Installed here"
+msgstr "Установлено здесь"
+
+#: androidbox/ui/pages.py:1626
+msgid "Has a setup"
+msgstr "Есть настройки"
+
+#: androidbox/ui/pages.py:1631
+msgid "just now"
+msgstr "только что"
+
+#: androidbox/ui/pages.py:1633
+#, python-brace-format
+msgid "{value} minutes ago"
+msgstr "{value} мин. назад"
+
+#: androidbox/ui/pages.py:1635
+#, python-brace-format
+msgid "{value} hours ago"
+msgstr "{value} ч назад"
+
+#: androidbox/ui/pages.py:1636
+#, python-brace-format
+msgid "{value} days ago"
+msgstr "{value} дн. назад"
+
+#: androidbox/ui/pages.py:1653
+msgid "How well games run on Androidbox, from people who checked them. Use a game's setup to start with its frame rate and controls, or add a game you've checked."
+msgstr "Отзывы о работе игр в Androidbox от тех, кто их проверил. Примените частоту кадров и управление из готовых настроек или добавьте проверенную вами игру."
+
+#: androidbox/ui/pages.py:1656
+msgid "The game list is off, so Androidbox doesn't read it from GitHub."
+msgstr "Список игр выключен, поэтому Androidbox не загружает его с GitHub."
+
+#: androidbox/ui/pages.py:1658
+msgid "Turn it on"
+msgstr "Включить"
+
+#: androidbox/ui/pages.py:1663
+msgid "Reading the list from GitHub…"
+msgstr "Загрузка списка с GitHub…"
+
+#: androidbox/ui/pages.py:1665
+#, python-brace-format
+msgid "{value}  ·  updated {value2}"
+msgstr "{value}  ·  обновлено {value2}"
+
+#: androidbox/ui/pages.py:1667
+msgid "Not read from GitHub yet."
+msgstr "Список ещё не загружался с GitHub."
+
+#: androidbox/ui/pages.py:1670
+msgid "Add a game"
+msgstr "Добавить игру"
+
+#: androidbox/ui/pages.py:1675
+msgid "Nothing to show yet. The list downloads from GitHub the first time you open it, and is kept for when you're offline."
+msgstr "Пока пусто. Список загружается с GitHub при первом открытии и сохраняется для работы без интернета."
+
+#: androidbox/ui/pages.py:1684
+msgid "Search games"
+msgstr "Поиск игр"
+
+#: androidbox/ui/pages.py:1692
+msgid "No games match."
+msgstr "Игры не найдены."
+
+#: androidbox/ui/pages.py:1710
+#, python-brace-format
+msgid "Games · {value}"
+msgstr "Игры · {value}"
+
+#: androidbox/ui/pages.py:1710
+#, python-brace-format
+msgid "Games · {shown} of {value}"
+msgstr "Игры · {shown} из {value}"
+
+#: androidbox/ui/pages.py:1731
+#, python-brace-format
+msgid "Played {value} on {value2}  ·  "
+msgstr "Играли {value} на {value2}  ·  "
+
+#: androidbox/ui/pages.py:1734
+msgid "no crashes seen"
+msgstr "сбоев не замечено"
+
+#: androidbox/ui/pages.py:1734
+#, python-brace-format
+msgid "{count} crash"
+msgid_plural "{count} crashes"
+msgstr[0] "{count} сбой"
+msgstr[1] "{count} сбоя"
+msgstr[2] "{count} сбоев"
+
+#: androidbox/ui/pages.py:1736
+msgid "Dismiss"
+msgstr "Скрыть"
+
+#: androidbox/ui/pages.py:1737
+msgid "Draft it…"
+msgstr "Подготовить запись…"
+
+#: androidbox/ui/pages.py:1742
+#, python-brace-format
+msgid "Played here, not on the list · {value}"
+msgstr "Играли здесь, нет в списке · {value}"
+
+#: androidbox/ui/pages.py:1743
+msgid "Androidbox drafts an entry from what it saw while you played. Check it before you send it."
+msgstr "Androidbox подготовил запись по наблюдениям во время игры. Проверьте её перед отправкой."
+
+#: androidbox/ui/pages.py:1758
+msgid "  ·  installed"
+msgstr "  ·  установлено"
+
+#: androidbox/ui/pages.py:1764
+msgid "Use setup"
+msgstr "Применить настройки"
+
+#: androidbox/ui/pages.py:1791
+msgid "Couldn't read the game list from GitHub. The copy you have is kept"
+msgstr "Не удалось прочитать список игр с GitHub. Сохранена имеющаяся копия"
+
+#: androidbox/ui/pages.py:1819 androidbox/ui/pages.py:1906
+msgid "Welcome to Androidbox"
+msgstr "Добро пожаловать в Androidbox"
+
+#: androidbox/ui/pages.py:1822
+#, python-brace-format
+msgid "Androidbox downloads the official Android emulator and {IMAGE_NAME} with Google Play, straight from Google."
+msgstr "Androidbox скачивает официальный эмулятор Android и {IMAGE_NAME} с Google Play напрямую с серверов Google."
+
+#: androidbox/ui/pages.py:1825 androidbox/ui/pages.py:1846
+msgid "Checking download size…"
+msgstr "Определение размера загрузки…"
+
+#: androidbox/ui/pages.py:1829 androidbox/ui/pages.py:1844
+msgid "Download and install"
+msgstr "Скачать и установить"
+
+#: androidbox/ui/pages.py:1831 androidbox/ui/pages.py:1874
+msgid "Android SDK License"
+msgstr "Лицензия Android SDK"
+
+#: androidbox/ui/pages.py:1833
+msgid "Slow or blocked? Use a mirror"
+msgstr "Медленная загрузка или блокировка? Выберите зеркало"
+
+#: androidbox/ui/pages.py:1855
+#, python-brace-format
+msgid "{size:.1f} GB, one-time download. By continuing you accept the license below."
+msgstr "{size:.1f} ГБ, однократная загрузка. Продолжая, вы принимаете лицензию ниже."
+
+#: androidbox/ui/pages.py:1861
+msgid "Couldn't reach Google. Check your internet connection."
+msgstr "Не удалось подключиться к Google. Проверьте подключение к интернету."
+
+#: androidbox/ui/pages.py:1863
+msgid "Try again"
+msgstr "Повторить"
+
+#: androidbox/ui/pages.py:1878
+msgid "Installing Android"
+msgstr "Установка Android"
+
+#: androidbox/ui/pages.py:1896 androidbox/ui/window.py:929
+msgid "Downloading"
+msgstr "Загрузка"
+
+#: androidbox/ui/pages.py:1896 androidbox/ui/window.py:929
+msgid "Verifying"
+msgstr "Проверка"
+
+#: androidbox/ui/pages.py:1896 androidbox/ui/window.py:929
+msgid "Unpacking"
+msgstr "Распаковка"
+
+#: androidbox/ui/pages.py:1897
+msgid "  ·  {done:,.0f} of {total:,.0f} MB"
+msgstr "  ·  {done:,.0f} из {total:,.0f} МБ"
+
+#: androidbox/ui/pages.py:1899
+#, python-brace-format
+msgid "Step {value} of {count}{amount}"
+msgstr "Шаг {value} из {count}{amount}"
+
+#: androidbox/ui/pages.py:1909
+#, python-brace-format
+msgid "Setup stopped: {error}"
+msgstr "Установка остановлена: {error}"
+
+#: androidbox/ui/pages.py:1920
+msgid "Turn on virtualization"
+msgstr "Включите виртуализацию"
+
+#: androidbox/ui/pages.py:1921
+msgid "Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart your PC, then open Androidbox again."
+msgstr "Для Android нужна Windows Hypervisor Platform. Включите её в компонентах Windows, перезагрузите компьютер и снова откройте Androidbox."
+
+#: androidbox/ui/pages.py:1923
+msgid "Android needs KVM. Turn on virtualization (SVM or VT-x) in the BIOS, and make sure your user can open /dev/kvm: add yourself to the kvm group, sign in again, then open Androidbox again."
+msgstr "Для Android нужен KVM. Включите виртуализацию (SVM или VT-x) в BIOS и дайте пользователю доступ к /dev/kvm: добавьте себя в группу kvm, войдите в систему заново и откройте Androidbox."
+
+#: androidbox/ui/pages.py:1926
+msgid "Open Windows Features"
+msgstr "Открыть компоненты Windows"
+
+#: androidbox/ui/pages.py:1928
+msgid "Check again"
+msgstr "Проверить снова"
+
+#: androidbox/ui/palette.py:16
+msgid "Search everything"
+msgstr "Поиск по приложению"
+
+#: androidbox/ui/palette.py:21
+msgid "Try: screenshot, proxy, start, saved state"
+msgstr "Например: снимок, прокси, запуск, состояние"
+
+#: androidbox/ui/palette.py:52
+#, python-brace-format
+msgid "{value}    ·    Easter egg"
+msgstr "{value}    ·    Пасхалка"
+
+#: androidbox/ui/phone.py:31
+msgid "up"
+msgstr "вверх"
+
+#: androidbox/ui/phone.py:31
+msgid "left"
+msgstr "влево"
+
+#: androidbox/ui/phone.py:31
+msgid "down"
+msgstr "вниз"
+
+#: androidbox/ui/phone.py:31
+msgid "right"
+msgstr "вправо"
+
+#: androidbox/ui/phone.py:38
+msgid "Click to place a key. Drag to move, right-click to remove, scroll to resize."
+msgstr "Щёлкните для размещения клавиши. Тяните для перемещения, правая кнопка — удалить, колесо — изменить размер."
+
+#: androidbox/ui/phone.py:39
+msgid "Press the key that turns shooting mode on and off. Scroll to change sensitivity."
+msgstr "Нажмите клавишу включения режима шутера. Колесо меняет чувствительность."
+
+#: androidbox/ui/phone.py:40
+msgid "Press the key to hold while looking around. Scroll to change sensitivity."
+msgstr "Нажмите клавишу, которую нужно удерживать для обзора. Колесо меняет чувствительность."
+
+#: androidbox/ui/phone.py:41
+msgid "Press the key to hold for rapid taps"
+msgstr "Нажмите клавишу, которую нужно удерживать для быстрых касаний"
+
+#: androidbox/ui/phone.py:42
+msgid "Press the key that holds this spot down until you press it again"
+msgstr "Нажмите клавишу, которая зажимает эту точку до повторного нажатия"
+
+#: androidbox/ui/phone.py:43
+msgid "Press the key that plays the macro, and move the chip where you want it"
+msgstr "Нажмите клавишу запуска макроса и переместите метку в нужное место"
+
+#: androidbox/ui/phone.py:44
+msgid "Press the key for this swipe, and drag the arrow's tip to aim it"
+msgstr "Нажмите клавишу для свайпа и направьте кончик стрелки"
+
+#: androidbox/ui/phone.py:225
+msgid "Add control"
+msgstr "Добавить управление"
+
+#: androidbox/ui/phone.py:227
+msgid "Aim (shooter mode)"
+msgstr "Прицеливание (шутер)"
+
+#: androidbox/ui/phone.py:228
+msgid "Look (hold to aim)"
+msgstr "Обзор (при удержании)"
+
+#: androidbox/ui/phone.py:228
+msgid "Fire"
+msgstr "Огонь"
+
+#: androidbox/ui/phone.py:229
+msgid "Scope"
+msgstr "Прицел"
+
+#: androidbox/ui/phone.py:229
+msgid "Skill (MOBA cast)"
+msgstr "Способность (MOBA)"
+
+#: androidbox/ui/phone.py:230
+msgid "Turbo tap"
+msgstr "Турбо-касание"
+
+#: androidbox/ui/phone.py:230
+msgid "Hold (sprint, auto-run)"
+msgstr "Удержание (бег, автоматическое движение)"
+
+#: androidbox/ui/phone.py:231
+msgid "Tilt (steer the device)"
+msgstr "Наклон (поворот устройства)"
+
+#: androidbox/ui/phone.py:233
+msgid "Run a macro"
+msgstr "Запустить макрос"
+
+#: androidbox/ui/phone.py:247
+msgid "No macros yet. Record one first"
+msgstr "Макросов пока нет. Сначала запишите макрос"
+
+#: androidbox/ui/phone.py:616
+#, python-brace-format
+msgid "Shooting mode: move the mouse to aim. Press {key} to get your cursor back"
+msgstr "Режим шутера: двигайте мышью для прицеливания. Нажмите {key}, чтобы вернуть курсор"
+
+#: androidbox/ui/phone.py:850
+msgid "Start Android and open a game first"
+msgstr "Сначала запустите Android и откройте игру"
+
+#: androidbox/ui/phone.py:853
+msgid "Open the game you want to set up first"
+msgstr "Сначала откройте игру, для которой хотите настроить управление"
+
+#: androidbox/ui/phone.py:883
+#, python-brace-format
+msgid "Press the key for {direction}. Drag the edge or scroll to resize"
+msgstr "Нажмите клавишу для направления {direction}. Тяните край или вращайте колесо для изменения размера"
+
+#: androidbox/ui/phone.py:886
+msgid "Press a key or controller button for this spot"
+msgstr "Нажмите клавишу или кнопку геймпада для этой точки"
+
+#: androidbox/ui/phone.py:958
+#, python-brace-format
+msgid "Press the key for {value}. Drag the edge or scroll to resize"
+msgstr "Нажмите клавишу для направления {value}. Тяните край или вращайте колесо для изменения размера"
+
+#: androidbox/ui/phone.py:968
+#, python-brace-format
+msgid "{value} sensitivity {speed:.1f}"
+msgstr "Чувствительность ({value}): {speed:.1f}"
+
+#: androidbox/ui/popout.py:76 androidbox/ui/window.py:2296
+msgid "Press F11 to leave full screen"
+msgstr "Нажмите F11 для выхода из полноэкранного режима"
+
+#: androidbox/ui/tools.py:14
+msgid "Volume up"
+msgstr "Увеличить громкость"
+
+#: androidbox/ui/tools.py:14
+msgid "Volume down"
+msgstr "Уменьшить громкость"
+
+#: androidbox/ui/tools.py:15
+msgid "Install apps…"
+msgstr "Установить приложения…"
+
+#: androidbox/ui/tools.py:15
+msgid "Add files to Downloads…"
+msgstr "Добавить файлы в «Загрузки»…"
+
+#: androidbox/ui/tools.py:16
+msgid "Save files from Android to your PC…"
+msgstr "Сохранить файлы из Android на ПК…"
+
+#: androidbox/ui/tools.py:17
+msgid "Set location…"
+msgstr "Задать местоположение…"
+
+#: androidbox/ui/tools.py:17
+msgid "Shake"
+msgstr "Встряхнуть"
+
+#: androidbox/ui/tools.py:18
+msgid "Eco mode: lower FPS and CPU use"
+msgstr "Экономный режим: снизить FPS и нагрузку на CPU"
+
+#: androidbox/ui/tools.py:19
+msgid "Sync input to every running instance"
+msgstr "Передавать ввод во все запущенные экземпляры"
+
+#: androidbox/ui/tools.py:20
+msgid "Mute this instance: media and notifications"
+msgstr "Выключить звуки приложений и уведомлений экземпляра"
+
+#: androidbox/ui/tools.py:21
+msgid "Keep Androidbox on top of other windows"
+msgstr "Закрепить Androidbox поверх других окон"
+
+#: androidbox/ui/tools.py:22
+msgid "Search everything…    Ctrl+K"
+msgstr "Поиск по приложению…    Ctrl+K"
+
+#: androidbox/ui/tools.py:38
+msgid "Back"
+msgstr "Назад"
+
+#: androidbox/ui/tools.py:39
+msgid "Home"
+msgstr "Главный экран"
+
+#: androidbox/ui/tools.py:40
+msgid "Recent apps"
+msgstr "Недавние приложения"
+
+#: androidbox/ui/tools.py:41
+msgid "Rotate  (Ctrl+Shift+O)"
+msgstr "Повернуть  (Ctrl+Shift+O)"
+
+#: androidbox/ui/tools.py:42
+msgid "Full screen  (F11)"
+msgstr "Полный экран  (F11)"
+
+#: androidbox/ui/tools.py:43 androidbox/ui/tools.py:120
+msgid "Open in its own window  (Ctrl+Shift+W)"
+msgstr "Открыть в отдельном окне  (Ctrl+Shift+W)"
+
+#: androidbox/ui/tools.py:44
+msgid "Game controls on/off  (Ctrl+Shift+K)"
+msgstr "Включить или выключить управление  (Ctrl+Shift+K)"
+
+#: androidbox/ui/tools.py:45
+msgid "Edit game controls  (Ctrl+Shift+E)"
+msgstr "Изменить управление  (Ctrl+Shift+E)"
+
+#: androidbox/ui/tools.py:46
+msgid "Record a macro  (Ctrl+Shift+M)"
+msgstr "Записать макрос  (Ctrl+Shift+M)"
+
+#: androidbox/ui/tools.py:47
+msgid "Screenshot  (Ctrl+Shift+S)"
+msgstr "Снимок экрана  (Ctrl+Shift+S)"
+
+#: androidbox/ui/tools.py:48
+msgid "Record the screen  (Ctrl+Shift+R)"
+msgstr "Запись экрана  (Ctrl+Shift+R)"
+
+#: androidbox/ui/tools.py:49
+msgid "Inspector: saved states, automation, network  (Ctrl+I)"
+msgstr "Инспектор: состояния, автоматизация, сеть  (Ctrl+I)"
+
+#: androidbox/ui/tools.py:50
+msgid "More tools"
+msgstr "Другие инструменты"
+
+#: androidbox/ui/tools.py:119
+msgid "Put back in the main window  (Ctrl+Shift+W)"
+msgstr "Вернуть в главное окно  (Ctrl+Shift+W)"
+
+#: androidbox/ui/widgets.py:257
+msgid "Starting"
+msgstr "Запускается"
+
+#: androidbox/ui/widgets.py:257
+msgid "Stopping"
+msgstr "Останавливается"
+
+#: androidbox/ui/widgets.py:257 androidbox/ui/window.py:1382
+msgid "Stopped"
+msgstr "Остановлен"
+
+#: androidbox/ui/widgets.py:548
+msgid "Not now"
+msgstr "Не сейчас"
+
+#: androidbox/ui/widgets.py:643
+msgid "Cancel"
+msgstr "Отмена"
+
+#: androidbox/ui/window.py:36
+msgid "Screen"
+msgstr "Экран"
+
+#: androidbox/ui/window.py:39
+msgid "Apps"
+msgstr "Приложения"
+
+#: androidbox/ui/window.py:41 androidbox/ui/window.py:233
+msgid "All instances"
+msgstr "Все экземпляры"
+
+#: androidbox/ui/window.py:50
+msgid "Width"
+msgstr "Ширина"
+
+#: androidbox/ui/window.py:50
+msgid "Height"
+msgstr "Высота"
+
+#: androidbox/ui/window.py:50
+msgid "Density"
+msgstr "Плотность"
+
+#: androidbox/ui/window.py:57
+msgid "Windows may ask for permission first."
+msgstr "Windows может запросить разрешение."
+
+#: androidbox/ui/window.py:60
+msgid "Your password is asked for first, because it's installed for every user."
+msgstr "Потребуется пароль, поскольку программа установлена для всех пользователей."
+
+#: androidbox/ui/window.py:65
+msgid "Androidbox backup (*.androidbox)"
+msgstr "Резервная копия Androidbox (*.androidbox)"
+
+#: androidbox/ui/window.py:66
+msgid "Game controls (*.json)"
+msgstr "Игровое управление (*.json)"
+
+#: androidbox/ui/window.py:67
+#, python-brace-format
+msgid "Androidbox profile (*{EXTENSION})"
+msgstr "Профиль Androidbox (*{EXTENSION})"
+
+#: androidbox/ui/window.py:220
+msgid "Create an instance"
+msgstr "Создать экземпляр"
+
+#: androidbox/ui/window.py:242
+msgid "Search everything  ·  Ctrl+K"
+msgstr "Поиск по приложению  ·  Ctrl+K"
+
+#: androidbox/ui/window.py:270
+msgctxt "page tab"
+msgid "Game controls"
+msgstr "Управление"
+
+#: androidbox/ui/window.py:281
+msgid "Your profile: game controls, macros, presets and preferences"
+msgstr "Ваш профиль: управление, макросы, наборы настроек и предпочтения"
+
+#: androidbox/ui/window.py:302
+msgid "Something went wrong"
+msgstr "Произошла ошибка"
+
+#: androidbox/ui/window.py:328
+#, python-brace-format
+msgid "Androidbox updated to {VERSION}. What's new is on the GitHub releases page"
+msgstr "Androidbox обновлён до {VERSION}. Список изменений — на странице релизов GitHub"
+
+#: androidbox/ui/window.py:332
+msgid "Welcome back to Androidbox. Your instances and settings were moved over from DroidCore"
+msgstr "С возвращением в Androidbox. Ваши экземпляры и настройки перенесены из DroidCore"
+
+#: androidbox/ui/window.py:334
+msgid "Your sync folder isn't available. Using this PC's copy of your profiles for now"
+msgstr "Папка синхронизации недоступна. Пока используются локальные копии профилей"
+
+#: androidbox/ui/window.py:413
+msgid "Stop Android"
+msgstr "Остановить Android"
+
+#: androidbox/ui/window.py:454
+#, python-brace-format
+msgid "{running} of {total} running"
+msgstr "Работает: {running} из {total}"
+
+#: androidbox/ui/window.py:692
+msgid "Getting Firefox from Mozilla, then opening uBlock Origin in it."
+msgstr "Загрузка Firefox с Mozilla и открытие страницы uBlock Origin."
+
+#: androidbox/ui/window.py:701
+msgid "Downloading Firefox · {value:,.0f} of {value2:,.0f} MB"
+msgstr "Загрузка Firefox · {value:,.0f} из {value2:,.0f} МБ"
+
+#: androidbox/ui/window.py:705
+msgid "Installing Firefox…"
+msgstr "Установка Firefox…"
+
+#: androidbox/ui/window.py:709
+msgid "One more tap"
+msgstr "Ещё одно нажатие"
+
+#: androidbox/ui/window.py:709
+msgid "Firefox is now your browser and it's open on uBlock Origin. Tap Add to Firefox, then Add. After that, ads are blocked on every website, YouTube included."
+msgstr "Firefox настроен браузером по умолчанию и открыл страницу uBlock Origin. Нажмите «Добавить в Firefox», затем «Добавить». После этого реклама на сайтах, включая YouTube, будет заблокирована."
+
+#: androidbox/ui/window.py:715
+msgid "Couldn't set up Firefox"
+msgstr "Не удалось настроить Firefox"
+
+#: androidbox/ui/window.py:724
+#, python-brace-format
+msgid "Androidbox {VERSION} is the newest version"
+msgstr "Androidbox {VERSION} — последняя версия"
+
+#: androidbox/ui/window.py:739
+msgid "Couldn't reach GitHub. Check your internet connection"
+msgstr "Не удалось подключиться к GitHub. Проверьте подключение к интернету"
+
+#: androidbox/ui/window.py:744
+#, python-brace-format
+msgid ""
+"\n"
+"\n"
+"What's new:\n"
+"{notes}"
+msgstr ""
+"\n"
+"\n"
+"Что нового:\n"
+"{notes}"
+
+#: androidbox/ui/window.py:748 androidbox/ui/window.py:757
+#, python-brace-format
+msgid "Androidbox {version} is out"
+msgstr "Доступен Androidbox {version}"
+
+#: androidbox/ui/window.py:749
+#, python-brace-format
+msgid "You have {VERSION}. The new version is on GitHub, ready to download.{value}"
+msgstr "У вас {VERSION}. Новая версия доступна для загрузки на GitHub.{value}"
+
+#: androidbox/ui/window.py:752 androidbox/ui/window.py:763
+msgid "Skip this version"
+msgstr "Пропустить версию"
+
+#: androidbox/ui/window.py:753 androidbox/ui/window.py:764
+msgid "Download"
+msgstr "Скачать"
+
+#: androidbox/ui/window.py:759
+#, python-brace-format
+msgid "You have {VERSION}. Androidbox can download the new version now, check it against GitHub's checksum, and then ask before restarting to install it.{value}"
+msgstr "У вас {VERSION}. Androidbox может скачать новую версию, проверить контрольную сумму с GitHub и запросить подтверждение перед установкой и перезапуском.{value}"
+
+#: androidbox/ui/window.py:768
+#, python-brace-format
+msgid "Androidbox {version}"
+msgstr "Androidbox {version}"
+
+#: androidbox/ui/window.py:769
+msgid "Downloading the update from GitHub."
+msgstr "Загрузка обновления с GitHub."
+
+#: androidbox/ui/window.py:776
+msgid "{done:,.0f} of {total:,.0f} MB"
+msgstr "{done:,.0f} из {total:,.0f} МБ"
+
+#: androidbox/ui/window.py:787
+msgid "The update didn't download"
+msgstr "Не удалось скачать обновление"
+
+#: androidbox/ui/window.py:787
+#, python-brace-format
+msgid "{error}. Try again later, or get it from GitHub."
+msgstr "{error}. Повторите позже или скачайте с GitHub."
+
+#: androidbox/ui/window.py:799 androidbox/ui/window.py:803
+#, python-brace-format
+msgid "Androidbox {version} is ready"
+msgstr "Androidbox {version} готов к установке"
+
+#: androidbox/ui/window.py:799
+msgid "Open Androidbox to install it."
+msgstr "Откройте Androidbox для установки."
+
+#: androidbox/ui/window.py:805
+#, python-brace-format
+msgid "Androidbox saves your Androids, installs the update and opens again. {value}{value2}"
+msgstr "Androidbox сохранит ваши экземпляры Android, установит обновление и откроется снова. {value}{value2}"
+
+#: androidbox/ui/window.py:809
+msgid "Later"
+msgstr "Позже"
+
+#: androidbox/ui/window.py:810
+msgid "Restart and update"
+msgstr "Перезапустить и обновить"
+
+#: androidbox/ui/window.py:822
+#, python-brace-format
+msgid "Updating to Androidbox {version}"
+msgstr "Обновление до Androidbox {version}"
+
+#: androidbox/ui/window.py:823
+msgid "Saving your Androids, then installing. Androidbox opens again by itself."
+msgstr "Сохранение Android и установка обновления. Androidbox откроется снова автоматически."
+
+#: androidbox/ui/window.py:824
+msgid "Saving your Androids…"
+msgstr "Сохранение Android…"
+
+#: androidbox/ui/window.py:829
+msgid "The update couldn't start"
+msgstr "Не удалось начать обновление"
+
+#: androidbox/ui/window.py:829
+#, python-brace-format
+msgid "{error}. Get it from GitHub instead."
+msgstr "{error}. Скачайте с GitHub."
+
+#: androidbox/ui/window.py:834
+msgid "Export game controls"
+msgstr "Экспорт игрового управления"
+
+#: androidbox/ui/window.py:838
+#, python-brace-format
+msgid "Saved the layout to {name}"
+msgstr "Раскладка сохранена в {name}"
+
+#: androidbox/ui/window.py:841
+msgid "Import game controls"
+msgstr "Импорт игрового управления"
+
+#: androidbox/ui/window.py:847
+msgid "That file isn't a game controls layout"
+msgstr "Это не файл раскладки игрового управления"
+
+#: androidbox/ui/window.py:853
+#, python-brace-format
+msgid "Imported {count} control for {package}"
+msgid_plural "Imported {count} controls for {package}"
+msgstr[0] "Импортирован {count} элемент управления для {package}"
+msgstr[1] "Импортировано {count} элемента управления для {package}"
+msgstr[2] "Импортировано {count} элементов управления для {package}"
+
+#: androidbox/ui/window.py:879
+#, python-brace-format
+msgid "Download {android}"
+msgstr "Скачать {android}"
+
+#: androidbox/ui/window.py:881
+#, python-brace-format
+msgid "{name} runs {android}, which isn't on this PC yet. It's a {size:.1f} GB download from Google, and you only need it once."
+msgstr "{name} использует {android}, которого ещё нет на компьютере. Нужно один раз скачать {size:.1f} ГБ с серверов Google."
+
+#: androidbox/ui/window.py:887
+msgid "Read the license"
+msgstr "Прочитать лицензию"
+
+#: androidbox/ui/window.py:887
+msgid "License"
+msgstr "Лицензия"
+
+#: androidbox/ui/window.py:890
+msgid "Agree and download"
+msgstr "Принять и скачать"
+
+#: androidbox/ui/window.py:894 androidbox/ui/window.py:916
+msgid "Couldn't reach Google. Check your internet connection"
+msgstr "Не удалось подключиться к Google. Проверьте подключение к интернету"
+
+#: androidbox/ui/window.py:902
+#, python-brace-format
+msgid "Stop {names} first: they share this Android image"
+msgstr "Сначала остановите {names}: они используют общий образ Android"
+
+#: androidbox/ui/window.py:907
+#, python-brace-format
+msgid "Redownload {android}?"
+msgstr "Скачать {android} заново?"
+
+#: androidbox/ui/window.py:909
+#, python-brace-format
+msgid "Gets the current version of {android} straight from Google again, replacing the copy on this PC. Worth trying if Android reports it isn't Play Protect certified, or otherwise seems broken: Google occasionally fixes problems like that in a newer image."
+msgstr "Заново скачивает актуальный образ {android} напрямую с Google, заменяя локальную копию. Иногда это исправляет отсутствие сертификации Play Protect и другие ошибки, которые Google устраняет в новых образах."
+
+#: androidbox/ui/window.py:920
+msgid "Straight from Google again."
+msgstr "Повторная загрузка напрямую с Google."
+
+#: androidbox/ui/window.py:920
+msgid "Straight from Google. This happens once."
+msgstr "Напрямую с Google. Это нужно сделать один раз."
+
+#: androidbox/ui/window.py:921
+#, python-brace-format
+msgid "Getting {name}"
+msgstr "Загрузка {name}"
+
+#: androidbox/ui/window.py:930
+msgid " · {done:,.0f} of {total:,.0f} MB"
+msgstr " · {done:,.0f} из {total:,.0f} МБ"
+
+#: androidbox/ui/window.py:931
+#, python-brace-format
+msgid "{verb} {name}{amount}"
+msgstr "{verb} {name}{amount}"
+
+#: androidbox/ui/window.py:938
+msgid "Download stopped"
+msgstr "Загрузка остановлена"
+
+#: androidbox/ui/window.py:938
+#, python-brace-format
+msgid "{error}. Start the instance again to resume."
+msgstr "{error}. Запустите экземпляр снова для продолжения."
+
+#: androidbox/ui/window.py:942 androidbox/ui/window.py:1207
+msgid "That's for Androidbox's own instances, not a connected phone"
+msgstr "Это действие доступно для экземпляров Androidbox, а не для подключённого телефона"
+
+#: androidbox/ui/window.py:946
+#, python-brace-format
+msgid "Stop {name} before backing it up"
+msgstr "Остановите {name} перед созданием резервной копии"
+
+#: androidbox/ui/window.py:948
+msgid "Back up instance"
+msgstr "Резервная копия экземпляра"
+
+#: androidbox/ui/window.py:952
+msgid "Backing up"
+msgstr "Создание резервной копии"
+
+#: androidbox/ui/window.py:952
+#, python-brace-format
+msgid "Saving {name} to {name2}."
+msgstr "Сохранение {name} в {name2}."
+
+#: androidbox/ui/window.py:954
+msgid "Backup saved"
+msgstr "Резервная копия сохранена"
+
+#: androidbox/ui/window.py:954
+#, python-brace-format
+msgid "{name} is saved in {file}. Restore it any time from All instances."
+msgstr "{name} сохранён в {file}. Восстановление доступно на странице «Все экземпляры»."
+
+#: androidbox/ui/window.py:957
+msgid "Backup failed"
+msgstr "Не удалось создать резервную копию"
+
+#: androidbox/ui/window.py:960
+msgid "Restore a backup"
+msgstr "Восстановить резервную копию"
+
+#: androidbox/ui/window.py:968
+msgid "Restoring"
+msgstr "Восстановление"
+
+#: androidbox/ui/window.py:968
+#, python-brace-format
+msgid "Unpacking {name}."
+msgstr "Распаковка {name}."
+
+#: androidbox/ui/window.py:975
+msgid "Restored"
+msgstr "Восстановлено"
+
+#: androidbox/ui/window.py:975
+#, python-brace-format
+msgid "{name} is back, with its apps and data."
+msgstr "{name} восстановлен вместе с приложениями и данными."
+
+#: androidbox/ui/window.py:979
+msgid "Restore failed"
+msgstr "Не удалось восстановить резервную копию"
+
+#: androidbox/ui/window.py:988
+#, python-brace-format
+msgid "{done:.1f} of {total:.1f} GB"
+msgstr "{done:.1f} из {total:.1f} ГБ"
+
+#: androidbox/ui/window.py:999
+msgid "New instance"
+msgstr "Новый экземпляр"
+
+#: androidbox/ui/window.py:1000
+msgid "A separate Android with its own apps, accounts and settings."
+msgstr "Отдельная система Android со своими приложениями, аккаунтами и настройками."
+
+#: androidbox/ui/window.py:1008
+msgid "Android 16 (recommended)"
+msgstr "Android 16 (рекомендуется)"
+
+#: androidbox/ui/window.py:1009
+msgid "Android 11 (runs older 32-bit games)"
+msgstr "Android 11 (поддерживает старые 32-битные игры)"
+
+#: androidbox/ui/window.py:1010
+msgid "Android 4.1 — for OUYA/GameStick games (experimental, slow, no Play Store)"
+msgstr "Android 4.1 — для игр OUYA/GameStick (экспериментально, медленно, без Play Store)"
+
+#: androidbox/ui/window.py:1013
+msgid "  (big games need more)"
+msgstr "  (крупным играм нужно больше)"
+
+#: androidbox/ui/window.py:1019
+msgid "Standard settings"
+msgstr "Стандартные настройки"
+
+#: androidbox/ui/window.py:1022
+msgid "Android version"
+msgstr "Версия Android"
+
+#: androidbox/ui/window.py:1023
+msgid "Keep its files in"
+msgstr "Хранить файлы в"
+
+#: androidbox/ui/window.py:1025
+msgid "Start from"
+msgstr "Основа"
+
+#: androidbox/ui/window.py:1036 androidbox/ui/window.py:1651
+msgid "Create"
+msgstr "Создать"
+
+#: androidbox/ui/window.py:1050
+msgid "Connect your phone"
+msgstr "Подключить телефон"
+
+#: androidbox/ui/window.py:1051
+msgid "Shows your phone's screen here and lets you use it with your mouse, keyboard, keymaps, gamepad and macros. Turn on USB debugging in the phone's Developer options, plug it in, and allow this PC when the phone asks."
+msgstr "Показывает экран телефона и позволяет управлять им с помощью мыши, клавиатуры, игровых раскладок, геймпада и макросов. Включите отладку по USB в параметрах разработчика телефона, подключите его и разрешите доступ компьютеру на телефоне."
+
+#: androidbox/ui/window.py:1055 androidbox/ui/window.py:1060
+msgid "Looking for phones…"
+msgstr "Поиск телефонов…"
+
+#: androidbox/ui/window.py:1067
+msgid "  (allow this PC on the phone, then look again)"
+msgstr "  (разрешите доступ компьютеру на телефоне и повторите поиск)"
+
+#: androidbox/ui/window.py:1068
+msgid "  (offline, unplug it and plug it back in)"
+msgstr "  (не в сети: отключите и подключите кабель)"
+
+#: androidbox/ui/window.py:1070
+msgid "No phone found yet. Check the cable and that USB debugging is on, or connect over Wi-Fi below."
+msgstr "Телефоны не найдены. Проверьте кабель и отладку по USB или подключитесь по Wi-Fi ниже."
+
+#: androidbox/ui/window.py:1073
+msgid "adb couldn't list phones"
+msgstr "adb не смог получить список телефонов"
+
+#: androidbox/ui/window.py:1075
+msgid "Over USB"
+msgstr "По USB"
+
+#: androidbox/ui/window.py:1076
+msgid "Look again"
+msgstr "Найти снова"
+
+#: androidbox/ui/window.py:1078
+msgid "Over Wi-Fi"
+msgstr "По Wi-Fi"
+
+#: androidbox/ui/window.py:1079
+msgid "On the phone, open Developer options, then Wireless debugging. Type the address it shows. The first time, tap Pair device with pairing code and type that address and code too."
+msgstr "Откройте на телефоне параметры разработчика, затем беспроводную отладку. Введите показанный адрес. При первом подключении выберите сопряжение по коду и также введите его адрес и код."
+
+#: androidbox/ui/window.py:1083
+msgid "Address, like 192.168.1.20:41235"
+msgstr "Адрес, например 192.168.1.20:41235"
+
+#: androidbox/ui/window.py:1085
+msgid "Pairing address (first time only)"
+msgstr "Адрес сопряжения (только в первый раз)"
+
+#: androidbox/ui/window.py:1087
+msgid "Code"
+msgstr "Код"
+
+#: androidbox/ui/window.py:1103
+msgid "Also type the address from the main Wireless debugging screen in the top box. Its port isn't the pairing one."
+msgstr "Также введите адрес с основного экрана беспроводной отладки в верхнее поле. Его порт отличается от порта сопряжения."
+
+#: androidbox/ui/window.py:1108
+msgid "Pick a phone, or type its Wi-Fi address"
+msgstr "Выберите телефон или введите его адрес Wi-Fi"
+
+#: androidbox/ui/window.py:1111
+msgid "The phone hasn't allowed this PC yet. Tap Allow on the phone, then look again."
+msgstr "Телефон ещё не разрешил доступ компьютеру. Нажмите «Разрешить» на телефоне и повторите поиск."
+
+#: androidbox/ui/window.py:1121
+#, python-brace-format
+msgid "Pairing didn't work: {message}"
+msgstr "Сопряжение не удалось: {message}"
+
+#: androidbox/ui/window.py:1124
+#, python-brace-format
+msgid "Couldn't connect: {message}"
+msgstr "Не удалось подключиться: {message}"
+
+#: androidbox/ui/window.py:1132
+msgid "The phone didn't say its screen size. Unlock it and try again."
+msgstr "Телефон не сообщил размер экрана. Разблокируйте его и попробуйте снова."
+
+#: androidbox/ui/window.py:1143
+#, python-brace-format
+msgid "Added {name}. Start it to see its screen."
+msgstr "Добавлен {name}. Запустите его для показа экрана."
+
+#: androidbox/ui/window.py:1156
+msgid "Add phone"
+msgstr "Добавить телефон"
+
+#: androidbox/ui/window.py:1175
+msgid "The default location"
+msgstr "Папка по умолчанию"
+
+#: androidbox/ui/window.py:1178
+msgid "Keep this instance's files in"
+msgstr "Папка файлов этого экземпляра"
+
+#: androidbox/ui/window.py:1203
+#, python-brace-format
+msgid "Created {name}. Its first start takes a little longer."
+msgstr "Создан {name}. Первый запуск займёт немного больше времени."
+
+#: androidbox/ui/window.py:1210
+#, python-brace-format
+msgid "Stop {name} before cloning it"
+msgstr "Остановите {name} перед клонированием"
+
+#: androidbox/ui/window.py:1217
+#, python-brace-format
+msgid "Cloning {name}…"
+msgstr "Клонирование {name}…"
+
+#: androidbox/ui/window.py:1223
+#, python-brace-format
+msgid "Created {name}"
+msgstr "Создан {name}"
+
+#: androidbox/ui/window.py:1244
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "Убрано: {name}"
+
+#: androidbox/ui/window.py:1244 androidbox/ui/window.py:1454
+#: androidbox/ui/window.py:1694
+#, python-brace-format
+msgid "Deleted {name}"
+msgstr "Удалено: {name}"
+
+#: androidbox/ui/window.py:1249
+#, python-brace-format
+msgid "Removing {name}…"
+msgstr "Удаление {name}…"
+
+#: androidbox/ui/window.py:1249
+#, python-brace-format
+msgid "Deleting {name}…"
+msgstr "Удаление {name}…"
+
+#: androidbox/ui/window.py:1253
+#, python-brace-format
+msgid "Remove {name}?"
+msgstr "Убрать {name}?"
+
+#: androidbox/ui/window.py:1253
+msgid "Androidbox stops showing this phone and takes it off the list. Nothing on the phone is touched."
+msgstr "Androidbox прекратит показывать телефон и уберёт его из списка. Данные на телефоне не затрагиваются."
+
+#: androidbox/ui/window.py:1256 androidbox/ui/window.py:1453
+#: androidbox/ui/window.py:1696
+#, python-brace-format
+msgid "Delete {name}?"
+msgstr "Удалить {name}?"
+
+#: androidbox/ui/window.py:1256
+msgid "This removes the instance with all of its apps and data. This can't be undone."
+msgstr "Экземпляр будет удалён со всеми приложениями и данными. Это действие нельзя отменить."
+
+#: androidbox/ui/window.py:1333
+#, python-brace-format
+msgid "Go to {value}"
+msgstr "Открыть страницу: {value}"
+
+#: androidbox/ui/window.py:1333 androidbox/ui/window.py:1334
+#: androidbox/ui/window.py:1335 androidbox/ui/window.py:1337
+msgid "Page"
+msgstr "Страница"
+
+#: androidbox/ui/window.py:1334
+msgid "Go to All instances"
+msgstr "Открыть все экземпляры"
+
+#: androidbox/ui/window.py:1335
+msgid "Go to Profile"
+msgstr "Открыть профиль"
+
+#: androidbox/ui/window.py:1337
+msgid "Go to Game list"
+msgstr "Открыть список игр"
+
+#: androidbox/ui/window.py:1340
+#, python-brace-format
+msgid "Open {name}"
+msgstr "Открыть {name}"
+
+#: androidbox/ui/window.py:1340 androidbox/ui/window.py:1342
+#: androidbox/ui/window.py:1344
+msgid "Instance"
+msgstr "Экземпляр"
+
+#: androidbox/ui/window.py:1342
+#, python-brace-format
+msgid "Start {name}"
+msgstr "Запустить {name}"
+
+#: androidbox/ui/window.py:1344
+#, python-brace-format
+msgid "Stop {name}"
+msgstr "Остановить {name}"
+
+#: androidbox/ui/window.py:1346
+msgid "Take a screenshot"
+msgstr "Сделать снимок экрана"
+
+#: androidbox/ui/window.py:1347
+msgid "Rotate the screen"
+msgstr "Повернуть экран"
+
+#: androidbox/ui/window.py:1349
+msgid "Add files to Downloads"
+msgstr "Добавить файлы в «Загрузки»"
+
+#: androidbox/ui/window.py:1350
+msgid "Shake the device"
+msgstr "Встряхнуть устройство"
+
+#: androidbox/ui/window.py:1353
+msgid "Eco mode on or off"
+msgstr "Включить или выключить экономный режим"
+
+#: androidbox/ui/window.py:1353
+msgid "Mute on or off"
+msgstr "Включить или выключить звук"
+
+#: androidbox/ui/window.py:1354
+msgid "Sync input on or off"
+msgstr "Включить или выключить синхронизацию ввода"
+
+#: androidbox/ui/window.py:1354
+msgid "Keep Androidbox on top"
+msgstr "Закрепить Androidbox поверх окон"
+
+#: androidbox/ui/window.py:1355
+msgid "Show or hide the inspector"
+msgstr "Показать или скрыть инспектор"
+
+#: androidbox/ui/window.py:1357
+msgid "Action"
+msgstr "Действие"
+
+#: androidbox/ui/window.py:1362
+msgid "Setting"
+msgstr "Настройка"
+
+#: androidbox/ui/window.py:1365
+#, python-brace-format
+msgid "Load the saved state {state}"
+msgstr "Загрузить состояние {state}"
+
+#: androidbox/ui/window.py:1365
+msgid "Saved state"
+msgstr "Сохранённое состояние"
+
+#: androidbox/ui/window.py:1368
+#, python-brace-format
+msgid "Play the macro {value}"
+msgstr "Воспроизвести макрос {value}"
+
+#: androidbox/ui/window.py:1381
+msgid "Started"
+msgstr "Запущено"
+
+#: androidbox/ui/window.py:1386
+#, python-brace-format
+msgid "{message} {name} on schedule"
+msgstr "{message}: {name} по расписанию"
+
+#: androidbox/ui/window.py:1397
+msgid "Use a time like 08:30, in 24-hour form"
+msgstr "Используйте время в 24-часовом формате, например 08:30"
+
+#: androidbox/ui/window.py:1413
+#, python-brace-format
+msgid "There is already a state called {name}. Delete it first"
+msgstr "Состояние с именем {name} уже существует. Сначала удалите его"
+
+#: androidbox/ui/window.py:1415
+#, python-brace-format
+msgid "Saving {name}…"
+msgstr "Сохранение {name}…"
+
+#: androidbox/ui/window.py:1417
+#, python-brace-format
+msgid "Saved the state {name}"
+msgstr "Сохранено состояние {name}"
+
+#: androidbox/ui/window.py:1417
+msgid "Couldn't save the state"
+msgstr "Не удалось сохранить состояние"
+
+#: androidbox/ui/window.py:1419
+msgid "Keeps this instance exactly as it is now: its apps, its data and what's on screen. Load it later to come back to this moment."
+msgstr "Сохраняет приложения, данные и изображение на экране в точности как сейчас. Загрузите состояние позже для возвращения к этому моменту."
+
+#: androidbox/ui/window.py:1421
+msgid "Before the next level"
+msgstr "Перед следующим уровнем"
+
+#: androidbox/ui/window.py:1435
+#, python-brace-format
+msgid "Loading {name}…"
+msgstr "Загрузка {name}…"
+
+#: androidbox/ui/window.py:1437
+#, python-brace-format
+msgid "Back to {name}"
+msgstr "Возврат к {name}"
+
+#: androidbox/ui/window.py:1437
+msgid "Couldn't load that state"
+msgstr "Не удалось загрузить состояние"
+
+#: androidbox/ui/window.py:1439
+#, python-brace-format
+msgid "Go back to {name}?"
+msgstr "Вернуться к {name}?"
+
+#: androidbox/ui/window.py:1439
+msgid "Everything done in this instance since it was saved is lost, unless you save the current state first."
+msgstr "Все изменения после сохранения будут потеряны, если сначала не сохранить текущее состояние."
+
+#: androidbox/ui/window.py:1440
+msgid "Load it"
+msgstr "Загрузить"
+
+#: androidbox/ui/window.py:1453
+msgid "The saved state is removed for good."
+msgstr "Сохранённое состояние будет удалено без возможности восстановления."
+
+#: androidbox/ui/window.py:1455
+msgid "Couldn't delete that state"
+msgstr "Не удалось удалить состояние"
+
+#: androidbox/ui/window.py:1461
+msgid "Zip files (*.zip)"
+msgstr "ZIP-архивы (*.zip)"
+
+#: androidbox/ui/window.py:1464
+msgid "Collecting diagnostics…"
+msgstr "Сбор диагностики…"
+
+#: androidbox/ui/window.py:1467
+#, python-brace-format
+msgid "Saved {name}. "
+msgstr "Сохранено: {name}. "
+
+#: androidbox/ui/window.py:1467
+#, python-brace-format
+msgid "Found {value}: open summary.txt first"
+msgstr "Найдено: {value}. Сначала откройте summary.txt"
+
+#: androidbox/ui/window.py:1467
+msgid "No known problems in the log"
+msgstr "Известных неполадок в журнале нет"
+
+#: androidbox/ui/window.py:1470
+#, python-brace-format
+msgid "Couldn't save diagnostics: {error}"
+msgstr "Не удалось сохранить диагностику: {error}"
+
+#: androidbox/ui/window.py:1480
+msgid "Saved. Restart Android to use it"
+msgstr "Сохранено. Перезапустите Android для применения"
+
+#: androidbox/ui/window.py:1483
+msgid "Testing the proxy…"
+msgstr "Проверка прокси…"
+
+#: androidbox/ui/window.py:1486
+#, python-brace-format
+msgid "Couldn't test the proxy: {error}"
+msgstr "Не удалось проверить прокси: {error}"
+
+#: androidbox/ui/window.py:1500
+msgid "Custom display"
+msgstr "Своё разрешение экрана"
+
+#: androidbox/ui/window.py:1501
+msgid "Any size from 320 to 3840 pixels. Density is how large things look: 160 is small, 420 is a phone and 640 is huge."
+msgstr "Размер от 320 до 3840 пикселей. Плотность определяет размер элементов: 160 — мелкие, 420 — как на телефоне, 640 — очень крупные."
+
+#: androidbox/ui/window.py:1504
+msgid "Width and height, in pixels"
+msgstr "Ширина и высота в пикселях"
+
+#: androidbox/ui/window.py:1506
+msgid "Density, in dpi"
+msgstr "Плотность в dpi"
+
+#: androidbox/ui/window.py:1513
+msgid "Use whole numbers"
+msgstr "Введите целые числа"
+
+#: androidbox/ui/window.py:1517
+#, python-brace-format
+msgid "{value} has to be between {low} and {high}"
+msgstr "{value}: допустимый диапазон от {low} до {high}"
+
+#: androidbox/ui/window.py:1525
+msgid "Use this display"
+msgstr "Применить разрешение"
+
+#: androidbox/ui/window.py:1545
+#, python-brace-format
+msgid "{name} gets {size} GB the next time it starts"
+msgstr "На {name} будет {size} ГБ при следующем запуске"
+
+#: androidbox/ui/window.py:1547
+msgid "Change storage?"
+msgstr "Изменить хранилище?"
+
+#: androidbox/ui/window.py:1548
+#, python-brace-format
+msgid "{name} gets {size} GB, which erases every app and all data on it. This can't be undone."
+msgstr "На {name} будет {size} ГБ. Все приложения и данные будут стёрты. Это действие нельзя отменить."
+
+#: androidbox/ui/window.py:1550
+msgid "Erase and change"
+msgstr "Стереть и изменить"
+
+#: androidbox/ui/window.py:1581
+msgid "Skipped lines that aren't web addresses starting with http:// or https://"
+msgstr "Пропущены строки, которые не являются веб-адресами с http:// или https://"
+
+#: androidbox/ui/window.py:1583
+#, python-brace-format
+msgid "Using {count} mirror after Google"
+msgid_plural "Using {count} mirrors after Google"
+msgstr[0] "После Google используется {count} зеркало"
+msgstr[1] "После Google используются {count} зеркала"
+msgstr[2] "После Google используются {count} зеркал"
+
+#: androidbox/ui/window.py:1584
+msgid "Downloading from Google only"
+msgstr "Загрузка только с Google"
+
+#: androidbox/ui/window.py:1605
+msgid "Manage profiles…"
+msgstr "Управление профилями…"
+
+#: androidbox/ui/window.py:1633
+msgid "Your profile was updated from another PC"
+msgstr "Ваш профиль обновлён с другого компьютера"
+
+#: androidbox/ui/window.py:1640
+#, python-brace-format
+msgid "Switched to {name}"
+msgstr "Выбран профиль {name}"
+
+#: androidbox/ui/window.py:1651
+msgid "Start fresh with your own game controls, macros and presets."
+msgstr "Начните с нового профиля со своими раскладками, макросами и наборами настроек."
+
+#: androidbox/ui/window.py:1662
+msgid "Rename profile"
+msgstr "Переименовать профиль"
+
+#: androidbox/ui/window.py:1662
+#, python-brace-format
+msgid "A new name for {name}."
+msgstr "Новое имя для {name}."
+
+#: androidbox/ui/window.py:1672
+#, python-brace-format
+msgid "Created {value}"
+msgstr "Создано: {value}"
+
+#: androidbox/ui/window.py:1674
+msgid "Duplicate profile"
+msgstr "Дублировать профиль"
+
+#: androidbox/ui/window.py:1674
+#, python-brace-format
+msgid "Copy {name} with all of its layouts, macros and presets."
+msgstr "Создать копию {name} со всеми раскладками, макросами и наборами настроек."
+
+#: androidbox/ui/window.py:1682
+msgid " It is deleted on every PC that syncs it."
+msgstr " Он будет удалён на всех синхронизирующих его компьютерах."
+
+#: androidbox/ui/window.py:1697
+#, python-brace-format
+msgid "This removes its {layouts} game layouts, {saved} macros and {presets} presets. This can't be undone.{note}"
+msgstr "Будут удалены раскладки ({layouts}), макросы ({saved}) и наборы настроек ({presets}). Это действие нельзя отменить.{note}"
+
+#: androidbox/ui/window.py:1701
+msgid "Export profile"
+msgstr "Экспорт профиля"
+
+#: androidbox/ui/window.py:1705
+#, python-brace-format
+msgid "Saved {name} to {name2}"
+msgstr "{name} сохранён в {name2}"
+
+#: androidbox/ui/window.py:1717
+#, python-brace-format
+msgid "Imported {name}. Switch to it whenever you like"
+msgstr "Импортирован профиль {name}. Вы можете переключиться на него в любое время"
+
+#: androidbox/ui/window.py:1721
+msgid "Choose a sync folder"
+msgstr "Выбрать папку синхронизации"
+
+#: androidbox/ui/window.py:1727
+#, python-brace-format
+msgid "Couldn't use that folder: {error}"
+msgstr "Не удалось использовать папку: {error}"
+
+#: androidbox/ui/window.py:1732
+#, python-brace-format
+msgid "added {value} from this PC"
+msgstr "добавлено с этого компьютера: {value}"
+
+#: androidbox/ui/window.py:1734
+#, python-brace-format
+msgid "found {value} already there"
+msgstr "уже есть в папке: {value}"
+
+#: androidbox/ui/window.py:1735
+#, python-brace-format
+msgid "Syncing through {name}"
+msgstr "Синхронизация через {name}"
+
+#: androidbox/ui/window.py:1741
+#, python-brace-format
+msgid "Couldn't copy your profiles back: {error}"
+msgstr "Не удалось скопировать профили обратно: {error}"
+
+#: androidbox/ui/window.py:1744
+msgid "Sync is off. This PC keeps its own copy of your profiles"
+msgstr "Синхронизация выключена. Компьютер хранит собственную копию профилей"
+
+#: androidbox/ui/window.py:1755
+#, python-brace-format
+msgid "Saved the preset {name} to {value}"
+msgstr "Набор настроек {name} сохранён в {value}"
+
+#: androidbox/ui/window.py:1757
+msgid "Name it, and it shows up when you create an instance."
+msgstr "Назовите набор, и он станет доступен при создании экземпляра."
+
+#: androidbox/ui/window.py:1803
+#, python-brace-format
+msgid "Started from the {name} layout. Move each control onto the game's button"
+msgstr "Применена раскладка {name}. Переместите каждый элемент на соответствующую кнопку игры"
+
+#: androidbox/ui/window.py:1806 androidbox/ui/window.py:1868
+msgid "Replace this game's controls?"
+msgstr "Заменить управление этой игры?"
+
+#: androidbox/ui/window.py:1807
+#, python-brace-format
+msgid "The {name} layout takes the place of the controls you set up for {package}."
+msgstr "Раскладка {name} заменит настроенное вами управление для {package}."
+
+#: androidbox/ui/window.py:1809 androidbox/ui/window.py:1872
+msgid "Replace"
+msgstr "Заменить"
+
+#: androidbox/ui/window.py:1825
+msgid "a frame rate"
+msgstr "частота кадров"
+
+#: androidbox/ui/window.py:1825
+msgid "controls"
+msgstr "управление"
+
+#: androidbox/ui/window.py:1827
+#, python-brace-format
+msgid "The game list has {value} for {value2}. Use them?"
+msgstr "В списке игр есть {value} для {value2}. Применить?"
+
+#: androidbox/ui/window.py:1830
+msgid "Use them"
+msgstr "Применить"
+
+#: androidbox/ui/window.py:1839
+#, python-brace-format
+msgid "Google Play didn't open: {value}"
+msgstr "Не удалось открыть Google Play: {value}"
+
+#: androidbox/ui/window.py:1840
+msgid "no answer"
+msgstr "нет ответа"
+
+#: androidbox/ui/window.py:1845
+#, python-brace-format
+msgid "Google Play didn't open: {error}"
+msgstr "Не удалось открыть Google Play: {error}"
+
+#: androidbox/ui/window.py:1863
+#, python-brace-format
+msgid "Using the game list's {value} for {value2}"
+msgstr "Применены {value} из списка игр для {value2}"
+
+#: androidbox/ui/window.py:1870
+#, python-brace-format
+msgid "The game list's layout takes the place of the controls you set up for {value}. Export yours first on the Controls page if you want to keep them."
+msgstr "Раскладка из списка игр заменит ваше управление для {value}. Если хотите сохранить свою раскладку, сначала экспортируйте её на странице управления."
+
+#: androidbox/ui/window.py:1915
+#, python-brace-format
+msgid "The game list doesn't say how {name} runs on {value} yet. Add what you saw?"
+msgstr "В списке игр пока нет сведений о работе {name} на {value}. Добавить ваши наблюдения?"
+
+#: androidbox/ui/window.py:1917
+msgid "Draft it"
+msgstr "Подготовить запись"
+
+#: androidbox/ui/window.py:1923
+msgid "Share to the game list"
+msgstr "Поделиться в списке игр"
+
+#: androidbox/ui/window.py:1924
+msgid "Makes an entry with how this game runs here, its frame rate and its controls, for the game list on GitHub. Only share what you have checked yourself."
+msgstr "Создаёт запись для списка игр на GitHub: совместимость, частота кадров и управление. Делитесь только тем, что проверили сами."
+
+#: androidbox/ui/window.py:1926
+msgid " Androidbox filled in what it saw while you played; change anything that's wrong."
+msgstr " Androidbox заполнил данные по наблюдениям во время игры. Исправьте неточности."
+
+#: androidbox/ui/window.py:1935
+msgid "Anything worth knowing: a setting to change, what doesn't work"
+msgstr "Полезные сведения: что настроить, что не работает"
+
+#: androidbox/ui/window.py:1940
+#, python-brace-format
+msgid "How it runs on {value}"
+msgstr "Совместимость с {value}"
+
+#: androidbox/ui/window.py:1942
+msgid "Notes"
+msgstr "Примечания"
+
+#: androidbox/ui/window.py:1966
+msgid "GitHub opened with the entry filled in. Commit it there to open the pull request"
+msgstr "GitHub открыт с готовой записью. Сохраните её коммитом, чтобы открыть pull request"
+
+#: androidbox/ui/window.py:1972
+msgid "Save the game list entry"
+msgstr "Сохранить запись для списка игр"
+
+#: androidbox/ui/window.py:1980
+#, python-brace-format
+msgid "{name} is ready. Add it to the games folder on GitHub in a pull request, or upload it there with Add file, and it shows up for everyone once it is merged."
+msgstr "{name} готов. Добавьте файл в папку games на GitHub через pull request или загрузите кнопкой Add file. После принятия запись станет доступна всем."
+
+#: androidbox/ui/window.py:1984
+msgid "Open the games folder"
+msgstr "Открыть папку игр"
+
+#: androidbox/ui/window.py:1987
+msgid "Save file…"
+msgstr "Сохранить файл…"
+
+#: androidbox/ui/window.py:1988
+msgid "Send on GitHub"
+msgstr "Отправить на GitHub"
+
+#: androidbox/ui/window.py:2002
+#, python-brace-format
+msgid "Stopped {value}"
+msgstr "Остановлено: {value}"
+
+#: androidbox/ui/window.py:2002
+#, python-brace-format
+msgid "Couldn't stop {value}"
+msgstr "Не удалось остановить {value}"
+
+#: androidbox/ui/window.py:2009
+msgid "Android apps (*.apk *.apkm *.xapk *.apks);;All files (*)"
+msgstr "Приложения Android (*.apk *.apkm *.xapk *.apks);;Все файлы (*)"
+
+#: androidbox/ui/window.py:2023
+#, python-brace-format
+msgid "Stopped {count} app"
+msgid_plural "Stopped {count} apps"
+msgstr[0] "Остановлено: {count} приложение"
+msgstr[1] "Остановлено: {count} приложения"
+msgstr[2] "Остановлено: {count} приложений"
+
+#: androidbox/ui/window.py:2031
+#, python-brace-format
+msgid "Cleared {value}'s data"
+msgstr "Данные {value} очищены"
+
+#: androidbox/ui/window.py:2031
+#, python-brace-format
+msgid "Couldn't clear {value}"
+msgstr "Не удалось очистить {value}"
+
+#: androidbox/ui/window.py:2036
+#, python-brace-format
+msgid "Clear {value}'s data?"
+msgstr "Очистить данные {value}?"
+
+#: androidbox/ui/window.py:2037
+msgid "Its saved games, settings and sign-ins on this instance are erased. The app stays installed."
+msgstr "Сохранения, настройки и входы в аккаунты в этом экземпляре будут удалены. Приложение останется установленным."
+
+#: androidbox/ui/window.py:2046
+#, python-brace-format
+msgid "Removed {value}"
+msgstr "Удалено: {value}"
+
+#: androidbox/ui/window.py:2046
+#, python-brace-format
+msgid "Couldn't remove {package}"
+msgstr "Не удалось удалить {package}"
+
+#: androidbox/ui/window.py:2051
+#, python-brace-format
+msgid "Uninstall {value}?"
+msgstr "Удалить {value}?"
+
+#: androidbox/ui/window.py:2051
+msgid "Its data on this instance goes with it."
+msgstr "Данные приложения в этом экземпляре тоже будут удалены."
+
+#: androidbox/ui/window.py:2060
+#, python-brace-format
+msgid "Opens {name} in Androidbox"
+msgstr "Открывает {name} в Androidbox"
+
+#: androidbox/ui/window.py:2060
+#, python-brace-format
+msgid "Starts {name} in Androidbox"
+msgstr "Запускает {name} в Androidbox"
+
+#: androidbox/ui/window.py:2062
+#, python-brace-format
+msgid "Put {title} on your desktop"
+msgstr "Ярлык {title} добавлен на рабочий стол"
+
+#: androidbox/ui/window.py:2063
+#, python-brace-format
+msgid "Couldn't make the shortcut: {error}"
+msgstr "Не удалось создать ярлык: {error}"
+
+#: androidbox/ui/window.py:2084
+#, python-brace-format
+msgid "There's no instance called {value}"
+msgstr "Нет экземпляра с именем {value}"
+
+#: androidbox/ui/window.py:2121
+msgid "Open Androidbox"
+msgstr "Открыть Androidbox"
+
+#: androidbox/ui/window.py:2127
+msgid "Quit Androidbox"
+msgstr "Выйти из Androidbox"
+
+#: androidbox/ui/window.py:2168
+msgid "Androidbox: hide everything (boss key)"
+msgstr "Androidbox: скрыть всё (клавиша скрытия)"
+
+#: androidbox/ui/window.py:2172
+#, python-brace-format
+msgid "Androidbox macro: {value}"
+msgstr "Макрос Androidbox: {value}"
+
+#: androidbox/ui/window.py:2183
+msgid "This desktop doesn't let a program listen for shortcuts while another one is in front. Adding yourself to the input group makes it possible: sudo usermod -aG input $USER, then sign in again"
+msgstr "Рабочий стол не позволяет программе отслеживать сочетания клавиш в фоне. Добавьте себя в группу input командой sudo usermod -aG input $USER, затем войдите в систему заново"
+
+#: androidbox/ui/window.py:2188
+#, python-brace-format
+msgid "The desktop didn't give Androidbox {keys}. You can allow it in the desktop's shortcut settings"
+msgstr "Рабочий стол не предоставил Androidbox сочетание {keys}. Разрешите его в настройках сочетаний клавиш рабочего стола"
+
+#: androidbox/ui/window.py:2192
+#, python-brace-format
+msgid "Windows won't give Androidbox {keys}. Use Ctrl, Alt, Shift or Win with a key, and one no other program has taken"
+msgstr "Windows не предоставила Androidbox сочетание {keys}. Используйте Ctrl, Alt, Shift или Win с клавишей, не занятой другой программой"
+
+#: androidbox/ui/window.py:2196
+#, python-brace-format
+msgid "Androidbox couldn't take {keys}. Use Ctrl, Alt, Shift or Super with a key, and one no other program has taken"
+msgstr "Androidbox не смог назначить {keys}. Используйте Ctrl, Alt, Shift или Super с клавишей, не занятой другой программой"
+
+#: androidbox/ui/window.py:2236
+#, python-brace-format
+msgid "{value} wouldn't allow that: {error}"
+msgstr "{value} не разрешает это действие: {error}"
+
+#: androidbox/ui/window.py:2238
+msgid "Androidbox will open in the tray when you sign in"
+msgstr "Androidbox откроется в трее при входе в систему"
+
+#: androidbox/ui/window.py:2238
+#, python-brace-format
+msgid "Androidbox no longer starts with {SIGN_IN_NAME}"
+msgstr "Androidbox больше не запускается через {SIGN_IN_NAME}"
+
+#: androidbox/ui/window.py:2243
+msgid "Stop every Android first"
+msgstr "Сначала остановите все экземпляры Android"
+
+#: androidbox/ui/window.py:2245
+msgid "Choose where Androidbox keeps its files"
+msgstr "Выбрать папку файлов Androidbox"
+
+#: androidbox/ui/window.py:2250
+msgid "Move Androidbox's files?"
+msgstr "Переместить файлы Androidbox?"
+
+#: androidbox/ui/window.py:2252
+#, python-brace-format
+msgid "Everything moves to {target}. That can take a few minutes, and Androidbox restarts when it's done. The old copy is deleted after the restart."
+msgstr "Все файлы будут перемещены в {target}. Это может занять несколько минут, затем Androidbox перезапустится. Старая копия будет удалена после перезапуска."
+
+#: androidbox/ui/window.py:2254
+msgid "Move"
+msgstr "Переместить"
+
+#: androidbox/ui/window.py:2257
+msgid "Moving files"
+msgstr "Перемещение файлов"
+
+#: androidbox/ui/window.py:2257
+msgid "Copying Android's files to the new place."
+msgstr "Копирование файлов Android в новое место."
+
+#: androidbox/ui/window.py:2261
+msgid "Files moved"
+msgstr "Файлы перемещены"
+
+#: androidbox/ui/window.py:2261
+#, python-brace-format
+msgid "Androidbox now keeps its files in {target}. It has to restart to use them."
+msgstr "Теперь Androidbox хранит файлы в {target}. Для применения нужен перезапуск."
+
+#: androidbox/ui/window.py:2263
+msgid "Restart Androidbox"
+msgstr "Перезапустить Androidbox"
+
+#: androidbox/ui/window.py:2267
+msgid "Couldn't move the files"
+msgstr "Не удалось переместить файлы"
+
+#: androidbox/ui/window.py:2304
+msgid "Androidbox is still running"
+msgstr "Androidbox продолжает работать"
+
+#: androidbox/ui/window.py:2304
+msgid "Open it again from the tray icon. Quit from there to shut Android down."
+msgstr "Откройте его через значок в трее. Для остановки Android выберите выход в меню значка."
+
+#: androidbox/vision.py:9
+msgid "Strict"
+msgstr "Строгое"
+
+#: androidbox/vision.py:9
+msgid "Normal"
+msgstr "Обычное"
+
+#: androidbox/vision.py:9
+msgid "Loose"
+msgstr "Нестрогое"

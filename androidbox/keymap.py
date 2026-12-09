@@ -3,6 +3,7 @@ import math
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
+from . import i18n
 from . import profiles
 
 FIRST_TOUCH = 10
@@ -45,24 +46,30 @@ class Control:
 
     def describe(self):
         if self.kind == "joystick":
-            return f"Joystick on {'/'.join(self.keys)}, the D-pad and the left stick"
+            return i18n.t('Joystick on {value}, the D-pad and the left stick').format(value='/'.join(self.keys))
         if self.kind == "tilt":
-            return f"Tilt: {'/'.join(key for key in self.keys if key)} tip the device, like steering a wheel"
+            return i18n.t('Tilt: {value} tip the device, like steering a wheel').format(value='/'.join(key for key in self.keys if key))
         if self.kind == "aim":
-            return f"Aim: {self.key} locks the mouse to look around. The right stick works too"
+            return i18n.t('Aim: {key} locks the mouse to look around. The right stick works too').format(key=self.key)
         if self.kind == "look":
-            return f"Look: hold {self.key} and move the mouse to look around"
+            return i18n.t('Look: hold {key} and move the mouse to look around').format(key=self.key)
         if self.kind == "skill":
-            return f"Skill: hold {self.key}, point with the mouse, release to cast"
+            return i18n.t('Skill: hold {key}, point with the mouse, release to cast').format(key=self.key)
         if self.kind == "turbo":
-            return f"Turbo: hold {self.key} to tap rapidly at {self.x:.0%} across, {self.y:.0%} down"
+            return i18n.t('Turbo: hold {key} to tap rapidly at {x:.0%} across, {y:.0%} down').format(key=self.key, x=self.x, y=self.y)
         if self.kind == "swipe":
-            return f"Swipe: {self.key} drags along the arrow"
+            return i18n.t('Swipe: {key} drags along the arrow').format(key=self.key)
         if self.kind == "toggle":
-            return f"Hold: {self.key} presses {self.x:.0%} across, {self.y:.0%} down and holds until you press it again"
+            return i18n.t(
+                    'Hold: {key} presses {x:.0%} across, {y:.0%} down and holds until you press it again').format(
+                    key=self.key,
+                    x=self.x,
+                    y=self.y)
         if self.kind == "macro":
-            return f"Macro: {self.key} plays {self.macro or 'a macro'}, and stops it if you press it again"
-        return f"Tap at {self.x:.0%} across, {self.y:.0%} down"
+            return i18n.t('Macro: {key} plays {value}, and stops it if you press it again').format(
+                    key=self.key,
+                    value=self.macro or i18n.t('a macro'))
+        return i18n.t('Tap at {x:.0%} across, {y:.0%} down').format(x=self.x, y=self.y)
 
 
 def tap(x, y, key):
@@ -75,13 +82,13 @@ def swipe(x, y, x2, y2, key):
 
 # Starting points that match how most games of a kind lay out their screen. Move them onto the game's buttons
 TEMPLATES = {
-    "Shooter": ("Move, aim with the mouse, fire, scope, jump, reload, crouch and sprint", [
+    i18n.mark("Shooter"): (i18n.mark("Move, aim with the mouse, fire, scope, jump, reload, crouch and sprint"), [
         {"kind": "joystick", "x": 0.14, "y": 0.68},
         {"kind": "aim", "x": 0.70, "y": 0.40, "key": "F1"},
         tap(0.88, 0.66, "Mouse Left"), tap(0.88, 0.45, "Mouse Right"), tap(0.80, 0.82, "Space"),
         tap(0.72, 0.60, "R"), tap(0.93, 0.84, "C"), tap(0.55, 0.62, "F"),
         {"kind": "toggle", "x": 0.14, "y": 0.44, "key": "Shift"}]),
-    "MOBA": ("Move, attack, four skills you aim with the mouse, two spells and recall", [
+    i18n.mark("MOBA"): (i18n.mark("Move, attack, four skills you aim with the mouse, two spells and recall"), [
         {"kind": "joystick", "x": 0.13, "y": 0.70},
         {"kind": "turbo", "x": 0.90, "y": 0.80, "key": "Space"},
         {"kind": "skill", "x": 0.78, "y": 0.86, "key": "Q", "size": 0.10},
@@ -89,13 +96,13 @@ TEMPLATES = {
         {"kind": "skill", "x": 0.90, "y": 0.60, "key": "E", "size": 0.10},
         {"kind": "skill", "x": 0.70, "y": 0.76, "key": "R", "size": 0.10},
         tap(0.62, 0.88, "D"), tap(0.66, 0.82, "F"), tap(0.56, 0.90, "B")]),
-    "Racing (tilt)": ("Steer by tilting the device with A and D, plus gas, brake and boost", [
+    i18n.mark("Racing (tilt)"): (i18n.mark("Steer by tilting the device with A and D, plus gas, brake and boost"), [
         {"kind": "tilt", "x": 0.14, "y": 0.50, "keys": ["", "A", "", "D"], "size": 0.08},
         tap(0.88, 0.72, "W"), tap(0.80, 0.84, "S"), tap(0.92, 0.50, "Space"), tap(0.08, 0.82, "Shift")]),
-    "Action platformer": ("Move, jump and two attacks", [
+    i18n.mark("Action platformer"): (i18n.mark("Move, jump and two attacks"), [
         {"kind": "joystick", "x": 0.14, "y": 0.68},
         tap(0.88, 0.78, "Space"), tap(0.78, 0.84, "J"), tap(0.90, 0.62, "K"), tap(0.80, 0.60, "L")]),
-    "Endless runner": ("Swipe up, down, left and right with the arrow keys", [
+    i18n.mark("Endless runner"): (i18n.mark("Swipe up, down, left and right with the arrow keys"), [
         swipe(0.5, 0.68, 0.5, 0.40, "Up"), swipe(0.5, 0.42, 0.5, 0.70, "Down"),
         swipe(0.62, 0.55, 0.30, 0.55, "Left"), swipe(0.38, 0.55, 0.70, 0.55, "Right"), tap(0.5, 0.85, "Space")]),
 }

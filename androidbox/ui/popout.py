@@ -2,6 +2,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from .. import i18n
+from . import localization
 from .. import paths
 from .host import ScreenActions
 from .pages import ScreenPage
@@ -71,10 +73,10 @@ class PopoutWindow(QWidget, ScreenActions):
         self.screen.tools.hide()
         self.screen.set_edge_to_edge(True)
         self.showFullScreen()
-        self.toast("Press F11 to leave full screen")
+        self.toast(i18n.t("Press F11 to leave full screen"))
 
     def refresh(self):
-        self.setWindowTitle(f"{self.controller.instance.name} · Androidbox")
+        localization.set_text(self, f"{self.controller.instance.name} · Androidbox", 'setWindowTitle')
         self.screen.refresh(self.controller)
 
     def showEvent(self, event):

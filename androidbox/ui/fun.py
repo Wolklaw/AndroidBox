@@ -4,6 +4,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QWidget
 
+from .. import i18n
 from . import theme
 
 
@@ -13,25 +14,25 @@ KONAMI = [Qt.Key.Key_Up, Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Down, Qt.Key
 
 LOGO_CLICKS = 7
 LOGO_QUIPS = [
-    "Androidbox: now with 100% more green robot.",
-    "You found the logo. It does nothing. It's very proud of that.",
-    "Fun fact: this is a phone pretending to be a window pretending to be a phone.",
-    "Seven clicks. Your mouse is fine. Your commitment is noted.",
-    "No ads were harmed in the making of this app.",
+    i18n.t("Androidbox: now with 100% more green robot."),
+    i18n.t("You found the logo. It does nothing. It's very proud of that."),
+    i18n.t("Fun fact: this is a phone pretending to be a window pretending to be a phone."),
+    i18n.t("Seven clicks. Your mouse is fine. Your commitment is noted."),
+    i18n.t("No ads were harmed in the making of this app."),
 ]
 
 # Typed into the Ctrl+K search: phrase, then what it says. A few of them do something as well, below
 SECRETS = {
-    "xyzzy": "Nothing happens.",
-    "sudo": "Nice try. You're already root, in a way that matters to nobody.",
-    "42": "The answer. Now, what was the question?",
-    "hello there": "General Kenobi. Shall we start Android?",
-    "matrix": "There is no spoon, only an emulator.",
-    "beep": "Boop.",
-    "rickroll": "Never gonna give you up. Never gonna let your instance down.",
-    "do a barrel roll": "Hold on.",
-    "konami": "+30 lives. Cheat codes work here, never in your games.",
-    "confetti": "Congratulations on nothing in particular.",
+    "xyzzy": i18n.t("Nothing happens."),
+    "sudo": i18n.t("Nice try. You're already root, in a way that matters to nobody."),
+    "42": i18n.t("The answer. Now, what was the question?"),
+    "hello there": i18n.t("General Kenobi. Shall we start Android?"),
+    "matrix": i18n.t("There is no spoon, only an emulator."),
+    "beep": i18n.t("Boop."),
+    "rickroll": i18n.t("Never gonna give you up. Never gonna let your instance down."),
+    "do a barrel roll": i18n.t("Hold on."),
+    "konami": i18n.t("+30 lives. Cheat codes work here, never in your games."),
+    "confetti": i18n.t("Congratulations on nothing in particular."),
 }
 CONFETTI = {"konami", "confetti"}
 

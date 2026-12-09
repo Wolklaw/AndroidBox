@@ -1,11 +1,12 @@
 """Looking at the screen without any image library: a small grid of colours is enough to tell whether an area
 looks the way it did when a macro step was made, and whether the screen has stopped changing."""
 import base64
+from . import i18n
 
 GRID = 16
 STILL_GRID = 24
 WHOLE_SCREEN = (0.0, 0.0, 1.0, 1.0)
-TOLERANCES = ((0.04, "Strict"), (0.08, "Normal"), (0.16, "Loose"))
+TOLERANCES = ((0.04, i18n.mark("Strict")), (0.08, i18n.mark("Normal")), (0.16, i18n.mark("Loose")))
 
 
 def depth_of(frame, width, height):

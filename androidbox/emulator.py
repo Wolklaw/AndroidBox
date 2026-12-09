@@ -10,6 +10,7 @@ import time
 import zipfile
 from pathlib import Path
 
+from . import i18n
 from . import bridge, installer, instances, native, paths, socks_relay
 
 AD_BLOCKING_DNS = "dns.adguard-dns.com"
@@ -350,7 +351,7 @@ class Emulator:
                 bundle.extractall(folder)
             apks = sorted(str(apk) for apk in Path(folder).rglob("*.apk"))
             if not apks:
-                return False, "No APK files inside this package"
+                return False, i18n.t("No APK files inside this package")
             code, output = self.adb("install-multiple", "-r", *apks, timeout=900)
             if code != 0 or "Success" not in output:
                 return False, last_line(output)
@@ -375,7 +376,7 @@ class Emulator:
         while process.poll() is None:
             if time.monotonic() > deadline:
                 process.kill()
-                return False, "The copy took too long and was stopped"
+                return False, i18n.t("The copy took too long and was stopped")
             if progress and size:
                 done = self.remote_size(target)
                 if done is not None:
@@ -386,7 +387,7 @@ class Emulator:
             return False, last_line(output)
         # adb can report success for a copy that stopped short, so the size on the device has to match
         if size and self.remote_size(target) != size:
-            return False, "The file arrived incomplete"
+            return False, i18n.t("The file arrived incomplete")
         return True, ""
 
     def push(self, file, progress=None, attempts=3):

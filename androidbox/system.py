@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import native, paths
+from . import i18n, native, paths
 
 if native.WINDOWS:
     import winreg
@@ -15,7 +15,7 @@ RUN_NAME = "Androidbox"
 OLD_RUN_NAME = "DroidCore"
 RESERVED_MEMORY = 4096
 # What opens Androidbox at sign-in is called by this name in the settings, and a shortcut file ends like this
-SIGN_IN_NAME = "Windows" if native.WINDOWS else "your desktop"
+SIGN_IN_NAME = "Windows" if native.WINDOWS else i18n.mark("your desktop")
 SHORTCUT_SUFFIX = ".lnk" if native.WINDOWS else ".desktop"
 AUTOSTART_FILE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart" / "androidbox.desktop"
 

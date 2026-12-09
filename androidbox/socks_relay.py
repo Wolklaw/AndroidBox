@@ -11,6 +11,8 @@ import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from . import i18n
+
 CONNECT_TIMEOUT = 20
 HEAD_LIMIT = 1 << 16
 SOCKS_REPLIES = {1: "general failure", 2: "not allowed by the proxy's rules", 3: "network unreachable",
@@ -173,9 +175,9 @@ def check(kind, host, port, user="", password="", timeout=10):
     steps = probe(kind, host, port, user, password, timeout=timeout)
     failed = next((step for step in steps if not step.ok), None)
     if not failed:
-        return True, f"The proxy works ({'SOCKS5' if kind == 'socks' else 'HTTP'})"
+        return True, i18n.t("The proxy works ({kind})").format(kind="SOCKS5" if kind == "socks" else "HTTP")
     if failed.key in ("lookup", "connect"):
-        return False, f"Couldn't use the proxy: {failed.detail}"
+        return False, i18n.t("Couldn't use the proxy: {detail}").format(detail=failed.detail)
     return False, failed.detail[:1].upper() + failed.detail[1:]
 
 

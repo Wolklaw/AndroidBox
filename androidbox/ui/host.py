@@ -1,20 +1,22 @@
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QComboBox, QFileDialog, QLineEdit
 
+from .. import i18n
+from . import localization
 from .files import FileBrowser
 from .widgets import Modal, label, row
 
 PLACES = {
-    "New York": (40.7128, -74.0060),
-    "San Francisco": (37.7749, -122.4194),
-    "Toronto": (43.6532, -79.3832),
-    "London": (51.5074, -0.1278),
-    "Paris": (48.8566, 2.3522),
-    "Berlin": (52.5200, 13.4050),
-    "Tokyo": (35.6762, 139.6503),
-    "Seoul": (37.5665, 126.9780),
-    "Sydney": (-33.8688, 151.2093),
-    "São Paulo": (-23.5505, -46.6333),
+    i18n.mark("New York"): (40.7128, -74.0060),
+    i18n.mark("San Francisco"): (37.7749, -122.4194),
+    i18n.mark("Toronto"): (43.6532, -79.3832),
+    i18n.mark("London"): (51.5074, -0.1278),
+    i18n.mark("Paris"): (48.8566, 2.3522),
+    i18n.mark("Berlin"): (52.5200, 13.4050),
+    i18n.mark("Tokyo"): (35.6762, 139.6503),
+    i18n.mark("Seoul"): (37.5665, 126.9780),
+    i18n.mark("Sydney"): (-33.8688, 151.2093),
+    i18n.mark("São Paulo"): (-23.5505, -46.6333),
 }
 
 
@@ -62,10 +64,10 @@ class ScreenActions:
 
     def shake(self):
         if self.live() and self.live().instance.real:
-            self.toast("Androidbox can't shake a real phone", "text")
+            self.toast(i18n.t("Androidbox can't shake a real phone"), "text")
         elif self.live():
             self.live().shake()
-            self.toast("Shaking the device")
+            self.toast(i18n.t("Shaking the device"))
 
     def screenshot(self):
         if self.live():
@@ -83,7 +85,7 @@ class ScreenActions:
 
     def record_macro(self):
         if not self.live():
-            self.toast("Start Android first")
+            self.toast(i18n.t("Start Android first"))
             return
         self.show_screen()
         if not self.live().recording_macro:
@@ -94,37 +96,37 @@ class ScreenActions:
         controller = self.active()
         if controller:
             controller.set_eco(not controller.instance.eco)
-            self.toast("Eco mode on: fewer frames, lower CPU use" if controller.instance.eco else "Eco mode off")
+            self.toast(i18n.t("Eco mode on: fewer frames, lower CPU use") if controller.instance.eco else i18n.t("Eco mode off"))
         self.refresh_tools()
 
     def toggle_sync(self):
         self.set_pref("sync_input", not self.prefs["sync_input"])
-        self.toast("Input now goes to every running instance" if self.prefs["sync_input"] else "Input sync off")
+        self.toast(i18n.t("Input now goes to every running instance") if self.prefs["sync_input"] else i18n.t("Input sync off"))
 
     def toggle_mute(self):
         controller = self.active()
         if controller:
             controller.set_muted(not controller.instance.muted)
-            self.toast(f"{controller.instance.name} is muted" if controller.instance.muted else "Sound is back on")
+            self.toast(i18n.t('{name} is muted').format(name=controller.instance.name) if controller.instance.muted else i18n.t("Sound is back on"))
         self.refresh_tools()
 
     def toggle_pin(self):
         self.set_pref("always_on_top", not self.prefs["always_on_top"])
-        self.toast("Androidbox stays on top" if self.prefs["always_on_top"] else "Androidbox no longer stays on top")
+        self.toast(i18n.t("Androidbox stays on top") if self.prefs["always_on_top"] else i18n.t("Androidbox no longer stays on top"))
 
     def pull_files(self):
         controller = self.live()
         if controller:
             FileBrowser(self.dialog_parent(), controller, self.toast).open()
         else:
-            self.toast("Start Android first")
+            self.toast(i18n.t("Start Android first"))
 
     def check_now(self):
         self.check_for_updates(manual=True)
 
     def toggle_game_controls(self):
         self.set_pref("game_controls", not self.prefs["game_controls"])
-        self.toast("Game controls on" if self.prefs["game_controls"] else "Game controls off")
+        self.toast(i18n.t("Game controls on") if self.prefs["game_controls"] else i18n.t("Game controls off"))
 
     def edit_controls(self):
         self.show_screen()
@@ -136,13 +138,13 @@ class ScreenActions:
         self.refresh_tools()
 
     def choose_apps(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Install apps", "",
-                                                "Android apps (*.apk *.apks *.xapk *.apkm);;All files (*.*)")
+        files, _ = localization.file_dialog(QFileDialog.getOpenFileNames, self, i18n.t("Install apps"), "",
+                                                i18n.t("Android apps (*.apk *.apks *.xapk *.apkm);;All files (*.*)"))
         if files and self.active():
             self.active().open_files(files)
 
     def choose_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Add files to Android", "", "All files (*.*)")
+        files, _ = localization.file_dialog(QFileDialog.getOpenFileNames, self, i18n.t("Add files to Android"), "", i18n.t("All files (*.*)"))
         if files and self.active():
             self.active().open_files(files)
 
@@ -151,38 +153,38 @@ class ScreenActions:
         if not controller:
             return
         if controller.instance.real:
-            self.toast("Your phone uses its own GPS, so Androidbox can't set its location", "text")
+            self.toast(i18n.t("Your phone uses its own GPS, so Androidbox can't set its location"), "text")
             return
-        modal = Modal(self.dialog_parent(), "Set location", "Apps will see this as the device's GPS position.")
+        modal = Modal(self.dialog_parent(), i18n.t("Set location"), i18n.t("Apps will see this as the device's GPS position."))
         place = QComboBox()
-        place.addItem("Custom", None)
+        localization.add_item(place, i18n.t("Custom"), None)
         for name, spot in PLACES.items():
-            place.addItem(name, spot)
+            localization.add_item(place, i18n.t(name), spot)
         latitude = QLineEdit("40.7128")
         longitude = QLineEdit("-74.0060")
 
         def pick_place():
             spot = place.currentData()
             if spot:
-                latitude.setText(str(spot[0]))
-                longitude.setText(str(spot[1]))
+                localization.set_text(latitude, str(spot[0]))
+                localization.set_text(longitude, str(spot[1]))
 
         def apply():
             try:
                 lat, lng = float(latitude.text()), float(longitude.text())
             except ValueError:
-                self.toast("Enter numbers like 40.7128 and -74.0060", "bad")
+                self.toast(i18n.t("Enter numbers like 40.7128 and -74.0060"), "bad")
                 return False
             if not (-90 <= lat <= 90 and -180 <= lng <= 180):
-                self.toast("That spot is off the map", "bad")
+                self.toast(i18n.t("That spot is off the map"), "bad")
                 return False
             controller.locate(lat, lng)
 
         place.currentIndexChanged.connect(pick_place)
-        modal.add(label("Place", "Section"))
+        modal.add(label(i18n.t("Place"), "Section"))
         modal.add(place)
-        modal.add(label("Latitude and longitude", "Section"))
+        modal.add(label(i18n.t("Latitude and longitude"), "Section"))
         modal.add(row(latitude, longitude))
         modal.cancel()
-        modal.action("Set location", apply)
+        modal.action(i18n.t("Set location"), apply)
         modal.open()
