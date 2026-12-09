@@ -42,7 +42,6 @@ What is planned for Androidbox, roughly in order. Nothing here is a promise or a
   the picture search is on a busy game screen
 - Check every new feature on a running instance, on Android 16 and on the Android 4.1 image
 - Split the main window and pages code into smaller parts before the bigger work below adds to them
-- Finish code signing through the SignPath Foundation, so Windows and antivirus tools stop flagging the installer
 
 ## Bigger work
 

@@ -1,23 +1,31 @@
 name: Release
 
 # Every push to main that raises the version in androidbox/__init__.py builds the installer and publishes it as a
-# release, with the Windows installer and the Linux package. Installed copies of Androidbox look for the newest release
+# release, with the signed Windows installer and the Linux package. Installed copies of Androidbox look for the newest release
 # and offer to update themselves from it.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      test:
+        description: Build and sign the current version without publishing it
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +39,7 @@ jobs:
         run: |
           $version = (Select-String -Path androidbox/__init__.py -Pattern 'VERSION = "(.+)"').Matches[0].Groups[1].Value
           gh release view "v$version" --json tagName *> $null
-          $released = if ($LASTEXITCODE -eq 0) { "true" } else { "false" }
+          $released = if ($LASTEXITCODE -eq 0 -and "${{ inputs.test }}" -ne "true") { "true" } else { "false" }
           "version=$version" >> $env:GITHUB_OUTPUT
           "released=$released" >> $env:GITHUB_OUTPUT
           Write-Host "Version $version, already released: $released"
@@ -101,13 +109,81 @@ jobs:
           git -c core.autocrlf=false archive --format=tar.gz --prefix="Androidbox-$version/" -o "dist/Androidbox-$version-linux.tar.gz" HEAD
           if ($LASTEXITCODE -ne 0) { throw "Packing the Linux release failed" }
 
-      - name: Publish the release
+      - uses: actions/upload-artifact@v4
         if: steps.version.outputs.released == 'false'
+        with:
+          name: unsigned
+          path: |
+            dist/Androidbox-Setup-*.exe
+            dist/Androidbox-*-linux.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  # Only this job can sign: the `signing` environment is open to main alone, and the build never sees it
+  publish:
+    needs: build
+    if: needs.build.outputs.released == 'false'
+    runs-on: windows-latest
+    environment: signing
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: dist
+
+      - name: Sign in to Azure
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Sign the installer
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: wolklaw-signing
+          certificate-profile-name: nexdesk
+          files: ${{ github.workspace }}\dist\Androidbox-Setup-${{ needs.build.outputs.version }}.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: Androidbox
+          # Nothing the build job could have left in the cache runs here
+          cache-dependencies: false
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-cli-credential: false
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
+          exclude-interactive-browser-credential: true
+
+      - name: Check the signature
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature "dist/Androidbox-Setup-${{ needs.build.outputs.version }}.exe"
+          $signature | Format-List Status, StatusMessage
+          if ($signature.Status -ne "Valid") { throw "The installer's signature is not valid" }
+          if (-not $signature.TimeStamperCertificate) { throw "The signature has no timestamp, so it would expire" }
+
+      - name: Publish the release
+        if: ${{ !inputs.test }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = "${{ steps.version.outputs.version }}"
+          $version = "${{ needs.build.outputs.version }}"
           $previous = gh release view --json tagName --jq .tagName 2>$null
           # The newest release's tag may not be in this checkout, and then there is nothing to compare against
           if ($previous) { git rev-parse --verify --quiet "refs/tags/$previous" *> $null; if ($LASTEXITCODE -ne 0) { $previous = $null } }

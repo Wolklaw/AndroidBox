@@ -82,7 +82,7 @@ On Linux? Go to [On Linux](#on-linux).
 **Then:**
 1. Download `Androidbox-Setup-<version>.exe` from the
    [latest release](https://github.com/Wolklaw/Androidbox/releases/latest).
-2. Run it. Windows may warn that the app is from an unknown publisher, because it isn't code-signed.
+2. Run it. The installer is code-signed, but Windows SmartScreen may still warn you about a new file.
    Choose **More info**, then **Run anyway**.
 3. Follow the setup wizard. It installs Androidbox in `Program Files` for everyone on the PC and asks
    Windows for permission once. No admin rights? Choose **Install for me only** on the first page and it
@@ -751,10 +751,9 @@ what to ask about first, and what I won't merge. Opening a pull request shows a 
 
 ## Code signing policy
 
-Androidbox's installer isn't code-signed yet, which is why Windows warns about an unknown publisher. Free code
-signing from [SignPath.io](https://signpath.io), with a certificate from the
-[SignPath Foundation](https://signpath.org), has been applied for. Once it's approved, every release
-installer will be signed with it, and this section will say so.
+Since 1.19.0, Androidbox's Windows installer is code-signed with Microsoft's
+[Azure Artifact Signing](https://azure.microsoft.com/products/artifact-signing). Windows SmartScreen may still warn
+you about a new release until enough people have downloaded it.
 
 - **Who signs:** only releases built from this repository's `main` branch by the
   [release workflow](.github/workflows/release.yml) on GitHub Actions.
