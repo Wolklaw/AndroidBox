@@ -226,6 +226,7 @@ class NewPort(unittest.TestCase):
     def test_serial_learned_on_a_plain_connect(self):
         phone = mirror.RealPhone(instances.Instance(id="box1", name="Phone", slot=1, device="192.168.0.197:40845"))
         with mock.patch.object(mirror, "connect", return_value=(True, "")), \
+                mock.patch.object(mirror, "moved_to", return_value=None), \
                 mock.patch.object(mirror, "phone_serial", return_value="38091FDJG0085Q") as asked:
             phone.reconnect()
             self.assertEqual(phone.instance.phone_serial, "38091FDJG0085Q")
@@ -234,3 +235,34 @@ class NewPort(unittest.TestCase):
             phone.reconnect()
         self.assertEqual(asked.call_count, 1)
         self.assertFalse(phone.moved)
+
+    def test_known_serial_skips_the_stale_address(self):
+        phone = mirror.RealPhone(instances.Instance(id="box1", name="Phone", slot=1, device="192.168.0.197:43939",
+                                                    phone_serial="38091FDJG0085Q"))
+        tried = []
+
+        def connect(address):
+            tried.append(address)
+            return address == "192.168.0.200:42263", ""
+        with mock.patch.object(mirror, "connect", side_effect=connect), \
+                mock.patch.object(mirror, "moved_to", return_value="192.168.0.200:42263"):
+            phone.reconnect()
+        self.assertEqual(tried, ["192.168.0.200:42263"])
+        self.assertEqual(phone.instance.device, "192.168.0.200:42263")
+        self.assertTrue(phone.moved)
+
+    def test_starting_while_connecting(self):
+        phone = mirror.RealPhone(instances.Instance(id="box1", name="Phone", slot=1, device="192.168.0.197:43939"))
+        with mock.patch.object(mirror.threading, "Thread"):
+            phone.start()
+        self.assertTrue(phone.connecting)
+        with mock.patch.object(phone, "adb", side_effect=AssertionError("no adb while connecting")):
+            self.assertTrue(phone.running())
+            self.assertFalse(phone.booted())
+        self.assertIsNone(phone.grpc_token())
+        with mock.patch.object(mirror, "connect", return_value=(False, "")), \
+                mock.patch.object(mirror, "moved_to", return_value=None):
+            phone.reconnect()
+        self.assertFalse(phone.connecting)
+        with mock.patch.object(phone, "adb", return_value=(1, "")):
+            self.assertFalse(phone.running())
