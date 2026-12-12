@@ -841,21 +841,48 @@ def connect(address):
     return ok, emulator.last_line(output)
 
 
-def wireless_phones():
-    """[host:port] for every phone on this network announcing Wi-Fi debugging, which adb finds by mDNS"""
+def announced():
+    """[(serial, host:port)] for every phone on this network announcing Wi-Fi debugging, which adb finds by mDNS.
+    The serial comes from the service's name, adb-<serial>-<random>, and is the phone's own (ro.serialno)"""
     code, output = emulator.run([str(paths.ADB), "mdns", "services"], 10)
     if code != 0:
         return []
-    return [line.split()[-1] for line in output.splitlines()
-            if len(line.split()) >= 3 and line.split()[1].startswith("_adb-tls-connect") and ":" in line.split()[-1]]
+    found = []
+    for line in output.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[1].startswith("_adb-tls-connect") and ":" in parts[-1]:
+            name = re.match(r"adb-(.+)-[^-]+$", parts[0])
+            found.append((name.group(1) if name else "", parts[-1]))
+    return found
 
 
-def moved_to(address):
-    """Where a phone at host:port went: Android picks a new port each time Wi-Fi debugging is turned on, so a saved
-    address goes stale. The one phone announcing itself on the same host with another port, or None"""
-    host = address.rpartition(":")[0]
-    others = {found for found in wireless_phones() if found.rpartition(":")[0] == host and found != address}
-    return others.pop() if len(others) == 1 else None
+def wireless_phones():
+    """[host:port] for every phone on this network announcing Wi-Fi debugging"""
+    return [address for _, address in announced()]
+
+
+def moved_to(address, serial=""):
+    """Where a phone saved at host:port went, or None. Android picks a new port each time Wi-Fi debugging is turned
+    on, and the router can give the phone a new address too, so a saved one goes stale. With the phone's serial it
+    is found by that. Without it (phones saved before the serial was kept): the one phone on the same host, or else
+    the only phone on the network. adb only connects to a phone paired with this PC, so that can't be a stranger's"""
+    phones = announced()
+    # Still announced there, so the connection failed for some other reason. Unless another phone now has it
+    if any(found == address and (not serial or found_serial == serial) for found_serial, found in phones):
+        return None
+    if serial:
+        matches = {found for found_serial, found in phones if found_serial == serial}
+    else:
+        host = address.rpartition(":")[0]
+        matches = {found for _, found in phones if found.rpartition(":")[0] == host}
+        if not matches and len(phones) == 1:
+            matches = {phones[0][1]}
+    return matches.pop() if len(matches) == 1 else None
+
+
+def phone_serial(address):
+    code, output = emulator.run(adb_command(address, "shell", "getprop", "ro.serialno"), 10)
+    return output.strip() if code == 0 else ""
 
 
 def pair(address, code):
@@ -933,7 +960,8 @@ class RealPhone(emulator.Emulator):
         super().__init__(instance)
         self.active = False
         self.recorder = None
-        # Set when the phone was found on a new port, for whoever keeps the saved instances to save it
+        # Set when the phone was found at a new address or its serial was learned, for whoever keeps the saved
+        # instances to save it
         self.moved = False
 
     @property
@@ -947,12 +975,17 @@ class RealPhone(emulator.Emulator):
             threading.Thread(target=self.reconnect, daemon=True).start()
 
     def reconnect(self):
-        if connect(self.instance.device)[0]:
-            return
-        address = moved_to(self.instance.device)
-        if address and connect(address)[0]:
+        if not connect(self.instance.device)[0]:
+            address = moved_to(self.instance.device, self.instance.phone_serial)
+            if not address or not connect(address)[0]:
+                return
             self.instance.device = address
             self.moved = True
+        if not self.instance.phone_serial:
+            serial = phone_serial(self.instance.device)
+            if serial:
+                self.instance.phone_serial = serial
+                self.moved = True
 
     def stop(self):
         self.active = False
