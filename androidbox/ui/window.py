@@ -1290,6 +1290,7 @@ class MainWindow(QMainWindow, ScreenActions):
                 add(f"Start {name}", "Instance", other.start)
             elif other.state == "on":
                 add(f"Stop {name}", "Instance", other.stop)
+                add(f"Restart {name}", "Instance", other.restart)
         for title, method, needs_live in (
                 ("Take a screenshot", "screenshot", True), ("Record the screen", "toggle_video", True),
                 ("Rotate the screen", "rotate", True), ("Full screen", "toggle_fullscreen", False),

@@ -127,7 +127,10 @@ class Emulator:
             args.append("-no-metrics")
         if wipe:
             args.append("-wipe-data")
-        if fresh:
+        if not self.instance.quick_boot:
+            # Neither loads Android's saved state nor saves one on the way out; saved states still work
+            args.append("-no-snapshot")
+        elif fresh:
             args.append("-no-snapshot-load")
         self.close_relay()
         proxy = instances.proxy_argument(self.instance.proxy)
@@ -143,7 +146,11 @@ class Emulator:
             _, speed, delay = instances.NETWORK_PROFILES[self.instance.network]
             args += ["-netspeed", speed, "-netdelay", delay]
         self.wait_for_previous_run()
-        self.quick_boot = (self.instance.folder / "snapshots" / "default_boot").exists() and not (wipe or fresh)
+        quick = self.instance.folder / "snapshots" / "default_boot"
+        if not self.instance.quick_boot:
+            # A state left from before Quick Boot was turned off would put Android back weeks if it's turned on again
+            shutil.rmtree(quick, ignore_errors=True)
+        self.quick_boot = quick.exists() and not (wipe or fresh)
         self.started = time.monotonic()
         paths.LOGS.mkdir(parents=True, exist_ok=True)
         native.exclude_from_error_reporting()

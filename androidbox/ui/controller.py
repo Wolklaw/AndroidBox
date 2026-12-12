@@ -375,7 +375,8 @@ class Controller(QObject):
         background(self.emulator.stop, finished, finished)
 
     def restart(self):
-        self.stop(then=self.start)
+        # A full boot, like turning a phone off and on, rather than going back to the state saved on the way out
+        self.stop(then=lambda: self.start(fresh=True))
 
     def factory_reset(self):
         self.stop(then=lambda: self.start(wipe=True))
@@ -635,6 +636,10 @@ class Controller(QObject):
 
     def set_autostart(self, enabled):
         self.instance.autostart = enabled
+        self.save()
+
+    def set_quick_boot(self, enabled):
+        self.instance.quick_boot = enabled
         self.save()
 
     def set_separate_screen(self, enabled):
