@@ -963,6 +963,8 @@ class RealPhone(emulator.Emulator):
         # Set when the phone was found at a new address or its serial was learned, for whoever keeps the saved
         # instances to save it
         self.moved = False
+        # True while a Wi-Fi phone is being connected to, which counts as starting rather than off
+        self.connecting = False
 
     @property
     def wireless(self):
@@ -972,15 +974,38 @@ class RealPhone(emulator.Emulator):
         self.active = True
         self.started = time.monotonic()
         if self.wireless:
+            self.connecting = True
             threading.Thread(target=self.reconnect, daemon=True).start()
 
     def reconnect(self):
-        if not connect(self.instance.device)[0]:
-            address = moved_to(self.instance.device, self.instance.phone_serial)
-            if not address or not connect(address)[0]:
+        try:
+            address = self.reachable()
+            if not address:
                 return
-            self.instance.device = address
-            self.moved = True
+            if address != self.instance.device:
+                self.instance.device = address
+                self.moved = True
+            self.learn_serial()
+        finally:
+            self.connecting = False
+
+    def reachable(self):
+        """The address the phone answers on, now connected, or None"""
+        saved, serial = self.instance.device, self.instance.phone_serial
+        # With the serial, adb's mDNS list says at once where the phone is now, so a stale address isn't waited on
+        if serial:
+            address = moved_to(saved, serial)
+            if address and connect(address)[0]:
+                return address
+        if connect(saved)[0]:
+            return saved
+        if not serial:
+            address = moved_to(saved)
+            if address and connect(address)[0]:
+                return address
+        return None
+
+    def learn_serial(self):
         if not self.instance.phone_serial:
             serial = phone_serial(self.instance.device)
             if serial:
@@ -996,10 +1021,15 @@ class RealPhone(emulator.Emulator):
     def running(self):
         if not self.active:
             return False
+        if self.connecting:
+            # Not booted yet, so the instance shows as starting instead of off
+            return True
         code, output = self.adb("get-state", timeout=5)
         return code == 0 and output.strip() == "device"
 
     def booted(self):
+        if self.connecting:
+            return False
         code, output = self.adb("shell", "getprop", "sys.boot_completed", timeout=5)
         return code == 0 and output.strip() == "1"
 
@@ -1016,7 +1046,8 @@ class RealPhone(emulator.Emulator):
         return False
 
     def grpc_token(self):
-        return "phone" if self.active else None
+        # No stream until the phone is connected
+        return "phone" if self.active and not self.connecting else None
 
     def usage(self):
         return None
