@@ -195,6 +195,9 @@ class Instance:
     gpu: str = DEFAULT_GPU
     muted: bool = False
     autostart: bool = False
+    # Saves Android's state when it stops and resumes from it on the next start. Off means every start is a full
+    # boot and nothing is saved on the way out
+    quick_boot: bool = True
     # A change to storage only takes effect on a fresh data partition, so the next start erases the old one
     wipe_next: bool = False
     # Where this instance's files live. Empty means the default folder, inside Androidbox's own data

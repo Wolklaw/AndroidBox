@@ -137,5 +137,55 @@ class ColdBoot(unittest.TestCase):
         self.assertEqual(notes, ["bad"])
 
 
+class QuickBoot(unittest.TestCase):
+    def launch(self, quick_boot=True, fresh=False, saved=True):
+        home = temporary()
+        instance = instances.Instance(id="a", name="Phone", slot=0, storage_path=str(home), quick_boot=quick_boot)
+        state = instance.folder / "snapshots" / "default_boot"
+        if saved:
+            state.mkdir(parents=True)
+        machine = emulator.Emulator(instance)
+        with mock.patch.object(paths, "LOGS", home / "logs"), \
+                mock.patch.object(instances, "write_avd", return_value=False), \
+                mock.patch.object(installer, "emulator_exe", return_value=Path("emulator")), \
+                mock.patch.object(installer, "needs_legacy_emulator", return_value=False), \
+                mock.patch.object(emulator.Emulator, "wait_for_previous_run"), \
+                mock.patch.object(emulator.subprocess, "Popen") as popen:
+            machine.start(fresh=fresh)
+        return popen.call_args.args[0], machine, state
+
+    def test_on_by_default_it_resumes_the_saved_state(self):
+        args, machine, state = self.launch()
+        self.assertNotIn("-no-snapshot", args)
+        self.assertNotIn("-no-snapshot-load", args)
+        self.assertTrue(machine.quick_boot)
+        self.assertTrue(state.exists())
+
+    def test_off_does_a_full_boot_and_saves_nothing_on_close(self):
+        args, machine, state = self.launch(quick_boot=False)
+        self.assertIn("-no-snapshot", args)
+        self.assertFalse(machine.quick_boot)
+        # A stale state would put Android back in time if Quick Boot were turned on again
+        self.assertFalse(state.exists())
+
+    def test_a_fresh_start_skips_the_saved_state_but_keeps_saving(self):
+        args, machine, _ = self.launch(fresh=True)
+        self.assertIn("-no-snapshot-load", args)
+        self.assertNotIn("-no-snapshot", args)
+        self.assertFalse(machine.quick_boot)
+
+    def test_older_settings_files_keep_quick_boot_on(self):
+        self.assertTrue(instances.from_dict({"id": "a", "name": "Phone", "slot": 0}).quick_boot)
+
+    def test_restart_is_a_full_boot(self):
+        from androidbox.ui import controller as ui
+        instance = instances.Instance(id="a", name="Phone", slot=0)
+        control = ui.Controller(instance, [instance])
+        with mock.patch.object(ui.Controller, "stop", lambda self, then=None: then and then()), \
+                mock.patch.object(ui.Controller, "start") as start:
+            control.restart()
+        start.assert_called_once_with(fresh=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -653,6 +653,8 @@ class SettingsPage(Page):
         muted.toggled.connect(controller.set_muted)
         autostart = Toggle(instance.autostart)
         autostart.toggled.connect(controller.set_autostart)
+        quick_boot = Toggle(instance.quick_boot)
+        quick_boot.toggled.connect(controller.set_quick_boot)
         webcam = Toggle(instance.camera)
         webcam.toggled.connect(lambda on: host.set_hardware(controller, camera=on))
         ads = Toggle(instance.block_ads)
@@ -677,6 +679,11 @@ class SettingsPage(Page):
                               "background stays quiet.", muted), divider(),
                       setting("Start with Androidbox", "Starts this instance whenever Androidbox opens, including "
                                                        f"when {system.SIGN_IN_NAME} starts it.", autostart), divider(),
+                      setting("Quick Boot", "Saves Android's state when it stops and carries on from there next "
+                                            "time, which starts in seconds. Off means every start is a full boot "
+                                            "and nothing is saved on close: slower to start, but nothing piles up "
+                                            "from the last session. Applies the next time Android starts.",
+                              quick_boot), divider(),
                       setting("Webcam", "Lets Android apps use your PC's webcam as their camera. Applies the "
                                         "next time Android starts.", webcam), divider(),
                       setting("Block ads", "Blocks ad networks inside apps and games. It can't remove ads that "
@@ -749,7 +756,12 @@ class SettingsPage(Page):
 
         redownload = button("Redownload", lambda: host.redownload_image(controller), kind="secondary")
         diagnose = button("Save…", lambda: host.collect_diagnostics(controller), kind="secondary")
+        reboot = button("Restart", controller.restart, kind="secondary")
+        reboot.setEnabled(controller.state == "on")
         self.add(card(label("Troubleshooting", "Section"),
+                      setting("Restart Android", "A full restart, like turning a phone off and on. It skips Quick "
+                                                 "Boot, so Android starts clean instead of where it left off. "
+                                                 "Android has to be running.", reboot), divider(),
                       setting("Diagnostics", "Saves Android's log, this instance's settings and a plain summary of "
                                              "anything that looks wrong, such as an ARM translator crash, to one "
                                              "zip. Useful to attach to a bug report.", diagnose), divider(),

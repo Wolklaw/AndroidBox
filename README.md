@@ -331,6 +331,13 @@ moment any time. Handy before a boss fight, before trying a risky setting, or to
 return to. Saving takes a few seconds, loading even less. Find it in an instance's Settings under **Saved
 states**.
 
+Separately, **Quick Boot** saves Android's state each time an instance stops and carries on from there next
+time, which is why it starts in seconds. On a busy instance that state can grow heavy and slow things down,
+so you can turn Quick Boot off in the instance's Settings: every start is then a full boot and nothing is
+saved on close. Saved states you made yourself keep working either way. **Restart Android**, under
+Troubleshooting in Settings or `Ctrl+K`, is a full restart that skips Quick Boot, like turning a phone
+off and on.
+
 ### Automation
 
 In an instance's Settings, **Automation** can keep a game running, opening it again whenever it closes or
@@ -486,7 +493,8 @@ Androidbox stops registering its own copy.
    keyboard and controller input go back as multi-touch and key events.
 4. **Game controls** turn keys, mouse movement and controller sticks into touches at the spots you
    placed, so they work in any game, even ones that were never built for a keyboard.
-5. **Shutting down** saves a snapshot, so the next start picks up where you left off.
+5. **Shutting down** saves a snapshot, so the next start picks up where you left off. Turn Quick Boot
+   off in an instance's Settings to skip that and do a full boot every time.
 
 ## Using it
 
@@ -541,6 +549,8 @@ accounts inside Android are not part of a profile, use Back up for those.
   is chosen when an instance is created, and changing it erases that instance.
 - **Android crashes as it starts?** In Settings, set Graphics to Automatic, then Software.
 - **Idle game in the background?** Turn on eco mode for that instance.
+- **An instance gets slow after a while?** Use **Restart Android** in its Settings for a clean boot, or
+  turn Quick Boot off so every start is one.
 - **A game won't install or says the device isn't supported?** It probably ships 32-bit ARM code only.
   Create a new instance, pick Android 11, and install it there.
 - **High refresh rate monitor?** Set the instance's frame rate to 144 or 240 FPS in Settings. Games
