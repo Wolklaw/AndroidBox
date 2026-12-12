@@ -201,8 +201,36 @@ class NewPort(unittest.TestCase):
             tried.append(address)
             return address.endswith(":39283"), ""
         with mock.patch.object(mirror, "connect", side_effect=connect), \
-                mock.patch.object(mirror, "moved_to", return_value="192.168.0.197:39283"):
+                mock.patch.object(mirror, "moved_to", return_value="192.168.0.197:39283"), \
+                mock.patch.object(mirror, "phone_serial", return_value="38091FDJG0085Q"):
             phone.reconnect()
         self.assertEqual(tried, ["192.168.0.197:40845", "192.168.0.197:39283"])
         self.assertEqual(phone.instance.device, "192.168.0.197:39283")
+        self.assertEqual(phone.instance.phone_serial, "38091FDJG0085Q")
         self.assertTrue(phone.moved)
+
+    def test_found_by_serial_at_a_new_address(self):
+        with mock.patch.object(mirror.emulator, "run", return_value=(0, MDNS)):
+            self.assertEqual(mirror.moved_to("192.168.0.50:41000", "38091FDJG0085Q"), "192.168.0.197:39283")
+            self.assertIsNone(mirror.moved_to("192.168.0.9:5555", "SOMEONEELSE"))
+
+    def test_only_phone_on_the_network_when_the_serial_is_unknown(self):
+        one = "adb-38091FDJG0085Q-52gJe0\t_adb-tls-connect._tcp\t192.168.0.200:42263\n"
+        with mock.patch.object(mirror.emulator, "run", return_value=(0, one)):
+            self.assertEqual(mirror.moved_to("192.168.0.197:43939"), "192.168.0.200:42263")
+            self.assertEqual(mirror.announced(), [("38091FDJG0085Q", "192.168.0.200:42263")])
+        # Two phones and nothing to tell them apart: neither is picked
+        with mock.patch.object(mirror.emulator, "run", return_value=(0, MDNS)):
+            self.assertIsNone(mirror.moved_to("192.168.0.9:5555"))
+
+    def test_serial_learned_on_a_plain_connect(self):
+        phone = mirror.RealPhone(instances.Instance(id="box1", name="Phone", slot=1, device="192.168.0.197:40845"))
+        with mock.patch.object(mirror, "connect", return_value=(True, "")), \
+                mock.patch.object(mirror, "phone_serial", return_value="38091FDJG0085Q") as asked:
+            phone.reconnect()
+            self.assertEqual(phone.instance.phone_serial, "38091FDJG0085Q")
+            self.assertTrue(phone.moved)
+            phone.moved = False
+            phone.reconnect()
+        self.assertEqual(asked.call_count, 1)
+        self.assertFalse(phone.moved)
