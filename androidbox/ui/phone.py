@@ -139,7 +139,12 @@ class Tilter:
         self.current = (0.0, 0.0)
         self.base = 0
         self.wake = threading.Event()
+        self.ended = False
         threading.Thread(target=self.run, daemon=True).start()
+
+    def end(self):
+        self.ended = True
+        self.wake.set()
 
     def aim(self, sideways, forward):
         target = (max(-1.5, min(1.5, sideways)), max(-1.5, min(1.5, forward)))
@@ -151,6 +156,8 @@ class Tilter:
         while True:
             self.wake.wait()
             self.wake.clear()
+            if self.ended:
+                return
             while self.current != self.target:
                 bridge = self.phone.bridge
                 if not bridge:
@@ -181,9 +188,15 @@ class Gestures:
 
     def run(self):
         while True:
-            for touches, pause in self.queue.get():
+            path = self.queue.get()
+            if path is None:
+                return
+            for touches, pause in path:
                 self.send(touches)
                 time.sleep(pause)
+
+    def end(self):
+        self.queue.put(None)
 
     def send(self, touches):
         bridge = self.phone.bridge
@@ -792,8 +805,17 @@ class PhoneView(QWidget):
     def send_pad_events(self):
         # One at a time and in order, off the UI thread: each goes through the emulator's console
         while True:
-            target, code, down = self.pad_events.get()
+            event = self.pad_events.get()
+            if event is None:
+                return
+            target, code, down = event
             target.raw_key(code, down)
+
+    def retire(self):
+        """For a view that goes away with its window: lets its helper threads finish, which also lets it be freed"""
+        self.pad_events.put(None)
+        self.gestures.end()
+        self.tilter.end()
 
     def focusNextPrevChild(self, forward):
         return False

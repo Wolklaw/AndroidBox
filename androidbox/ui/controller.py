@@ -1,6 +1,7 @@
 import os
 import re
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from PySide6.QtGui import QGuiApplication, QPixmap
 
 from .. import emulator, installer, instances, macros, mirror, native, paths, profiles, system
 from ..bridge import Bridge
+from . import tasks
 from .tasks import background, on_main_thread
 
 RECORDING_LIMIT = 180
@@ -66,6 +68,9 @@ class Controller(QObject):
         # Set when a start never finished and was stopped, so the page says so until the next start
         self.boot_failed = False
         self.stopping = False
+        # Set while the emulator process is being started on a thread; checks wait, and a stop waits for it
+        self.launching = False
+        self.after_launch = []
         self.epoch = 0
         self.checking = False
         self.ticks = 0
@@ -118,7 +123,7 @@ class Controller(QObject):
         self.ticks = 1
 
     def poll(self):
-        if self.checking:
+        if self.checking or self.launching:
             return
         self.checking = True
         self.ticks += 1
@@ -343,9 +348,26 @@ class Controller(QObject):
             wipe = True
             self.instance.wipe_next = False
             self.save()
-        self.emulator.start(wipe, fresh)
+        before = self.phase
         self.phase = "booting"
+        self.launching = True
         self.changed.emit()
+
+        def launched(_=None):
+            self.launching = False
+            waiting, self.after_launch = self.after_launch, []
+            for callback in waiting:
+                callback()
+
+        def failed(error):
+            self.phase = before
+            self.changed.emit()
+            launched()
+            tasks.relay.on_error("".join(traceback.format_exception(error)))
+
+        # Starting can wait seconds for the last run to let go, and Android 4.1 makes its SD card the first time,
+        # so it runs off the window's thread
+        background(lambda: self.emulator.start(wipe, fresh), launched, failed)
 
     def give_up_boot(self):
         self.boot_failed = True
@@ -353,6 +375,9 @@ class Controller(QObject):
         self.changed.emit()
 
     def stop(self, then=None):
+        if self.launching:
+            self.after_launch.append(lambda: self.stop(then))
+            return
         if self.stopping or self.state in ("off", "crashed"):
             if then:
                 then()

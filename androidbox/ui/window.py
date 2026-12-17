@@ -1254,6 +1254,8 @@ class MainWindow(QMainWindow, ScreenActions):
 
     def update_live(self):
         # Pictures and meters in the sidebar cards, the header and the instance grid, without rebuilding any
+        if self.unseen():
+            return
         for key, item in self.instance_buttons.items():
             controller = self.controllers.get(key)
             if controller:
@@ -1607,7 +1609,8 @@ class MainWindow(QMainWindow, ScreenActions):
             self.show_page(self.page)
 
     def watch_profile(self):
-        if any(phone.editing for phone in self.phones()):
+        # Looked at again as soon as the window is back, so nothing is missed
+        if self.unseen() or any(phone.editing for phone in self.phones()):
             return
         if profiles.changed_outside():
             self.reload_profile()
@@ -2130,6 +2133,21 @@ class MainWindow(QMainWindow, ScreenActions):
         # Full screen is left with F11 and never comes back on its own at the next start
         if self.isVisible() and not self.isFullScreen() and not self.isMinimized():
             self.set_pref("window_geometry", self.saveGeometry().toBase64().data().decode())
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() != QEvent.Type.WindowStateChange or not self.isVisible():
+            return
+        # Minimised is like the tray: nobody is looking, unless a game is still up in its own window
+        if self.isMinimized():
+            if not any(popout.isVisible() and not popout.isMinimized() for popout in self.popouts.values()):
+                self.set_relaxed(True)
+        elif Controller.relaxed:
+            self.set_relaxed(False)
+            self.update_live()
+
+    def unseen(self):
+        return not self.isVisible() or self.isMinimized()
 
     def hide_to_tray(self):
         self.remember_geometry()
