@@ -224,6 +224,8 @@ class Instance:
     group: str = ""
     # The most of the whole PC's processor this instance may use, as a percentage. 0 means no limit
     cpu_limit: int = 0
+    # Android's notifications shown as desktop notifications on this PC. Needs the Androidbox helper installed
+    helper_notifications: bool = False
 
     @property
     def real(self):

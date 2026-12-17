@@ -8,7 +8,7 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 ICON = os.path.join(ROOT, "assets", "androidbox.ico")
 VERSION = os.path.join(ROOT, "build", "version_info.txt")
 
-datas, binaries, hidden = [(ICON, "assets")], [], []
+datas, binaries, hidden = [(ICON, "assets"), (os.path.join(ROOT, "assets", "androidbox-helper.apk"), "assets")], [], []
 for package in ("sdl2dll", "av"):
     found = collect_all(package)
     datas += found[0]

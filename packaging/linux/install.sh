@@ -116,7 +116,8 @@ install -d "$PREFIX/app.new/assets"
 cp -r "$root/androidbox" "$PREFIX/app.new/androidbox"
 find "$PREFIX/app.new" -name __pycache__ -prune -exec rm -rf {} +
 install -m 0644 "$root/Androidbox.pyw" "$PREFIX/app.new/Androidbox.pyw"
-install -m 0644 "$root/assets/androidbox.png" "$root/assets/androidbox-icons.ttf" "$PREFIX/app.new/assets/"
+install -m 0644 "$root/assets/androidbox.png" "$root/assets/androidbox-icons.ttf" \
+    "$root/assets/androidbox-helper.apk" "$PREFIX/app.new/assets/"
 
 # 2. its Python packages. The environment there is kept when it was made from the same requirements with the same
 #    Python; otherwise a new one is built (a venv left by an older install may be on a Python that has since changed)

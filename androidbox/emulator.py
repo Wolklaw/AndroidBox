@@ -10,7 +10,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import bridge, installer, instances, native, paths, socks_relay
+from . import bridge, helper, installer, instances, native, paths, socks_relay
 
 AD_BLOCKING_DNS = "dns.adguard-dns.com"
 # Tools like Android Studio and Godot restart the shared adb server on 5037 whenever they like, which drops
@@ -526,6 +526,28 @@ class Emulator:
     def uninstall(self, package):
         code, output = self.adb("uninstall", package, timeout=120)
         return code == 0 and "Success" in output
+
+    def helper_installed(self):
+        return helper.installed(self.adb)
+
+    def install_helper(self):
+        return helper.install(self.adb, self.install, self.uninstall)
+
+    def remove_helper(self):
+        return helper.remove(self.adb, self.uninstall)
+
+    def grant_helper_notifications(self):
+        return helper.grant_listener(self.adb)
+
+    def type_unicode(self, text):
+        return helper.type_text(self.adb, text)
+
+    def notification_tail(self, show):
+        command = helper.logcat_command(paths.ADB, self.instance.serial)
+        return helper.NotificationTail(command, environment(), show)
+
+    def memory(self):
+        return helper.memory(self.adb)
 
     def audio(self):
         code, output = self.adb("shell", "dumpsys", "audio", timeout=10)

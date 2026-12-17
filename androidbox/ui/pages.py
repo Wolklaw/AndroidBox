@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QComboBox, QDoubleSpinBox, QFra
                                QKeySequenceEdit, QLabel, QLineEdit, QMenu, QPlainTextEdit, QScrollArea, QSizePolicy,
                                QStackedWidget, QToolButton, QVBoxLayout, QWidget)
 
-from .. import VERSION, claude, diagnostics, gamelist, installer, instances, keymap, macros, native, paths, profiles, system, vision
+from .. import VERSION, claude, diagnostics, gamelist, helper, installer, instances, keymap, macros, native, paths, profiles, system, vision
 from .controller import plural, volume_text
 from .inspector import Inspector
 from .phone import PhoneView
@@ -743,6 +743,7 @@ class SettingsPage(Page):
                                                     "to see how an app or game copes. Applies right away.",
                               network)))
 
+        self.add(self.helper_card(controller))
         keep = QLineEdit(instance.keep_running)
         keep.setPlaceholderText("com.example.game")
         keep.setMaximumWidth(260)
@@ -822,6 +823,68 @@ class SettingsPage(Page):
         self.add_finder()
 
 
+    def helper_card(self, controller):
+        """The optional helper app: typing text Android's shell can't, and Android's notifications on this PC"""
+        host = self.host
+        instance = controller.instance
+        intro = ("A small app that lets Androidbox type Persian, emoji and other non-Latin text, and show this "
+                 "instance's Android notifications on this PC. It has no internet access.")
+        if not helper.supported(instance.api):
+            return card(label("Androidbox helper", "Section"),
+                        label(f"{intro} It needs Android 4.3 or newer, so it isn't offered for {instance.android}.",
+                              "Muted", wrap=True))
+        installed = controller.helper_installed
+        if not controller.on:
+            status = "Start Android to install or remove the helper."
+        elif installed is None:
+            status = "Checking…"
+        else:
+            status = "Installed." if installed else "Not installed."
+        shown = label(status, "Muted")
+        action = button("Remove" if installed else "Install", lambda: None, kind="secondary")
+        action.setEnabled(controller.on and installed is not None)
+        notify = Toggle(bool(instance.helper_notifications) and bool(installed))
+        notify.setEnabled(controller.on and bool(installed))
+
+        def finished(ok, message):
+            if message:
+                host.toast(message, "good" if ok else "bad")
+            host.update_tray()
+            self.refresh(controller)
+
+        def installing(ok, message):
+            finished(ok, message or ("Androidbox helper installed" if ok else "The helper didn't install"))
+
+        def removed(ok):
+            finished(ok, "Androidbox helper removed" if ok else "The helper couldn't be removed")
+
+        def toggled(on):
+            def done(ok, message):
+                if not ok:
+                    notify.blockSignals(True)
+                    notify.setChecked(False)
+                    notify.blockSignals(False)
+                finished(ok, message)
+            controller.set_helper_notifications(on, done)
+
+        def pressed():
+            action.setEnabled(False)
+            shown.setText("Working…")
+            if installed:
+                controller.remove_helper(removed)
+            else:
+                controller.install_helper(installing)
+
+        action.clicked.connect(pressed)
+        notify.toggled.connect(toggled)
+        return card(label("Androidbox helper", "Section"), label(intro, "Muted", wrap=True), divider(),
+                    setting("Helper app", "Installs or removes the helper on this instance.",
+                            row(shown, action, spacing=10)), divider(),
+                    setting("Show Android notifications on this PC", "Android's own notifications appear as "
+                                                                      "desktop notifications while this instance "
+                                                                      "is on. Silent and ongoing ones are "
+                                                                      "skipped.", notify))
+
     def phone_settings(self, controller):
         # A real phone keeps its own hardware, network, storage and system settings, so only what Androidbox
         # adds on top of it is here
@@ -848,6 +911,7 @@ class SettingsPage(Page):
                               separate), divider(),
                       label("Screenshots, recordings and keymaps follow the separate screen. Claude Code's "
                             "Androidbox tools still see the phone's own screen.", "Muted", wrap=True)))
+        self.add(self.helper_card(controller))
         keep = QLineEdit(instance.keep_running)
         keep.setPlaceholderText("com.example.game")
         keep.setMaximumWidth(260)
@@ -1484,15 +1548,61 @@ def app_name(package):
     return re.sub(r"[_-]+", " ", word).strip().title() or package
 
 
+MEMORY_EVERY = 8000
+
+
+def memory_text(kilobytes):
+    megabytes = kilobytes / 1024
+    return f"{megabytes / 1024:.1f} GB" if megabytes >= 1024 else f"{megabytes:.0f} MB"
+
+
 class LibraryPage(Page):
     def __init__(self, host):
         super().__init__()
         self.host = host
         self.query = ""
         self.checking_list = False
+        # Memory per running app, asked of Android only while this page is in view. One call covers every app
+        self.used = {}
+        self.used_for = None
+        self.measuring = False
+        self.lines = {}
+        self.meter = QTimer(self, interval=MEMORY_EVERY, timeout=self.measure)
+
+    def showEvent(self, event):
+        self.meter.start()
+        self.measure()
+
+    def hideEvent(self, event):
+        self.meter.stop()
+
+    def measure(self):
+        controller = self.host.active()
+        if self.measuring or not controller or not controller.on or not controller.running \
+                or self.host.page != "library" or not self.isVisible():
+            return
+        self.measuring = True
+
+        def done(found):
+            self.measuring = False
+            if self.host.active() is controller:
+                self.used, self.used_for = found, controller
+                self.show_memory(controller)
+
+        self.host.run(controller.emulator.memory, done, lambda _: setattr(self, "measuring", False))
+
+    def show_memory(self, controller):
+        for package, (line, base) in self.lines.items():
+            kilobytes = self.used.get(package) if self.used_for is controller else None
+            running = package in controller.running
+            try:
+                line.setText(f"{base}  ·  {memory_text(kilobytes)}" if running and kilobytes else base)
+            except RuntimeError:
+                pass
 
     def refresh(self, controller):
         self.clear()
+        self.lines = {}
         host = self.host
         self.intro("Apps and games", f"What's installed on {controller.instance.name}. Open one, give a game its own "
                                      "frame rate, or put a shortcut to it on your desktop.")
@@ -1537,7 +1647,10 @@ class LibraryPage(Page):
             setup = "  ·  controls set up" if keymap.profile(package).exists() else ""
             listed = gamelist.entry(package) if use_list else None
             name = listed["name"] if listed else name
-            lines = [label(name, "Subheading"), label(package + setup + ("  ·  running" if alive else ""), "Small")]
+            base = package + setup + ("  ·  running" if alive else "")
+            detail = label(base, "Small")
+            self.lines[package] = (detail, base)
+            lines = [label(name, "Subheading"), detail]
             if listed:
                 lines.append(self.list_line(controller, listed))
             words = column(*lines, spacing=2)
@@ -1580,6 +1693,7 @@ class LibraryPage(Page):
             search.textChanged.connect(narrow)
             narrow(self.query)
             self.add(card(heading, nothing, *rows, spacing=12))
+            self.show_memory(controller)
         else:
             self.add(card(label("Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen.",
                                 "Muted", wrap=True)))

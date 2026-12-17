@@ -359,6 +359,7 @@ class MainWindow(QMainWindow, ScreenActions):
         controller.macros_changed.connect(lambda: self.macros_changed(controller))
         controller.image_missing.connect(lambda: self.get_image(controller))
         controller.notify.connect(self.toast)
+        controller.android_notification.connect(lambda found: self.show_android_notification(controller, found))
         item = InstanceButton(instance)
         item.clicked.connect(lambda: self.select(instance.id))
         item.power_clicked.connect(lambda: self.toggle_controller(controller))
@@ -2156,12 +2157,25 @@ class MainWindow(QMainWindow, ScreenActions):
                                     and self.bring_back())
         self.update_tray()
 
+    def show_android_notification(self, controller, found):
+        """An Android notification as a desktop one. Without a tray to show it from, it's a message in the window"""
+        where = f" on {controller.instance.name}" if len(self.controllers) > 1 else ""
+        title = found["app"] + where
+        text = "\n".join(part for part in (found["title"], found["text"]) if part)
+        if not self.tray:
+            self.toast(f"{title}: {text}")
+            return
+        self.update_tray()
+        self.tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.NoIcon, 8000)
+
     def tray_active(self):
         return bool(self.tray and self.tray.isVisible())
 
     def update_tray(self):
         if self.tray:
-            self.tray.setVisible(self.prefs["close_to_tray"] or self.background)
+            # The tray icon is also what shows desktop notifications, so it's there while any instance sends them
+            notifying = any(c.instance.helper_notifications for c in self.controllers.values())
+            self.tray.setVisible(self.prefs["close_to_tray"] or self.background or notifying)
 
     def fill_tray_menu(self):
         menu = self.tray_menu
