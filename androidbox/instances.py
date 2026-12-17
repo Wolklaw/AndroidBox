@@ -11,7 +11,7 @@ import zipfile
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
-from . import installer, native, paths
+from . import installer, native, paths, system
 
 CONSOLE_PORTS = [5580, 5582, 5584, 5578, 5576, 5574, 5572, 5570, 5568, 5566, 5564, 5562, 5560, 5558, 5556, 5554]
 GRPC_BASE = 8554
@@ -224,6 +224,8 @@ class Instance:
     group: str = ""
     # The most of the whole PC's processor this instance may use, as a percentage. 0 means no limit
     cpu_limit: int = 0
+    # Android's notifications shown as desktop notifications on this PC. Needs the Androidbox helper installed
+    helper_notifications: bool = False
 
     @property
     def real(self):
@@ -374,13 +376,69 @@ def adopt(instances, instance):
     return instance
 
 
+def new_hardware(display="Phone", api=installer.DEFAULT_API, disk=DISK_SIZES[0], **chosen):
+    """What a new instance gets: the display's size, and a share of this PC unless cores or memory are chosen"""
+    width, height, density = RESOLUTIONS[display]
+    cores, ram = system.suggested_hardware()
+    hardware = {"width": width, "height": height, "density": density, "api": api, "disk": disk, "cores": cores,
+                "ram": ram}
+    hardware.update({key: value for key, value in chosen.items() if value not in (None, "")})
+    return hardware
+
+
+# The Android versions a new instance can have, by the number people know them by
+NEW_VERSIONS = {"16": "36", "11": "30", "4.1": installer.LEGACY_API}
+NAME_LIMIT = 32
+
+
+def creation_settings(wanted):
+    """Checks what `androidbox create` asked for, and turns it into create_instance's settings.
+    Raises ValueError with a line worth showing when something is off"""
+    name = " ".join(str(wanted.get("name", "")).split())
+    if not name or len(name) > NAME_LIMIT:
+        raise ValueError(f"Give the instance a name of 1 to {NAME_LIMIT} characters")
+    display = next((key for key in RESOLUTIONS if key.lower() == str(wanted.get("display") or "Phone").lower()), None)
+    if not display:
+        raise ValueError(f"The display is one of: {', '.join(RESOLUTIONS)}")
+    android = str(wanted.get("android") or "16")
+    if android not in NEW_VERSIONS:
+        raise ValueError(f"The Android version is one of: {', '.join(NEW_VERSIONS)}")
+    settings = {"name": name, "display": display, "api": NEW_VERSIONS[android]}
+    disk = wanted.get("disk")
+    if disk is not None:
+        if int(disk) not in DISK_SIZES:
+            raise ValueError(f"The storage size is one of: {', '.join(map(str, DISK_SIZES))} (GB)")
+        settings["disk"] = int(disk)
+    if wanted.get("cores") is not None:
+        if not 1 <= int(wanted["cores"]) <= 64:
+            raise ValueError("Give between 1 and 64 cores")
+        settings["cores"] = int(wanted["cores"])
+    if wanted.get("ram") is not None:
+        if not 1024 <= int(wanted["ram"]) <= 65536:
+            raise ValueError("Give between 1024 and 65536 MB of memory")
+        settings["ram"] = int(wanted["ram"])
+    if wanted.get("gpu") is not None:
+        if wanted["gpu"] not in GPU_MODES:
+            raise ValueError(f"Graphics is one of: {', '.join(GPU_MODES)}")
+        settings["gpu"] = wanted["gpu"]
+    group = " ".join(str(wanted.get("group") or "").split())
+    if group:
+        settings["group"] = group
+    return settings
+
+
 def create(instances, name, **hardware):
     return adopt(instances, Instance(id=new_id(), name=name, slot=free_slot(instances), **hardware))
 
 
 def clone(source, slot):
     copy = from_dict(asdict(source), id=new_id(), name=f"{source.name} copy", slot=slot)
-    shutil.copytree(source.folder, copy.folder, ignore=shutil.ignore_patterns(*BACKUP_SKIPS))
+    try:
+        shutil.copytree(source.folder, copy.folder, ignore=shutil.ignore_patterns(*BACKUP_SKIPS))
+    except BaseException:
+        # A full disk halfway through would otherwise leave a nameless folder nobody can see or delete
+        shutil.rmtree(copy.folder, ignore_errors=True)
+        raise
     return copy
 
 

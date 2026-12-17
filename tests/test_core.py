@@ -101,6 +101,84 @@ class Helper(unittest.TestCase):
         if shell.returncode == 0:
             self.assertEqual(shell.stdout, text)
 
+    def test_clipboard_messages_match_the_real_protobuf(self):
+        text = "Hello سلام 🎮 " + "x" * 300
+        self.assertEqual(self.helper["proto_text"](text), pb.ClipData(text=text).SerializeToString())
+        self.assertEqual(self.helper["proto_text_field"](pb.ClipData(text=text).SerializeToString()), text)
+        self.assertEqual(self.helper["proto_text_field"](b""), "")
+
+    def test_hpack_numbers_follow_the_spec(self):
+        # RFC 7541 C.1: 10 and 1337 with a 5-bit prefix
+        self.assertEqual(self.helper["hpack_number"](10, 5), bytes([10]))
+        self.assertEqual(self.helper["hpack_number"](1337, 5), bytes([31, 154, 10]))
+
+    def fake_controller(self, reply_message):
+        """An HTTP/2 server that answers one call. Returns its port and the request bytes it got"""
+        import socket
+        import struct
+        server = socket.socket()
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        got = []
+
+        def serve():
+            conn, _ = server.accept()
+            with conn:
+                data = b""
+                conn.settimeout(5)
+                while True:
+                    chunk = conn.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+                    # The request's last DATA frame carries END_STREAM on stream 1
+                    if b"\x00\x01\x00\x00\x00\x01" in data[-200:]:
+                        break
+                got.append(data)
+                frame = self.helper["h2_frame"]
+                out = frame(4, 0, 0) + frame(1, 4, 1, b"\x88")
+                if reply_message is not None:
+                    out += frame(0, 0, 1, b"\x00" + struct.pack(">I", len(reply_message)) + reply_message)
+                conn.sendall(out + frame(1, 5, 1, b"\x00\x0bgrpc-status\x010"))
+                # Read what the client still sends (its acknowledgements) so closing doesn't reset it
+                conn.shutdown(socket.SHUT_WR)
+                try:
+                    while conn.recv(65536):
+                        pass
+                except OSError:
+                    pass
+            server.close()
+
+        threading.Thread(target=serve, daemon=True).start()
+        return server.getsockname()[1], got
+
+    def test_clipboard_round_trip_over_http2(self):
+        port, got = self.fake_controller(pb.ClipData(text="copied").SerializeToString())
+        self.helper["resolve"] = lambda name: "emulator-5554"
+        self.helper["control_port"] = lambda serial: (port, "secret")
+        result = self.helper["tool_get_clipboard"]({})
+        self.assertEqual(result[0]["text"], "copied")
+        request = got[0]
+        self.assertTrue(request.startswith(b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"))
+        self.assertIn(b"/android.emulation.control.EmulatorController/getClipboard", request)
+        self.assertIn(b"Bearer secret", request)
+
+    def test_a_refused_call_is_a_problem_not_an_empty_clipboard(self):
+        port, _ = self.fake_controller(None)
+        self.helper["resolve"] = lambda name: "emulator-5554"
+        self.helper["control_port"] = lambda serial: (port, "wrong")
+        with self.assertRaises(self.helper["Problem"]):
+            self.helper["tool_get_clipboard"]({})
+
+    def test_clipboard_is_refused_on_phones_and_for_huge_text(self):
+        self.helper["resolve"] = lambda name: "R58M12345"
+        with self.assertRaises(self.helper["Problem"]):
+            self.helper["tool_get_clipboard"]({})
+        self.helper["resolve"] = lambda name: "emulator-5554"
+        self.helper["control_port"] = lambda serial: self.fail("shouldn't connect")
+        with self.assertRaises(self.helper["Problem"]):
+            self.helper["tool_set_clipboard"]({"text": "x" * 70000})
+
     def test_non_ascii_typing_is_refused_clearly(self):
         self.helper["resolve"] = lambda name: "emulator-5554"
         with self.assertRaises(self.helper["Problem"]):
@@ -1119,6 +1197,44 @@ class GameList(unittest.TestCase):
 
         return lambda request, timeout: Response()
 
+    def test_instance_suggestions_are_checked(self):
+        problems = self.gamelist.problems
+        self.assertEqual(problems(self.entry(instance={"display": "Tablet", "cores": 4, "ram": 6144,
+                                                       "gpu": "host"})), [])
+        for wrong in ({}, [], {"display": "Huge"}, {"cores": 0}, {"cores": True}, {"ram": 512}, {"ram": 4096.5},
+                      {"gpu": "fast"}, {"speed": 2}):
+            self.assertTrue(problems(self.entry(instance=wrong)), wrong)
+
+    def test_instance_suggestion_summary(self):
+        found = self.entry(android="36", instance={"display": "Tablet", "cores": 4, "ram": 6144, "gpu": "host"})
+        self.assertEqual(self.gamelist.instance_summary(found),
+                         "Tablet  ·  Android 16  ·  4 cores  ·  6 GB  ·  graphics card")
+        self.assertEqual(self.gamelist.instance_summary(self.entry()), "")
+
+    def test_instance_settings_stay_within_this_pc(self):
+        found = self.entry(android="36", instance={"display": "Tablet", "cores": 8, "ram": 8192, "gpu": "auto"})
+        settings, less = self.gamelist.instance_settings(found, cores=16, memory=32768)
+        self.assertEqual(settings, {"display": "Tablet", "api": "36", "gpu": "auto", "cores": 8, "ram": 8192})
+        self.assertEqual(less, [])
+        settings, less = self.gamelist.instance_settings(found, cores=4, memory=8192)
+        self.assertEqual((settings["cores"], settings["ram"]), (4, 4096))
+        self.assertEqual(less, ["4 cores", "4 GB"])
+        # Without a display it is a phone, like any new instance
+        settings, _ = self.gamelist.instance_settings(self.entry(instance={"cores": 2}), cores=8, memory=16384)
+        self.assertEqual(settings, {"display": "Phone", "cores": 2})
+
+    def test_shared_entries_can_carry_the_instance_they_ran_on(self):
+        instance = instances.Instance(id="boxa", name="A", slot=1, width=1920, height=1080, density=240,
+                                      cores=4, ram=6144, gpu="host")
+        suggestion = self.gamelist.suggestion_from(instance)
+        self.assertEqual(suggestion, {"display": "Tablet", "cores": 4, "ram": 6144, "gpu": "host"})
+        made = self.gamelist.entry_for("com.example.game", "Example", "yes", instance=suggestion)
+        self.assertEqual(made["instance"], suggestion)
+        self.assertEqual(self.gamelist.problems(made), [])
+        # A size of your own isn't one of the displays an entry can name, so it is left out
+        instance.width = 1234
+        self.assertNotIn("display", self.gamelist.suggestion_from(instance))
+
     def test_every_game_in_the_repository_checks_out(self):
         # The index itself is rewritten on main by the Game list workflow, so a pull request that only adds a
         # game's file passes here
@@ -1436,3 +1552,93 @@ def test_volume_text_reads_like_the_toolbar_shows_it():
     assert volume_text({"muted": False, "level": 5, "max": 15}) == "Volume 5/15"
     assert volume_text({"muted": True, "level": 5, "max": 15}) == "Volume 5/15, muted"
     assert volume_text(None) == "Volume unknown"
+
+
+class Dialogs(unittest.TestCase):
+    def setUp(self):
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        try:
+            from PySide6.QtWidgets import QApplication
+        except ImportError:
+            self.skipTest("Qt isn't installed")
+        self.app = QApplication.instance() or QApplication([])
+
+    def press(self, widget, key):
+        from PySide6.QtCore import QEvent, Qt
+        from PySide6.QtGui import QKeyEvent
+        self.app.sendEvent(widget, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))
+
+    def modal(self, kind=None):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QWidget
+        from androidbox.ui.widgets import Modal
+        self.parent = QWidget()
+        self.parent.resize(600, 400)
+        self.parent.show()
+        modal = Modal(self.parent, "Title", "Body")
+        pressed = []
+        cancel = modal.cancel()
+        modal.action("Go", lambda: pressed.append("go"), kind=kind)
+        modal.open()
+        self.app.processEvents()
+        return modal, cancel, pressed, Qt.Key.Key_Return
+
+    def test_enter_presses_the_main_action_once(self):
+        modal, _, pressed, enter = self.modal()
+        self.press(modal, enter)
+        self.press(modal, enter)
+        self.assertEqual(pressed, ["go"])
+
+    def test_enter_never_presses_a_danger_action(self):
+        modal, _, pressed, enter = self.modal(kind="danger")
+        self.press(modal, enter)
+        self.assertEqual(pressed, [])
+        self.assertFalse(modal.done)
+
+    def test_enter_on_a_focused_cancel_cancels(self):
+        modal, cancel, pressed, enter = self.modal()
+        cancel.setFocus()
+        self.press(modal, enter)
+        self.assertEqual(pressed, [])
+        self.assertTrue(modal.done)
+
+
+class FolderMemory(unittest.TestCase):
+    def host(self, folders):
+        from androidbox.ui.host import ScreenActions
+        host = ScreenActions.__new__(ScreenActions)
+        host.prefs = {"folders": folders}
+        host.set_pref = lambda key, value: host.prefs.__setitem__(key, value)
+        return host
+
+    def test_pickers_reopen_where_they_were_last_used(self):
+        folder = tempfile.mkdtemp()
+        host = self.host({})
+        host.remember_folder("backups", str(Path(folder) / "Main.abbackup"))
+        self.assertEqual(host.folder_for("backups"), folder)
+        self.assertEqual(host.folder_for("backups", "x.zip"), str(Path(folder) / "x.zip"))
+        host.remember_folder("pulls", folder)
+        self.assertEqual(host.prefs["folders"]["pulls"], folder)
+
+    def test_a_folder_that_is_gone_falls_back(self):
+        host = self.host({"apps": str(Path(tempfile.gettempdir()) / "androidbox-not-here")})
+        self.assertNotIn("androidbox-not-here", host.folder_for("apps"))
+        self.assertNotIn("androidbox-not-here", self.host("broken").folder_for("apps"))
+
+
+class CloneCleanup(unittest.TestCase):
+    def test_a_failed_copy_leaves_no_half_folder(self):
+        from unittest import mock
+        source = instances.from_dict({"id": "boxclonesrc", "name": "Src", "slot": 0})
+        source.folder.mkdir(parents=True, exist_ok=True)
+        (source.folder / "data.img").write_bytes(b"x")
+
+        def full_disk(src, dst, **_):
+            Path(dst).mkdir(parents=True)
+            raise OSError(28, "No space left on device")
+
+        with mock.patch("shutil.copytree", full_disk), mock.patch.object(instances, "new_id", lambda: "boxclonecopy"), \
+                self.assertRaises(OSError):
+            instances.clone(source, 1)
+        self.assertFalse((source.folder.parent / "boxclonecopy.avd").exists())
+        self.assertTrue((source.folder / "data.img").exists())

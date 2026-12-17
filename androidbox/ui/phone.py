@@ -8,7 +8,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QWidget
 
-from .. import emulator, gamepad, installer, keymap, macros
+from .. import emulator, gamepad, helper, installer, keymap, macros
 from ..bridge import KEYDOWN, KEYUP
 from .theme import COLORS
 from .widgets import button, styled, text_font
@@ -139,7 +139,12 @@ class Tilter:
         self.current = (0.0, 0.0)
         self.base = 0
         self.wake = threading.Event()
+        self.ended = False
         threading.Thread(target=self.run, daemon=True).start()
+
+    def end(self):
+        self.ended = True
+        self.wake.set()
 
     def aim(self, sideways, forward):
         target = (max(-1.5, min(1.5, sideways)), max(-1.5, min(1.5, forward)))
@@ -151,6 +156,8 @@ class Tilter:
         while True:
             self.wake.wait()
             self.wake.clear()
+            if self.ended:
+                return
             while self.current != self.target:
                 bridge = self.phone.bridge
                 if not bridge:
@@ -181,9 +188,15 @@ class Gestures:
 
     def run(self):
         while True:
-            for touches, pause in self.queue.get():
+            path = self.queue.get()
+            if path is None:
+                return
+            for touches, pause in path:
                 self.send(touches)
                 time.sleep(pause)
+
+    def end(self):
+        self.queue.put(None)
 
     def send(self, touches):
         bridge = self.phone.bridge
@@ -306,6 +319,8 @@ class PhoneView(QWidget):
         if self.controller:
             self.controller.attached.disconnect(self.restream)
             self.controller.app_changed.disconnect(self.load_controls)
+            self.controller.changed.disconnect(self.sync_input_method)
+            self.controller.app_changed.disconnect(self.sync_input_method)
         self.stop_stream()
         self.release_input()
         self.finish_editing()
@@ -314,8 +329,31 @@ class PhoneView(QWidget):
         if controller:
             controller.attached.connect(self.restream)
             controller.app_changed.connect(self.load_controls)
+            controller.changed.connect(self.sync_input_method)
+            controller.app_changed.connect(self.sync_input_method)
         self.load_controls()
+        self.sync_input_method()
         self.restream()
+
+    def sync_input_method(self):
+        """The PC's input method (Persian, Chinese, the emoji picker) is only listened to when the helper can type
+        what it produces, and not over a game's own keys, where it would get between them"""
+        on = bool(self.controller and self.controller.can_type_unicode() and not self.game_controls_active())
+        self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, on)
+
+    def inputMethodEvent(self, event):
+        text = event.commitString()
+        if text and self.bridge and not self.editing:
+            self.type_text(text)
+        event.accept()
+
+    def type_text(self, text):
+        """Android's text command only types ASCII, so anything else goes through the helper when it's there"""
+        # Letters typed while the helper is still working go behind it, or they'd land before the text ahead of them
+        if self.controller.can_type_unicode() and (helper.needs_helper(text) or self.controller.typing_busy):
+            self.controller.type_unicode(text)
+        else:
+            self.bridge.text(text)
 
     def restream(self):
         self.stop_stream()
@@ -729,7 +767,7 @@ class PhoneView(QWidget):
             return
         text = typed_text(event)
         if text:
-            self.bridge.text(text)
+            self.type_text(text)
             return
         key = ANDROID_KEYS.get(event.key())
         if key:
@@ -792,8 +830,17 @@ class PhoneView(QWidget):
     def send_pad_events(self):
         # One at a time and in order, off the UI thread: each goes through the emulator's console
         while True:
-            target, code, down = self.pad_events.get()
+            event = self.pad_events.get()
+            if event is None:
+                return
+            target, code, down = event
             target.raw_key(code, down)
+
+    def retire(self):
+        """For a view that goes away with its window: lets its helper threads finish, which also lets it be freed"""
+        self.pad_events.put(None)
+        self.gestures.end()
+        self.tilter.end()
 
     def focusNextPrevChild(self, forward):
         return False

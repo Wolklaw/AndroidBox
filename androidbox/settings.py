@@ -24,6 +24,13 @@ LOCAL = {
     "game_list_offered": [],
     # Off unless you turn it on: note how long games are played and whether they crash, to draft their entries
     "game_list_drafts": False,
+    # Where the main window was and how big, and the last folder each kind of file picker used
+    "window_geometry": "",
+    "folders": {},
+    # Remote play: off until it's turned on, which also makes the key that goes in the link
+    "remote_play": False,
+    "remote_key": "",
+    "remote_port": 5190,
 }
 
 PROFILE = {

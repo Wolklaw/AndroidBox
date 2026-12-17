@@ -234,6 +234,10 @@ end of an If or a Repeat removes the other too. Smart steps compare colours, so 
 that is nearly one flat colour is refused because it would match almost anywhere. A picture is found at its
 original size, so it won't match if the game is shown at a different resolution.
 
+If the instance is in a group, **Play on** *group* plays the macro on every instance in that group at once. An
+instance that is off, still starting or set to a different display size than the macro was recorded on is skipped,
+and the message says which ones and why.
+
 ### Profiles and sync
 
 A profile keeps your game control layouts, macros, instance presets and preferences together. Make one
@@ -301,12 +305,26 @@ a game: point it at `Androidbox.exe` with `--instance <name or id> --launch <pac
 leaving out `--launch` just opens or switches to that instance.
 `--stop <name or id>` shuts one instance down, and `--start-all` and `--stop-all` start or stop every instance.
 
+The Apps page also shows how much memory each running app uses.
+
+### The Androidbox helper
+
+An optional small app you install from an instance's **Settings**, under **Androidbox helper**. It lets
+Androidbox type Persian, Arabic, Chinese, emoji and any other text that Android's own typing command can't,
+from the window and for Claude Code. It can also show that instance's Android notifications as notifications on
+your PC: turn on **Show Android notifications on this PC** in the same card. Ongoing and silent notifications
+are left out. The helper has no internet permission and needs Android 4.3 or newer. Its source is in
+[`helper/`](helper), and **Remove** takes it off again.
+
 ### Game list
 
 The [game list](games) says how well games run on Androidbox, on which Android version, and can hold a frame
 rate and controls layout to start from. Open **Game list** in the sidebar to search every game on it, filter by
 how well they run, and open one or find it on Google Play. The **Apps** page shows what the list says next to
 each game you have installed.
+
+An entry can suggest an instance for its game, such as a tablet on Android 11 with 4 cores. **New instance for
+it** makes one with those settings, with fewer cores or less memory if your PC doesn't have that much to spare.
 
 When you open a game that's on the list and you haven't set it up yourself, Androidbox offers its setup once, at
 the bottom of the window. **Use setup** on the Game list page, or in the game's **⋯** menu on the Apps page, does
@@ -366,12 +384,32 @@ androidbox shell Pixel getprop ro.build.version.release
 androidbox screenshot Pixel shot.png
 androidbox record Pixel 30 clip.webm             up to 180 seconds
 androidbox macro play Pixel Daily --times 5 --report out
+androidbox macro play --group Farm Daily         on every instance in the group at once
+androidbox create "Farm 3" --android 11 --group Farm
+androidbox setup --android 16                    download the emulator and Android 16
 ```
 
 When the window is open, `start` and `stop` go through it, so the instance shows up there as usual.
 `macro play` with `--report` saves a screenshot after each run, any crashes Android logged during it,
-and `report.json` plus `report.html` with the results. `androidbox COMMAND --help` lists each command's
+and `report.json` plus `report.html` with the results. Add `--video` to record each run too, up to 180
+seconds each, shown in the report next to its screenshot. With `--group`, each instance gets its own folder in
+the report folder.
+
+`create` takes `--display`, `--disk`, `--cores`, `--ram` and `--gpu` too. Left out, they are what the window would
+pick for this PC. `setup` downloads what an Android version needs, so a fresh PC or CI runner needs no window:
+it shows the licences first and only installs once you run it again with `--accept-license`. `list`, `apps`,
+`groups`, `macro list` and `create` take `--json` for scripts. `androidbox COMMAND --help` lists each command's
 options. Commands exit with 1 when something fails, with the reason on stderr.
+
+### Remote play
+
+Off by default. Turn on **Remote play** on the All instances page to open your running instances in a browser
+on another device on your network, such as a phone or tablet. **Link…** shows the link and a QR code to scan.
+The page shows the screen and takes taps, swipes, several fingers at once, Back, Home, Recents and typed text.
+There is no sound yet.
+
+It uses plain HTTP, so anyone on your network who has the link can control your instances. Turn it off when
+you're done, and use **New link** to cut off anyone who has the old one.
 
 ### Network conditions
 
@@ -445,8 +483,9 @@ for you (turning the switch off removes it again). Registration edits Claude Cod
 even when the `claude` command isn't on your PATH; restart Claude Code afterwards. The `README.md` in that
 folder also shows the `claude mcp add ...` command if you'd rather do it by hand. Claude Code then gets tools for your running
 instances: screenshots returned inline, reading what's on screen or its full accessibility tree, waiting
-for text to appear or go away, tapping, swiping, typing, installing and launching apps, listing, granting
-and taking back an app's permissions (Android 6 and newer), recording the screen, and reading logs. The same folder also has a plain command-line version of the same
+for text to appear or go away, tapping, swiping, typing (any language once the Androidbox helper is installed), installing and launching apps, listing, granting
+and taking back an app's permissions (Android 6 and newer), reading and setting the clipboard, recording the
+screen, and reading logs. The same folder also has a plain command-line version of the same
 features, for scripting or when you'd rather not register an MCP server. Turn the switch off and the
 helper is deleted, and it refuses to run either way while the switch is off.
 

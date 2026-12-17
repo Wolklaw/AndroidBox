@@ -34,7 +34,7 @@ class Commands(unittest.TestCase):
         for name in cli.COMMANDS:
             extra = {"start": ["--all"], "stop": ["--all"], "wait": ["--all"], "install": ["a", "b.apk"],
                      "launch": ["a", "b"], "apps": ["a"], "shell": ["a", "ls"], "screenshot": ["a"],
-                     "record": ["a", "5"], "macro": ["list"]}.get(name, [])
+                     "record": ["a", "5"], "macro": ["list"], "create": ["a"]}.get(name, [])
             args = cli.parser().parse_args([name, *extra])
             self.assertTrue(callable(args.handler), name)
 
@@ -69,6 +69,119 @@ class Commands(unittest.TestCase):
             self.assertIn("Daily &amp; more", page)
             self.assertIn("am_crash: &lt;boom&gt;", page)
             self.assertNotIn("<boom>", page)
+
+
+class NewCommands(unittest.TestCase):
+    def test_macro_play_takes_a_group_and_video(self):
+        args = cli.parser().parse_args(["macro", "play", "--group", "Farm", "Daily", "--report", "out", "--video"])
+        self.assertEqual((args.group, args.name, args.macro, args.video), ("Farm", "Daily", None, True))
+
+    def test_video_needs_a_report_folder(self):
+        args = cli.parser().parse_args(["macro", "play", "Pixel", "Daily", "--video"])
+        with self.assertRaisesRegex(cli.Failure, "--report"):
+            cli.run_macro(args)
+
+    def test_group_and_two_names_is_refused(self):
+        args = cli.parser().parse_args(["macro", "play", "--group", "Farm", "Pixel", "Daily"])
+        with self.assertRaisesRegex(cli.Failure, "--group GROUP MACRO"):
+            cli.run_macro(args)
+
+    def test_group_members_that_cannot_play_are_skipped(self):
+        known = [instance("Pixel", "Farm"), instance("Tablet", "Farm", 1)]
+        known[1].width, known[1].height = 1920, 1080
+        macro = {"name": "Daily", "display": [1080, 1920], "events": [], "duration": 1}
+        args = cli.parser().parse_args(["macro", "play", "--group", "farm", "Daily"])
+        played = []
+
+        def ready(found, wanted):
+            if found.name == "Tablet":
+                raise cli.Failure("other display")
+            return types.SimpleNamespace(instance=found), "token"
+
+        with mock.patch.object(cli, "everything", return_value=known), \
+                mock.patch.object(cli, "find_macro", return_value=macro), \
+                mock.patch.object(cli, "ready_for_macro", side_effect=ready), \
+                mock.patch.object(cli, "play_runs", side_effect=lambda running, *rest: played.append(
+                    running.instance.name) or []), \
+                mock.patch.object(cli, "say") as said:
+            self.assertEqual(cli.run_macro(args), 0)
+        self.assertEqual(played, ["Pixel"])
+        self.assertIn("Skipping Tablet: other display", [call.args[0] for call in said.call_args_list])
+
+    def test_report_embeds_each_runs_video(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runs = [{"run": 1, "seconds": 2.0, "app": None, "crashes": [], "video": "run-1.webm"}]
+            cli.write_report(Path(folder), instance("Pixel"), {"name": "Daily"}, runs)
+            self.assertIn("<video src='run-1.webm' controls", (Path(folder) / "report.html").read_text())
+            self.assertEqual(json.loads((Path(folder) / "report.json").read_text())["runs"][0]["video"], "run-1.webm")
+
+    def test_json_lists(self):
+        known = [instance("Pixel", "Farm"), instance("Tablet", "Farm", 1)]
+        with mock.patch.object(cli, "everything", return_value=known), mock.patch.object(cli, "say") as said:
+            cli.run_groups(cli.parser().parse_args(["groups", "--json"]))
+        self.assertEqual(json.loads(said.call_args.args[0]), {"Farm": ["Pixel", "Tablet"]})
+        saved = [{"name": "Daily", "duration": 3.14, "events": [1, 2], "display": [1080, 1920]}]
+        with mock.patch.object(cli.macros, "load", return_value=saved), mock.patch.object(cli, "say") as said:
+            cli.run_macro(cli.parser().parse_args(["macro", "list", "--json"]))
+        self.assertEqual(json.loads(said.call_args.args[0])[0],
+                         {"name": "Daily", "seconds": 3.1, "actions": 2, "display": [1080, 1920]})
+
+    def test_creation_settings_are_checked(self):
+        settings = instances.creation_settings({"name": "  Farm   1 ", "display": "tablet", "android": "11",
+                                                "ram": 4096, "group": "Farm"})
+        self.assertEqual(settings, {"name": "Farm 1", "display": "Tablet", "api": "30", "ram": 4096,
+                                    "group": "Farm"})
+        for wrong in ({"name": ""}, {"name": "x" * 40}, {"name": "a", "display": "Watch"},
+                      {"name": "a", "android": "15"}, {"name": "a", "disk": 20}, {"name": "a", "ram": 100},
+                      {"name": "a", "gpu": "magic"}, {"name": "a", "cores": 0}):
+            with self.assertRaises(ValueError, msg=wrong):
+                instances.creation_settings(wrong)
+
+    def test_new_hardware_keeps_chosen_values_and_fills_the_rest(self):
+        with mock.patch.object(instances.system, "suggested_hardware", return_value=(4, 6144)):
+            hardware = instances.new_hardware("Phone (light)", "30", 32, ram=8192, cores=None)
+        self.assertEqual(hardware, {"width": 720, "height": 1280, "density": 320, "api": "30", "disk": 32,
+                                    "cores": 4, "ram": 8192})
+
+    def test_create_without_the_window_saves_the_instance(self):
+        known = [instance("Pixel", "Farm")]
+        made = []
+
+        def create(listed, name, **hardware):
+            made.append((name, hardware))
+            return instances.Instance(id="new", name=name, slot=1, **hardware)
+
+        args = cli.parser().parse_args(["create", "Bot", "--group", "FARM", "--ram", "4096"])
+        with mock.patch.object(cli, "window_open", return_value=False), \
+                mock.patch.object(cli, "everything", return_value=known), \
+                mock.patch.object(cli.instances, "load", return_value=known), \
+                mock.patch.object(cli.instances, "create", side_effect=create), \
+                mock.patch.object(cli.installer, "runnable", return_value=True), \
+                mock.patch.object(cli, "say"):
+            self.assertEqual(cli.run_create(args), 0)
+        name, hardware = made[0]
+        self.assertEqual((name, hardware["group"], hardware["ram"], hardware["api"]), ("Bot", "Farm", 4096, "36"))
+
+    def test_create_with_the_window_open_hands_it_over(self):
+        args = cli.parser().parse_args(["create", "Bot"])
+        lists = [[], [instances.Instance(id="new", name="Bot", slot=1)]]
+        with mock.patch.object(cli, "window_open", return_value=True), \
+                mock.patch.object(cli, "send", return_value=True) as sent, \
+                mock.patch.object(cli, "everything", side_effect=lambda: lists.pop(0) if len(lists) > 1 else lists[0]), \
+                mock.patch.object(cli.installer, "runnable", return_value=True), \
+                mock.patch.object(cli.time, "sleep"), mock.patch.object(cli, "say"):
+            self.assertEqual(cli.run_create(args), 0)
+        self.assertEqual(sent.call_args.args[0]["create"]["name"], "Bot")
+
+    def test_setup_shows_the_license_until_it_is_accepted(self):
+        package = types.SimpleNamespace(label="Android 16", size=2e9, installed=False, license="android-sdk")
+        with mock.patch.object(cli.installer, "resolve", return_value=([package], {"android-sdk": "TERMS"})), \
+                mock.patch.object(cli.installer, "install") as install, mock.patch.object(cli, "say") as said:
+            self.assertEqual(cli.run_setup(cli.parser().parse_args(["setup"])), 1)
+            install.assert_not_called()
+            self.assertIn("TERMS", said.call_args_list[0].args[0])
+            self.assertEqual(cli.run_setup(cli.parser().parse_args(["setup", "--accept-license"])), 0)
+            install.assert_called_once()
 
 
 class Instances(unittest.TestCase):

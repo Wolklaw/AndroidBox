@@ -187,5 +187,65 @@ class QuickBoot(unittest.TestCase):
         start.assert_called_once_with(fresh=True)
 
 
+class StartOffTheWindowThread(unittest.TestCase):
+    def wait(self, app, condition):
+        deadline = time.monotonic() + 5
+        while not condition() and time.monotonic() < deadline:
+            app.processEvents()
+            time.sleep(0.01)
+
+    def test_a_stop_asked_for_while_starting_runs_after_the_start(self):
+        import os
+        import threading
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        from PySide6.QtWidgets import QApplication
+        from androidbox.ui import controller as ui
+        app = QApplication.instance() or QApplication([])
+        instance = instances.Instance(id="a", name="Phone", slot=0)
+        control = ui.Controller(instance, [instance])
+        control.timer.stop()
+        release, order = threading.Event(), []
+
+        def slow_start(wipe, fresh):
+            release.wait(5)
+            order.append("started")
+
+        with mock.patch.object(installer, "runnable", return_value=True), \
+                mock.patch.object(control.emulator, "start", slow_start), \
+                mock.patch.object(control.emulator, "stop", lambda: order.append("stopped")):
+            control.start()
+            # The window isn't held up, and shows it starting straight away
+            self.assertEqual(control.state, "booting")
+            control.stop(then=lambda: order.append("then"))
+            self.assertEqual(order, [])
+            release.set()
+            self.wait(app, lambda: "then" in order)
+        self.assertEqual(order, ["started", "stopped", "then"])
+        self.assertEqual(control.state, "off")
+
+    def test_a_start_that_fails_goes_back_to_off_and_reports_it(self):
+        import os
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        from PySide6.QtWidgets import QApplication
+        from androidbox.ui import controller as ui, tasks
+        app = QApplication.instance() or QApplication([])
+        instance = instances.Instance(id="a", name="Phone", slot=0)
+        control = ui.Controller(instance, [instance])
+        control.timer.stop()
+        reports = []
+
+        def broken(wipe, fresh):
+            raise OSError("no emulator here")
+
+        with mock.patch.object(installer, "runnable", return_value=True), \
+                mock.patch.object(control.emulator, "start", broken), \
+                mock.patch.object(tasks.relay, "on_error", reports.append):
+            control.start()
+            self.wait(app, lambda: reports)
+        self.assertEqual(control.state, "off")
+        self.assertFalse(control.launching)
+        self.assertIn("no emulator here", reports[0])
+
+
 if __name__ == "__main__":
     unittest.main()

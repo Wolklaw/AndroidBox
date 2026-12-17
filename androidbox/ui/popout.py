@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
@@ -83,6 +83,14 @@ class PopoutWindow(QWidget, ScreenActions):
             self.screen.phone.show_controller(self.controller)
         self.refresh()
 
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        # A game brought back while the main window stays minimised needs the normal checks again
+        if event.type() == QEvent.Type.WindowStateChange and self.isVisible() and not self.isMinimized() \
+                and self.main.isVisible():
+            self.main.set_relaxed(False)
+
     def closeEvent(self, event):
         self.screen.phone.show_controller(None)
+        self.screen.phone.retire()
         self.main.docked(self.controller)
