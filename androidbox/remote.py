@@ -30,6 +30,9 @@ CLIENT_SECONDS = 10
 # A browser that comes back after this long is announced again
 CLIENT_RETURN_SECONDS = 30
 STREAM_WAIT = 1.0
+# How much of a stream may wait in the PC's send buffer. Kept to about two pictures, so on a slow connection the
+# browser gets the newest picture late instead of every old one later and later
+STREAM_BUFFER = 128 * 1024
 
 
 class BadRequest(ValueError):
@@ -277,6 +280,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.reply(404, "That instance isn't running")
         generation = remote.generation
         self.close_connection = True
+        try:
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, STREAM_BUFFER)
+        except OSError:
+            pass
         try:
             self.send_response(200)
             self.send_header("Content-Type", f"multipart/x-mixed-replace; boundary={BOUNDARY}")
