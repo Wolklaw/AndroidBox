@@ -8,7 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QStandardPaths, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QPixmap
 
-from .. import emulator, installer, instances, macros, mirror, native, paths, profiles, system
+from .. import emulator, helper, installer, instances, macros, mirror, native, paths, profiles, system
 from ..bridge import Bridge
 from . import tasks
 from .tasks import background, on_main_thread
@@ -52,6 +52,7 @@ class Controller(QObject):
     macros_changed = Signal()
     image_missing = Signal()
     notify = Signal(str, str)
+    android_notification = Signal(object)
     # Set by the window while it is hidden in the tray, for every controller at once
     relaxed = False
 
@@ -94,6 +95,11 @@ class Controller(QObject):
         self.thumbing = False
         self.relaunched = 0.0
         self.volume = None
+        # Whether the Androidbox helper is on this instance: None until it has been looked up
+        self.helper_installed = None
+        self.tail = None
+        self.typing = []
+        self.typing_busy = False
         self.timer = QTimer(self, interval=1500, timeout=self.poll)
         self.timer.start()
         self.video_timer = QTimer(self, singleShot=True, timeout=self.video_finished)
@@ -201,6 +207,7 @@ class Controller(QObject):
             self.refresh_frame_rate()
         if moved:
             self.changed.emit()
+        self.sync_notifications()
         if ready:
             self.ready()
         elif missing:
@@ -277,6 +284,7 @@ class Controller(QObject):
 
     def detach(self):
         self.token = None
+        self.stop_tail()
         if not self.bridge:
             return
         QGuiApplication.clipboard().dataChanged.disconnect(self.clip_from_windows)
@@ -312,6 +320,7 @@ class Controller(QObject):
             background(lambda: self.apply_mute(True), lambda _: self.refresh_volume())
         else:
             self.refresh_volume()
+        self.look_up_helper()
         files, self.pending = self.pending, []
         if files:
             self.open_files(files)
@@ -319,6 +328,95 @@ class Controller(QObject):
             package, self.pending_launch = self.pending_launch, None
             # The launcher needs a moment after Android reports it has booted
             QTimer.singleShot(3000, lambda: self.on and background(lambda: self.emulator.launch(package)))
+
+    def look_up_helper(self):
+        if not helper.supported(self.instance.api):
+            self.helper_installed = False
+            return
+        def found(installed):
+            self.helper_installed = installed
+            if installed and self.instance.helper_notifications:
+                background(self.emulator.grant_helper_notifications)
+            self.changed.emit()
+        background(self.emulator.helper_installed, found)
+
+    def sync_notifications(self):
+        """Follows Android's notifications while the instance is on and the option is on, and starts the
+        follower again if it died (adb dropping, the phone being unplugged)"""
+        wanted = self.on and self.instance.helper_notifications and helper.supported(self.instance.api)
+        if wanted and not (self.tail and self.tail.alive):
+            self.stop_tail()
+            try:
+                self.tail = self.emulator.notification_tail(
+                    lambda found: on_main_thread(lambda: self.android_notification.emit(found)))
+                self.tail.start()
+            except OSError:
+                self.tail = None
+        elif not wanted:
+            self.stop_tail()
+
+    def stop_tail(self):
+        if self.tail:
+            self.tail.stop()
+            self.tail = None
+
+    def set_helper_notifications(self, enabled, then):
+        """then(ok, message) says whether the option took, so the switch can be put back if it didn't"""
+        if not enabled or not self.on:
+            self.instance.helper_notifications = enabled
+            self.save()
+            self.sync_notifications()
+            then(True, "")
+            return
+
+        def granted(result):
+            ok, message = result
+            self.instance.helper_notifications = ok
+            self.save()
+            self.sync_notifications()
+            then(ok, message)
+        background(self.emulator.grant_helper_notifications, granted, lambda error: then(False, str(error)))
+
+    def install_helper(self, then):
+        def done(result):
+            self.helper_installed = result[0] or self.helper_installed
+            self.changed.emit()
+            then(*result)
+        background(self.emulator.install_helper, done, lambda error: then(False, str(error)))
+
+    def remove_helper(self, then):
+        def done(removed):
+            self.helper_installed = False if removed else self.helper_installed
+            self.instance.helper_notifications = self.instance.helper_notifications and not removed
+            self.save()
+            self.sync_notifications()
+            self.changed.emit()
+            then(removed)
+        background(lambda: self.emulator.remove_helper(), done, lambda error: then(False))
+
+    def can_type_unicode(self):
+        return self.on and bool(self.helper_installed)
+
+    def type_unicode(self, text):
+        """Text typed one piece after another goes in order, and what comes in while one is going is joined into
+        the next, since each switches the phone's keyboard and back"""
+        self.typing.append(text)
+        if not self.typing_busy:
+            self.type_next()
+
+    def type_next(self):
+        text, self.typing = "".join(self.typing), []
+        if not text:
+            return
+        self.typing_busy = True
+
+        def finished(result=(True, "")):
+            self.typing_busy = False
+            if not result[0]:
+                self.notify.emit(result[1], "bad")
+            if self.typing:
+                self.type_next()
+        background(lambda: self.emulator.type_unicode(text), finished, lambda error: finished((False, str(error))))
 
     def refresh_frame_rate(self):
         # A game can have its own frame rate, which applies while it is in front

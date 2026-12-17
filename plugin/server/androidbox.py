@@ -266,12 +266,54 @@ def tool_swipe(arguments):
     return [text_content("swiped")]
 
 
+HELPER = "dev.wolklaw.androidbox.helper"
+HELPER_IME = HELPER + "/.TypeService"
+
+
+def helper_installed(serial):
+    try:
+        found = adb(serial, "shell", "pm", "list", "packages", HELPER, check=False)
+    except OSError:
+        return False
+    return "package:" + HELPER in found.split()
+
+
+def helper_type(serial, typed):
+    """Types through the Androidbox helper's keyboard: switch to it, send the text as base64 (the shell can't carry
+    it as it is), switch back. The keyboard takes a moment to bind, so the first sends can find nothing to type into"""
+    before = adb(serial, "shell", "settings", "get", "secure", "default_input_method", check=False).strip()
+    was_on = HELPER_IME in adb(serial, "shell", "ime", "list", "-s", check=False).split()
+    adb(serial, "shell", "ime", "enable", HELPER_IME)
+    try:
+        adb(serial, "shell", "ime", "set", HELPER_IME)
+        for start in range(0, len(typed), 200):
+            piece = base64.b64encode(typed[start:start + 200].encode("utf-8")).decode("ascii")
+            for _ in range(8):
+                out = adb(serial, "shell", "am", "broadcast", "-n", HELPER + "/.TypeReceiver", "-a",
+                          HELPER + ".TYPE", "--es", "b64", piece, check=False)
+                if "result=1" in out:
+                    break
+                time.sleep(0.4)
+            else:
+                raise Problem("Nothing was typed: tap a text field first")
+    finally:
+        if "/" in before and before != HELPER_IME:
+            adb(serial, "shell", "ime", "set", before, check=False)
+        else:
+            adb(serial, "shell", "ime", "reset", check=False)
+        if not was_on:
+            adb(serial, "shell", "ime", "disable", HELPER_IME, check=False)
+
+
 def tool_type_text(arguments):
     serial = resolve(arguments.get("instance"))
     typed = arguments["text"]
     if not typed.isascii():
-        raise Problem("Android's input command can only type ASCII. Put the text in the app another way, "
-                      "for example through the clipboard or an intent")
+        if not helper_installed(serial):
+            raise Problem("Android's input command can only type ASCII. Install the Androidbox helper from this "
+                          "instance's Settings to type other text, or put it in through the clipboard or an intent")
+        helper_type(serial, typed)
+        return [text_content("typed")]
     # adb joins the arguments into one shell command, so & ; ( ) ' " $ and friends need quoting
     adb(serial, "shell", "input", "text", shell_quote(typed.replace(" ", "%s")))
     return [text_content("typed")]
@@ -460,7 +502,7 @@ TOOLS = [
      "inputSchema": {"type": "object", "required": ["x1", "y1", "x2", "y2"], "properties": {
          **INSTANCE_PROPERTY, "x1": {"type": "integer"}, "y1": {"type": "integer"}, "x2": {"type": "integer"},
          "y2": {"type": "integer"}, "ms": {"type": "integer", "description": "How long the swipe takes."}}}},
-    {"name": "type_text", "description": "Type text into the focused field.",
+    {"name": "type_text", "description": "Type text into the focused field. Non-Latin text and emoji need the Androidbox helper installed on the instance.",
      "inputSchema": {"type": "object", "required": ["text"], "properties": {
          **INSTANCE_PROPERTY, "text": {"type": "string"}}}},
     {"name": "key", "description": "Send a key: BACK, HOME, ENTER, MENU, RECENTS, POWER, DELETE, or any "
