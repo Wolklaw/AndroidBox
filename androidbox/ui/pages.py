@@ -490,6 +490,15 @@ class MacrosPage(Page):
             actions = [button("Stop", controller.stop_macro, kind="danger")]
         else:
             actions = [button("Play", lambda: self.play(controller, macro))]
+        group = controller.instance.group
+        if group and len(self.host.in_group(group)) > 1:
+            others = [c for c in self.host.in_group(group) if c is not controller and c.playing == name]
+            if others:
+                actions.append(button(f"Stop on {group}", lambda: self.host.stop_macro_on_group(group, name),
+                                      kind="danger"))
+            else:
+                actions.append(button(f"Play on {group}", lambda: self.host.play_macro_on_group(group, macro),
+                                      kind="secondary"))
         actions.append(button("Edit steps", lambda: MacroEditor(self.host.dialog_parent(), controller, name).open(),
                               kind="secondary"))
         actions.append(button("Delete", lambda: self.delete(controller, name), kind="secondary"))
@@ -1579,8 +1588,11 @@ class LibraryPage(Page):
         line = label(f"Game list: {gamelist.summary(listed, controller.instance.api)}", "Small")
         tone = {"yes": "green", "partly": "yellow", "no": "red"}[listed["works"]]
         styled(line, lambda widget: widget.setStyleSheet(f"color: {COLORS[tone]};"))
-        if listed.get("notes"):
-            line.setToolTip(listed["notes"])
+        tip = [listed["notes"]] if listed.get("notes") else []
+        if listed.get("instance"):
+            tip.append(f"Suggested instance: {gamelist.instance_summary(listed)}. Make one on the Game list page.")
+        if tip:
+            line.setToolTip("\n\n".join(tip))
         return line
 
     def show_notes(self, listed):
@@ -1751,8 +1763,13 @@ class GameListPage(Page):
                  label(package + ("  ·  installed" if here else ""), "Small"), verdict]
         if entry.get("notes"):
             lines.append(label(entry["notes"], "Muted", wrap=True))
+        suggested = gamelist.instance_summary(entry)
+        if suggested:
+            lines.append(label(f"Suggested instance: {suggested}", "Small"))
         words = column(*lines, spacing=2)
         actions = []
+        if suggested:
+            actions.append(button("New instance for it", lambda: host.create_for_game(package), kind="secondary"))
         if entry.get("fps") or entry.get("controls"):
             actions.append(button("Use setup", lambda: host.use_game_setup(controller, package), kind="secondary"))
         if controller and controller.on and here:

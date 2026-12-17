@@ -8,7 +8,7 @@ import urllib.request
 from dataclasses import asdict, fields
 from urllib.parse import urlencode
 
-from . import REPOSITORY, installer, keymap, paths, profiles
+from . import REPOSITORY, installer, instances, keymap, paths, profiles, system
 
 FORMAT = 1
 FOLDER = "games"
@@ -25,7 +25,12 @@ CONTROLS_LIMIT = 40
 # A macro control plays one of your own recorded macros, which nobody else has, so those stay out of the list
 SHARED_KINDS = tuple(kind for kind in keymap.KINDS if kind != "macro")
 PACKAGE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
-FIELDS = ("package", "name", "works", "android", "fps", "notes", "controls")
+FIELDS = ("package", "name", "works", "android", "fps", "notes", "controls", "instance")
+# What an entry can suggest for a new instance to run the game in. Memory is in MB
+INSTANCE_FIELDS = ("display", "cores", "ram", "gpu")
+CORE_RANGE = (1, 32)
+RAM_RANGE = (1024, 32768)
+MEMORY_SIZES = (2048, 3072, 4096, 6144, 8192, 12288, 16384, 24576, 32768)
 
 cache = {}
 
@@ -53,12 +58,94 @@ def problems(entry):
     notes = entry.get("notes", "")
     if not isinstance(notes, str) or len(notes) > NOTES_LIMIT:
         found.append(f"notes must be text, up to {NOTES_LIMIT} characters")
+    if "instance" in entry:
+        found += instance_problems(entry["instance"])
     controls = entry.get("controls", [])
     if not isinstance(controls, list) or len(controls) > CONTROLS_LIMIT:
         found.append(f"controls must be a list of up to {CONTROLS_LIMIT} controls")
     else:
         found += control_problems(controls)
     return found
+
+
+def whole_number(value, low, high):
+    return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+
+
+def instance_problems(suggested):
+    if not isinstance(suggested, dict) or not suggested:
+        return [f"instance must be an object with any of: {', '.join(INSTANCE_FIELDS)}"]
+    found = []
+    unknown = sorted(set(suggested) - set(INSTANCE_FIELDS))
+    if unknown:
+        found.append(f"instance has unknown fields: {', '.join(unknown)}")
+    if "display" in suggested and suggested["display"] not in instances.RESOLUTIONS:
+        found.append(f"instance display must be one of {', '.join(instances.RESOLUTIONS)}")
+    if "cores" in suggested and not whole_number(suggested["cores"], *CORE_RANGE):
+        found.append(f"instance cores must be a whole number from {CORE_RANGE[0]} to {CORE_RANGE[1]}")
+    if "ram" in suggested and not whole_number(suggested["ram"], *RAM_RANGE):
+        found.append(f"instance ram must be memory in MB, from {RAM_RANGE[0]} to {RAM_RANGE[1]}")
+    if "gpu" in suggested and suggested["gpu"] not in instances.GPU_MODES:
+        found.append(f"instance gpu must be one of {', '.join(instances.GPU_MODES)}")
+    return found
+
+
+def memory_words(ram):
+    return f"{ram // 1024} GB" if ram % 1024 == 0 else f"{ram / 1024:.1f} GB"
+
+
+def instance_summary(found):
+    """The suggested instance in a few words, such as "Tablet · Android 16 · 4 cores · 6 GB", or "" if none"""
+    suggested = found.get("instance") or {}
+    if not suggested:
+        return ""
+    parts = [suggested.get("display", "")]
+    if found.get("android"):
+        parts.append(android_name(found["android"]))
+    if suggested.get("cores"):
+        parts.append("1 core" if suggested["cores"] == 1 else f"{suggested['cores']} cores")
+    if suggested.get("ram"):
+        parts.append(memory_words(suggested["ram"]))
+    if suggested.get("gpu"):
+        parts.append(instances.GPU_MODES[suggested["gpu"]].lower())
+    return "  ·  ".join(part for part in parts if part)
+
+
+def instance_settings(found, cores=None, memory=None):
+    """create_instance's settings for the instance an entry suggests, kept within what this PC has. Returns the
+    settings and what had to be cut down, as words to show"""
+    suggested = found.get("instance") or {}
+    settings = {"display": suggested.get("display", "Phone")}
+    if found.get("android") in installer.ANDROID_VERSIONS:
+        settings["api"] = found["android"]
+    if suggested.get("gpu"):
+        settings["gpu"] = suggested["gpu"]
+    cores = system.host_cores() if cores is None else cores
+    memory = system.host_memory() if memory is None else memory
+    less = []
+    if suggested.get("cores"):
+        settings["cores"] = min(suggested["cores"], cores)
+        if settings["cores"] < suggested["cores"]:
+            less.append(f"{settings['cores']} cores")
+    if suggested.get("ram"):
+        limit = max(memory - system.RESERVED_MEMORY, 2048)
+        # Cut down to the largest of the usual sizes that fits, as the memory menu would offer
+        settings["ram"] = suggested["ram"] if suggested["ram"] <= limit else \
+            max([size for size in MEMORY_SIZES if size <= limit] or [2048])
+        if settings["ram"] < suggested["ram"]:
+            less.append(memory_words(settings["ram"]))
+    return settings, less
+
+
+def suggestion_from(instance):
+    """What an entry would suggest to match this instance, for sharing a game that runs well on it"""
+    suggested = {"cores": instance.cores, "ram": instance.ram, "gpu": instance.gpu_mode}
+    display = next((key for key, size in instances.RESOLUTIONS.items()
+                    if size == (instance.width, instance.height, instance.density)), None)
+    if display:
+        suggested["display"] = display
+    return {key: value for key, value in suggested.items()
+            if key not in ("cores", "ram") or whole_number(value, *(CORE_RANGE if key == "cores" else RAM_RANGE))}
 
 
 def control_problems(controls):
@@ -185,7 +272,7 @@ def apply(found):
     return changed
 
 
-def entry_for(package, name, works, notes="", android="", fps=0):
+def entry_for(package, name, works, notes="", android="", fps=0, instance=None):
     """An entry made from how this game is set up here, ready to add to the list"""
     made = {"package": package, "name": name.strip()[:NAME_LIMIT], "works": works}
     if android:
@@ -194,6 +281,8 @@ def entry_for(package, name, works, notes="", android="", fps=0):
         made["fps"] = fps
     if notes.strip():
         made["notes"] = notes.strip()[:NOTES_LIMIT]
+    if instance:
+        made["instance"] = instance
     controls = [{key: value for key, value in asdict(control).items() if value not in (None, "")}
                 for control in keymap.load(package) if control.kind in SHARED_KINDS]
     if controls:

@@ -18,10 +18,11 @@ from . import VERSION, emulator, installer, instances, macros, native, paths
 TITLE = "Androidbox"
 REQUESTS = "Androidbox-requests"
 COMMANDS = ("list", "groups", "start", "stop", "wait", "install", "launch", "apps", "shell", "screenshot", "record",
-            "macro")
+            "macro", "create", "setup")
 BOOT_TIMEOUT = 300
 STOP_TIMEOUT = 90
 RECORD_LIMIT = 180
+CREATE_TIMEOUT = 15
 
 
 class Failure(Exception):
@@ -78,11 +79,7 @@ def chosen(args):
     if args.all:
         return known
     if args.group:
-        members = [instance for instance in known if instance.group.lower() == args.group.lower()]
-        if not members:
-            groups = ", ".join(sorted({instance.group for instance in known if instance.group})) or "none yet"
-            raise Failure(f"No instance is in a group called {args.group}. Groups: {groups}")
-        return members
+        return group_members(args.group, known)
     if not args.names:
         raise Failure("Name an instance, or use --group or --all")
     return [find(name, known) for name in args.names]
@@ -147,7 +144,7 @@ def start_here(instance):
         raise Failure(f"{instance.name} is a phone. Connect it from the Androidbox window")
     if not installer.runnable(instance.api):
         raise Failure(f"{installer.ANDROID_VERSIONS.get(instance.api, 'Its Android version')} isn't downloaded. "
-                      "Open Androidbox once to get it")
+                      f"Get it with: androidbox setup --android {version_name(instance.api)}")
     parsed = instances.effective_proxy(instance.proxy)
     if parsed and parsed[0] == "socks":
         # The relay that turns SOCKS into the HTTP proxy the emulator speaks lives in the process that started it
@@ -215,6 +212,9 @@ def run_groups(args):
     for instance in everything():
         if instance.group:
             groups.setdefault(instance.group, []).append(instance.name)
+    if args.json:
+        say(json.dumps(groups, indent=2))
+        return 0
     if not groups:
         say("No groups yet. Give instances a group in their settings")
     for group, members in sorted(groups.items(), key=lambda item: item[0].lower()):
@@ -327,7 +327,11 @@ def run_launch(args):
 
 
 def run_apps(args):
-    for package in require_on(find(args.name)).apps():
+    packages = require_on(find(args.name)).apps()
+    if args.json:
+        say(json.dumps(packages, indent=2))
+        return 0
+    for package in packages:
         say(package)
     return 0
 
@@ -380,6 +384,96 @@ def run_record(args):
     return 0
 
 
+def version_name(api):
+    return next((name for name, known in instances.NEW_VERSIONS.items() if known == api), "16")
+
+
+def run_create(args):
+    wanted = {"name": args.name, "display": args.display, "android": args.android, "disk": args.disk,
+              "cores": args.cores, "ram": args.ram, "gpu": args.gpu, "group": args.group}
+    try:
+        settings = instances.creation_settings(wanted)
+    except ValueError as problem:
+        raise Failure(str(problem))
+    before = {instance.id for instance in everything()}
+    if window_open():
+        # The window owns the instance list, so it makes the instance and this waits to see it saved
+        if not send({"create": wanted}):
+            raise Failure("The Androidbox window didn't answer")
+        deadline = time.monotonic() + CREATE_TIMEOUT
+        made = None
+        while not made and time.monotonic() < deadline:
+            time.sleep(0.3)
+            made = next((instance for instance in everything()
+                         if instance.id not in before and instance.name == settings["name"]), None)
+        if not made:
+            raise Failure("The window didn't create it. It says why in the window")
+    else:
+        known = instances.load(repair=False)
+        group = settings.pop("group", "")
+        # The same group typed another way joins it rather than starting a second one
+        group = next((each.group for each in known if each.group and each.group.lower() == group.lower()), group)
+        name = settings.pop("name")
+        try:
+            made = instances.create(known, name, group=group, **instances.new_hardware(**settings))
+        except (RuntimeError, OSError) as problem:
+            raise Failure(f"Couldn't create {name}: {problem}")
+    if args.json:
+        say(json.dumps({"id": made.id, "name": made.name, "android": made.android}))
+        return 0
+    say(f"Created {made.name}")
+    if not installer.runnable(made.api):
+        say(f"{installer.ANDROID_VERSIONS[made.api]} isn't downloaded yet. Get it with: "
+            f"androidbox setup --android {version_name(made.api)}")
+    else:
+        say(f"Start it with: androidbox start {quoted(made.name)}")
+    return 0
+
+
+def run_setup(args):
+    api = instances.NEW_VERSIONS[args.android]
+    try:
+        from . import settings
+        installer.set_mirrors(settings.load().get("mirrors", []))
+    except (OSError, ValueError):
+        pass
+    try:
+        packages, licenses = installer.resolve(api, tools=True)
+    except Exception as problem:  # noqa: BLE001 - any network or parsing problem means the same thing here
+        raise Failure(f"Couldn't reach Google's download servers ({problem}). Check the internet connection")
+    missing = [package for package in packages if not package.installed]
+    if not missing:
+        say(f"Everything {installer.ANDROID_VERSIONS[api]} needs is already on this PC")
+        return 0
+    size = sum(package.size for package in missing) / 1e9
+    listed = ", ".join(package.label for package in missing)
+    if not args.accept_license:
+        say("\n\n".join(text for text in licenses.values() if text))
+        say(f"\nThis downloads {size:.1f} GB: {listed}.")
+        say(f"To accept the license above and download, run: androidbox setup --android {args.android} "
+            "--accept-license")
+        return 1
+    say(f"Downloading {size:.1f} GB: {listed}")
+    shown = {}
+
+    def progress(package, done, total, stage):
+        # A line per tenth, so it reads the same in a terminal and in a log file
+        step = int(done * 10 / max(total, 1))
+        if shown.get((package.label, stage)) == step:
+            return
+        shown[(package.label, stage)] = step
+        verb = {"download": "Downloading", "verify": "Checking", "unpack": "Unpacking"}.get(stage, stage)
+        amount = f" ({done / 1e6:,.0f} of {total / 1e6:,.0f} MB)" if stage == "download" else ""
+        say(f"{verb} {package.label}: {step * 10}%{amount}")
+
+    try:
+        installer.install(missing, progress)
+    except Exception as problem:  # noqa: BLE001
+        raise Failure(f"The download stopped: {problem}. Run the same command again to carry on")
+    say(f"{installer.ANDROID_VERSIONS[api]} is ready")
+    return 0
+
+
 def find_macro(name):
     known = macros.load()
     found = next((macro for macro in known if macro["name"].lower() == name.lower()), None)
@@ -390,48 +484,119 @@ def find_macro(name):
 
 def run_macro(args):
     if args.action == "list":
-        if not macros.load():
+        saved = macros.load()
+        if args.json:
+            say(json.dumps([{"name": macro["name"], "seconds": round(macro.get("duration", 0), 1),
+                             "actions": len(macro.get("events", [])), "display": macro.get("display")}
+                            for macro in saved], indent=2))
+            return 0
+        if not saved:
             say("No macros yet. Record one in the window with the macro button")
-        for macro in macros.load():
+        for macro in saved:
             display = macro.get("display") or ["?", "?"]
             say(f"{macro['name']}  ({macro.get('duration', 0):.0f} s, recorded on {display[0]}×{display[1]})")
         return 0
-    if not args.name or not args.macro:
-        raise Failure("Use: androidbox macro play INSTANCE MACRO")
-    running = require_on(find(args.name))
-    instance = running.instance
-    macro = find_macro(args.macro)
+    # With --group the one word left is the macro: androidbox macro play --group Farm Daily
+    wanted_macro = args.macro or (args.name if args.group else None)
+    if not wanted_macro or (args.group and args.macro):
+        raise Failure("Use: androidbox macro play INSTANCE MACRO, or androidbox macro play --group GROUP MACRO")
+    if args.video and not args.report:
+        raise Failure("--video saves the videos next to the report, so it needs --report FOLDER too")
+    macro = find_macro(wanted_macro)
+    report = Path(args.report) if args.report else None
+    if not args.group:
+        targets = [ready_for_macro(find(args.name), macro)]
+    else:
+        targets = []
+        for instance in group_members(args.group):
+            try:
+                targets.append(ready_for_macro(instance, macro))
+            except Failure as problem:
+                say(f"Skipping {instance.name}: {problem}")
+        if not targets:
+            raise Failure(f"No instance in {args.group} can play {macro['name']}")
+    stop = threading.Event()
+    results = {}
+
+    def play(target):
+        running, token = target
+        # Each instance gets its own folder when several play at once, so their reports don't overwrite each other
+        folder = report / running.instance.id if report and args.group else report
+        prefix = f"{running.instance.name}: " if args.group else ""
+        results[running.instance.id] = play_runs(running, token, macro, args.times, folder, args.video, prefix, stop)
+
+    workers = [threading.Thread(target=play, args=(target,), daemon=True) for target in targets]
+    for worker in workers:
+        worker.start()
+    try:
+        for worker in workers:
+            while worker.is_alive():
+                worker.join(0.5)
+    except KeyboardInterrupt:
+        say("Stopping")
+        stop.set()
+        for worker in workers:
+            worker.join(15)
+    if report and args.group:
+        say(f"Reports: {report}")
+    return 1 if any(run["crashes"] for runs in results.values() for run in runs) else 0
+
+
+def group_members(group, known=None):
+    known = everything() if known is None else known
+    members = [instance for instance in known if instance.group.lower() == group.lower()]
+    if not members:
+        groups = ", ".join(sorted({instance.group for instance in known if instance.group})) or "none yet"
+        raise Failure(f"No instance is in a group called {group}. Groups: {groups}")
+    return members
+
+
+def ready_for_macro(instance, macro):
+    """The running emulator and its controls token, or a Failure saying why the macro can't play there"""
     display = macro.get("display")
     if display and list(display) != [instance.width, instance.height]:
         raise Failure(f"{macro['name']} was recorded on a {display[0]}×{display[1]} display and {instance.name} "
                       f"is {instance.width}×{instance.height}, so its taps would land in the wrong places")
     if instance.real:
         raise Failure("Macros on a phone are only in the window for now")
+    running = require_on(instance)
     token = running.grpc_token()
     if not token:
         raise Failure(f"Couldn't reach {instance.name}'s controls")
+    return running, token
+
+
+def play_runs(running, token, macro, times, report, video, prefix, stop):
     from .bridge import Bridge
+    instance = running.instance
     channel = Bridge(instance.grpc_port, token)
-    report = Path(args.report) if args.report else None
     if report:
         report.mkdir(parents=True, exist_ok=True)
     crashes_before = crash_lines(running)
     runs = []
     try:
-        for number in range(1, args.times + 1):
+        for number in range(1, times + 1):
+            if stop.is_set():
+                break
+            recording = bool(video) and running.start_recording()
+            if video and not recording:
+                say(f"{prefix}Couldn't start recording run {number}, playing it without video")
             began = time.time()
             done = threading.Event()
             notes = []
             player = macros.Player(channel, macro, loops=1, on_done=done.set, on_note=notes.append)
-            try:
-                while not done.wait(0.5):
-                    pass
-            except KeyboardInterrupt:
-                player.stop()
-                done.wait(5)
-                raise
+            while not done.wait(0.5):
+                if stop.is_set():
+                    player.stop()
+                    done.wait(5)
+                    break
             entry = {"run": number, "seconds": round(time.time() - began, 1), "app": running.foreground_app(),
                      "notes": notes}
+            if recording:
+                clip = report / f"run-{number}.webm"
+                entry["video"] = clip.name if running.stop_recording(clip) else None
+                if entry["seconds"] > RECORD_LIMIT:
+                    notes.append(f"the video stops at {RECORD_LIMIT} seconds")
             crashes = crash_lines(running)
             entry["crashes"] = [line for line in crashes if line not in crashes_before]
             crashes_before = crashes
@@ -445,16 +610,14 @@ def run_macro(args):
             runs.append(entry)
             result = f"{len(entry['crashes'])} crash{'es' if len(entry['crashes']) != 1 else ''}" \
                 if entry["crashes"] else "no crashes"
-            say(f"Run {number} of {args.times}: {entry['seconds']} s, {result}"
+            say(f"{prefix}Run {number} of {times}: {entry['seconds']} s, {result}"
                 + (f", {'; '.join(notes)}" if notes else ""))
-    except KeyboardInterrupt:
-        say("Stopped")
     finally:
         channel.close()
     if report:
         write_report(report, instance, macro, runs)
-        say(f"Report: {report / 'report.html'}")
-    return 1 if any(run["crashes"] for run in runs) else 0
+        say(f"{prefix}Report: {report / 'report.html'}")
+    return runs
 
 
 def crash_lines(running):
@@ -471,9 +634,11 @@ def write_report(folder, instance, macro, runs):
         crashes = "".join(f"<pre>{html.escape(line)}</pre>" for line in run["crashes"])
         picture = f"<img src='{html.escape(run['screenshot'])}' alt='Screen after run {run['run']}'>" \
             if run.get("screenshot") else ""
+        clip = f"<video src='{html.escape(run['video'])}' controls preload='metadata'></video>" \
+            if run.get("video") else ""
         status = f"<b class='bad'>{len(run['crashes'])} crash(es)</b>" if run["crashes"] else "<b>No crashes</b>"
         cards.append(f"<section><h2>Run {run['run']}</h2><p>{status} · {run['seconds']} s · "
-                     f"{html.escape(run.get('app') or 'no app in front')}</p>{crashes}{picture}</section>")
+                     f"{html.escape(run.get('app') or 'no app in front')}</p>{crashes}{clip}{picture}</section>")
     (folder / "report.html").write_text(f"""<!doctype html>
 <meta charset="utf-8">
 <title>{html.escape(macro['name'])} on {html.escape(instance.name)}</title>
@@ -485,7 +650,8 @@ p {{ color: #6f9f98; margin: 0 0 10px; }}
 b {{ color: #3de8c8; }} b.bad {{ color: #ff4d8d; }}
 main {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }}
 section {{ background: #0a1517; border: 1px solid #143a3d; border-radius: 3px; padding: 12px; }}
-img {{ width: 100%; border-radius: 3px; }}
+img, video {{ width: 100%; border-radius: 3px; }}
+video {{ margin-bottom: 8px; background: #000; }}
 pre {{ white-space: pre-wrap; color: #ff4d8d; font-size: 12px; }}
 </style>
 <h1>{html.escape(macro['name'])} on {html.escape(instance.name)}</h1>
@@ -513,7 +679,8 @@ def parser():
 
     sub = command("list", "Show every instance and whether it's on", run_list)
     sub.add_argument("--json", action="store_true", help="as JSON, for scripts")
-    command("groups", "Show the groups and who is in them", run_groups)
+    sub = command("groups", "Show the groups and who is in them", run_groups)
+    sub.add_argument("--json", action="store_true", help="as JSON, for scripts")
     sub = command("start", "Start instances and wait until Android is up", run_start)
     several(sub)
     sub.add_argument("--no-wait", action="store_true", help="return as soon as they are starting")
@@ -532,6 +699,7 @@ def parser():
     sub.add_argument("package", metavar="PACKAGE")
     sub = command("apps", "List the apps you installed", run_apps)
     sub.add_argument("name", metavar="INSTANCE")
+    sub.add_argument("--json", action="store_true", help="as JSON, for scripts")
     sub = command("shell", "Run a command inside Android", run_shell)
     sub.add_argument("name", metavar="INSTANCE")
     sub.add_argument("command", nargs=argparse.REMAINDER, metavar="COMMAND")
@@ -543,12 +711,31 @@ def parser():
     sub.add_argument("name", metavar="INSTANCE")
     sub.add_argument("seconds", type=int, metavar="SECONDS")
     sub.add_argument("file", nargs="?", metavar="FILE")
+    sub = command("create", "Make a new instance", run_create)
+    sub.add_argument("name", metavar="NAME")
+    sub.add_argument("--android", choices=tuple(instances.NEW_VERSIONS), default="16",
+                     help="Android version (default %(default)s)")
+    sub.add_argument("--display", default="Phone", help=f"one of: {', '.join(instances.RESOLUTIONS)}")
+    sub.add_argument("--disk", type=int, help=f"storage in GB: {', '.join(map(str, instances.DISK_SIZES))}")
+    sub.add_argument("--cores", type=int, help="processor cores (default: a share of this PC)")
+    sub.add_argument("--ram", type=int, metavar="MB", help="memory in MB (default: a share of this PC)")
+    sub.add_argument("--gpu", choices=tuple(instances.GPU_MODES), help="graphics: host is the graphics card")
+    sub.add_argument("--group", help="put it in this group")
+    sub.add_argument("--json", action="store_true", help="print the new instance as JSON")
+    sub = command("setup", "Download the emulator and an Android version", run_setup)
+    sub.add_argument("--android", choices=tuple(instances.NEW_VERSIONS), default="16",
+                     help="Android version (default %(default)s)")
+    sub.add_argument("--accept-license", action="store_true", help="accept the Android SDK license and download")
     sub = command("macro", "List macros, or play one and report on each run", run_macro)
     sub.add_argument("action", choices=("list", "play"))
     sub.add_argument("name", nargs="?", metavar="INSTANCE")
     sub.add_argument("macro", nargs="?", metavar="MACRO")
+    sub.add_argument("--group", help="play on every instance in this group at once")
     sub.add_argument("--times", type=int, default=1, help="how many runs (default 1)")
     sub.add_argument("--report", metavar="FOLDER", help="save a screenshot per run, report.json and report.html")
+    sub.add_argument("--video", action="store_true",
+                     help=f"also record each run as WebM into the report, up to {RECORD_LIMIT} seconds a run")
+    sub.add_argument("--json", action="store_true", help="with list, as JSON for scripts")
     return top
 
 

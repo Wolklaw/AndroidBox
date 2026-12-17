@@ -557,10 +557,15 @@ class MainWindow(QMainWindow, ScreenActions):
             popout.refresh_tools()
 
     def macros_changed(self, controller):
-        if controller is self.active():
+        active = self.active()
+        if controller is active:
             if self.page == "macros":
                 self.pages["macros"].refresh(controller)
             self.refresh_tools()
+        elif active and self.page == "macros" and active.instance.group and controller in self.in_group(
+                active.instance.group):
+            # The page shows whether a macro is still playing anywhere in the group
+            self.pages["macros"].refresh(active)
         popout = self.popouts.get(controller.instance.id)
         if popout:
             popout.refresh_tools()
@@ -1160,22 +1165,25 @@ class MainWindow(QMainWindow, ScreenActions):
         return field, row(field, choose, default)
 
     def create_instance(self, name, display="Phone", api=installer.DEFAULT_API, preset=None,
-                        disk=instances.DISK_SIZES[0], storage_path=""):
+                        disk=instances.DISK_SIZES[0], storage_path="", select=True, **chosen):
         if preset:
             hardware = {key: preset[key] for key in profiles.PRESET_FIELDS if key in preset}
             if hardware.get("api") not in installer.ANDROID_VERSIONS:
                 hardware.pop("api", None)
         else:
-            width, height, density = instances.RESOLUTIONS[display]
-            cores, ram = system.suggested_hardware()
-            hardware = {"width": width, "height": height, "density": density, "api": api, "disk": disk,
-                        "cores": cores, "ram": ram}
+            hardware = instances.new_hardware(display, api, disk, **chosen)
         if storage_path:
             hardware["storage_path"] = storage_path
-        instance = instances.create(self.instances, name.strip() or "Android", **hardware)
+        try:
+            instance = instances.create(self.instances, name.strip() or "Android", **hardware)
+        except RuntimeError as error:
+            self.toast(str(error), "bad")
+            return None
         self.add_controller(instance)
-        self.select(instance.id)
+        if select:
+            self.select(instance.id)
         self.toast(f"Created {instance.name}. Its first start takes a little longer.", "good")
+        return instance
 
     def clone_instance(self, controller):
         if controller.instance.real:
@@ -1768,6 +1776,26 @@ class MainWindow(QMainWindow, ScreenActions):
         for controller in self.in_group(group):
             controller.stop()
 
+    def play_macro_on_group(self, group, macro):
+        playing, skipped = [], []
+        for controller in self.in_group(group):
+            reason = controller.macro_problem(macro)
+            if reason:
+                skipped.append(f"{controller.instance.name} ({reason})")
+            else:
+                controller.play_macro(macro)
+                playing.append(controller)
+        if not playing:
+            self.toast(f"{macro['name']} didn't play: " + ", ".join(skipped), "bad")
+            return
+        text = f"Playing {macro['name']} on {plural(len(playing), 'instance')} in {group}"
+        self.toast(text + (". Skipped " + ", ".join(skipped) if skipped else ""), "text" if skipped else "good")
+
+    def stop_macro_on_group(self, group, name):
+        for controller in self.in_group(group):
+            if controller.playing == name:
+                controller.stop_macro()
+
     def set_group(self, controller, text):
         text = " ".join(text.split())
         if text == controller.instance.group:
@@ -1823,6 +1851,23 @@ class MainWindow(QMainWindow, ScreenActions):
 
         self.run(lambda: controller.emulator.open_url(gamelist.play_link(package)), opened,
                  lambda error: self.toast(f"Google Play didn't open: {error}", "bad"))
+
+    def create_for_game(self, package):
+        # A new instance with the setup the game list suggests for this game, within what this PC has
+        listed = gamelist.entry(package)
+        if not listed or not listed.get("instance"):
+            return
+        settings, less = gamelist.instance_settings(listed)
+        taken = {controller.instance.name.lower() for controller in self.controllers.values()}
+        name = listed["name"][:instances.NAME_LIMIT].strip()
+        number = 2
+        while name.lower() in taken:
+            suffix = f" {number}"
+            name = listed["name"][:instances.NAME_LIMIT - len(suffix)].strip() + suffix
+            number += 1
+        instance = self.create_instance(name, **settings)
+        if instance and less:
+            self.toast(f"Created {instance.name} with {' and '.join(less)}, as much as this PC can spare", "good")
 
     def use_game_setup(self, controller, package):
         listed = gamelist.entry(package)
@@ -1910,17 +1955,30 @@ class MainWindow(QMainWindow, ScreenActions):
         notes.setPlaceholderText("Anything worth knowing: a setting to change, what doesn't work")
         if record:
             works.setCurrentIndex(works.findData(gamelist.guess_works(record)))
+        # The instance it ran on can go in as a suggestion, when that is the one on this Android version
+        here = self.active()
+        suggestion = gamelist.suggestion_from(here.instance) if here and not here.instance.real \
+            and here.instance.api == api else None
+        suggest = QComboBox()
+        suggest.addItem("Don't suggest an instance", None)
+        if suggestion:
+            words = gamelist.instance_summary({"instance": suggestion})
+            suggest.addItem(f"Suggest {here.instance.name}'s setup: {words}", suggestion)
         modal.add(label("Name", "Section"))
         modal.add(title)
         modal.add(label(f"How it runs on {gamelist.android_name(api)}", "Section"))
         modal.add(works)
         modal.add(label("Notes", "Section"))
         modal.add(notes)
+        if suggestion:
+            modal.add(label("Instance", "Section"))
+            modal.add(suggest)
         modal.cancel()
 
         def made():
             entry = gamelist.entry_for(package, title.text() or name, works.currentData(), notes.text(),
-                                       android=api, fps=profiles.game(package).get("fps", 0))
+                                       android=api, fps=profiles.game(package).get("fps", 0),
+                                       instance=suggest.currentData())
             wrong = gamelist.problems(entry)
             if wrong:
                 self.toast(wrong[0], "bad")
@@ -2052,6 +2110,9 @@ class MainWindow(QMainWindow, ScreenActions):
         if request.get("group"):
             self.stop_group(request["group"]) if request.get("stop") else self.start_group(request["group"])
             return
+        if isinstance(request.get("create"), dict):
+            self.create_from_request(request["create"])
+            return
         if not quiet:
             self.bring_back()
         controller = self.find_instance(request.get("instance")) or (self.active() if request.get("launch") else None)
@@ -2069,6 +2130,18 @@ class MainWindow(QMainWindow, ScreenActions):
             self.select(controller.instance.id)
             if request.get("fullscreen") and not self.isFullScreen():
                 self.toggle_fullscreen()
+
+    def create_from_request(self, wanted):
+        # From `androidbox create` while the window is open: the window owns the instance list, so it makes it
+        try:
+            settings = instances.creation_settings(wanted)
+        except (TypeError, ValueError) as error:
+            self.toast(f"Couldn't create the instance: {error}", "bad")
+            return
+        group = settings.pop("group", "")
+        instance = self.create_instance(settings.pop("name"), select=False, **settings)
+        if instance and group:
+            self.set_group(self.controllers[instance.id], group)
 
     def setup_tray(self):
         if not QSystemTrayIcon.isSystemTrayAvailable():

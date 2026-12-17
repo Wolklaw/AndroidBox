@@ -593,6 +593,15 @@ class Controller(QObject):
             self.macros_changed.emit()
         self.changed.emit()
 
+    def macro_problem(self, macro):
+        # Why this instance can't play the macro right now, in a few words, or None when it can
+        if not self.bridge:
+            return "off" if self.state in ("off", "crashed") else "still starting"
+        display = macro.get("display")
+        if display and list(display) != [self.instance.width, self.instance.height]:
+            return f"recorded on {display[0]}×{display[1]}"
+        return None
+
     def play_macro(self, macro, loops=None):
         loops = macro.get("loops", 1) if loops is None else loops
         if not self.bridge:
