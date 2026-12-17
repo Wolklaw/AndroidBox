@@ -13,7 +13,7 @@ from .. import VERSION, claude, diagnostics, gamelist, helper, installer, instan
 from .controller import plural, volume_text
 from .inspector import Inspector
 from .phone import PhoneView
-from . import theme
+from . import remote, theme
 from .theme import COLORS, ICONS
 from .tools import ToolRail
 from .widgets import (Modal, Toggle, avatar, button, card, column, confirm, divider, glyph_css, label, recolor,
@@ -1098,7 +1098,11 @@ class InstancesPage(Page):
                                                                   "screenshots and install apps on your running "
                                                                   "instances to test them, as an MCP server or "
                                                                   "through a helper script in your Androidbox "
-                                                                  "folder.", access)))
+                                                                  "folder.", access), divider(),
+                      setting("Remote play", "Shows your running instances in a browser on another device on your "
+                                             "network, with taps, keys and typing. It has no sound yet. It uses "
+                                             "plain HTTP, so anyone on your network with the link can control your "
+                                             "instances. Turn it off when you're done.", remote.controls(host))))
 
         tray = Toggle(host.prefs["close_to_tray"])
         tray.toggled.connect(lambda on: host.set_pref("close_to_tray", on))

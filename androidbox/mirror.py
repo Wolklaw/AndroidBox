@@ -519,6 +519,9 @@ class PhoneBridge:
         self.on_frame = None
         self.wanted = None
         self.target = None
+        # A second viewer of the picture, apart from the window's, and the size it wants it at
+        self.extra = None
+        self.extra_size = None
         self.on_clipboard = None
         # The newest decoded frame, and the one waiting to be drawn. Frames are only converted for drawing on their
         # own thread, newest first, so a slow moment skips frames instead of falling further and further behind
@@ -584,7 +587,25 @@ class PhoneBridge:
                 with contextlib.suppress(ValueError, av.error.FFmpegError):
                     self.show(frame)
 
+    def watch_extra(self, width, height, on_frame):
+        """A second viewer of the screen that doesn't disturb the window's. Returns a function that ends it"""
+        self.extra_size = (width, height)
+        self.extra = on_frame
+        # A viewer that arrives while nothing moves still gets the picture that is there
+        if self.latest is not None:
+            self.waiting = self.latest
+            self.arrived.set()
+
+        def stop():
+            if self.extra is on_frame:
+                self.extra = None
+
+        return stop
+
     def show(self, frame):
+        extra = self.extra
+        if extra:
+            extra(*rgb_frame(frame, *fit(frame.width, frame.height, *self.extra_size)), 0, 3)
         on_frame, wanted, target = self.on_frame, self.wanted, self.target
         if not on_frame or (wanted and not wanted()):
             return
