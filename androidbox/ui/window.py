@@ -25,6 +25,7 @@ from . import fun
 from .palette import Palette
 from .phone import PhoneView
 from .popout import PopoutWindow
+from .remote import RemotePlay, show_link
 from . import theme
 from .theme import COLORS, ICONS, Fonts, stylesheet
 from .widgets import (STATE_WORDS, STATUS_COLORS, InstanceButton, Modal, NavButton, ProfileButton, TabButton, Toast,
@@ -80,6 +81,7 @@ class MainWindow(QMainWindow, ScreenActions):
             claude.enable()
         self.instances = instances.load()
         self.controllers = {}
+        self.remote = RemotePlay(self)
         self.instance_buttons = {}
         self.popouts = {}
         self.deleting = set()
@@ -588,6 +590,8 @@ class MainWindow(QMainWindow, ScreenActions):
             self.update_mirrors()
         if key == "close_to_tray":
             self.update_tray()
+        if key in ("remote_play", "remote_port"):
+            self.remote.apply()
         if key == "always_on_top":
             self.apply_always_on_top()
         self.refresh_tools()
@@ -1319,6 +1323,7 @@ class MainWindow(QMainWindow, ScreenActions):
                 add(f"Go to {PAGES[name][1]}", "Page", lambda name=name: self.show_page(name))
         add("Go to All instances", "Page", lambda: self.select(None))
         add("Go to Profile", "Page", lambda: self.show_page("profile"))
+        add("Remote play", "Setting", lambda: show_link(self) if self.remote.running else self.select(None))
         if self.prefs["game_list"]:
             add("Go to Game list", "Page", lambda: self.show_page("gamelist"))
         for other in self.controllers.values():
@@ -2307,6 +2312,7 @@ class MainWindow(QMainWindow, ScreenActions):
         watchdog.daemon = True
         watchdog.start()
         self.hotkeys.set({})
+        self.remote.stop()
         if self.tray:
             self.tray.hide()
         for popout in list(self.popouts.values()):
