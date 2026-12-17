@@ -3,6 +3,10 @@
 What is planned for Androidbox, roughly in order. Nothing here is a promise or a date.
 
 ## Done recently
+- Remote play: open a running instance in a browser on your network, with touch, keys and typing. No sound yet
+- The Androidbox helper, an optional app inside Android: typing any language and emoji, and Android
+  notifications shown on the PC
+- Memory use per app on the Apps page
 - Play a macro on every instance in a group at once, from the Macros page or with `androidbox macro play --group`
 - `androidbox create` and `androidbox setup`, so a fresh PC or CI runner needs no window, and `--json` for apps,
   groups and macro lists
@@ -57,11 +61,8 @@ What is planned for Androidbox, roughly in order. Nothing here is a promise or a
 - Macros in an entry, for games where a recorded routine is the setup that matters. They only play on the display
   they were recorded on, so an entry needs to say which one
 
-### 2. A helper app inside Android
-A small open-source app, installed only if you choose to, that makes these possible:
-- Typing non-Latin text and emoji (Persian, Arabic, CJK), which Android's `input text` cannot do
-- Android notifications shown in Windows
-- Memory use per app on the Apps page
+### 2. More from the Androidbox helper
+- Check it on a real phone and on Android 11 and 15 images
 - Faster and more reliable screen text for Claude
 
 ### 3. Scripts on top of macros
@@ -77,9 +78,10 @@ On an M-series Mac the Android Emulator runs ARM apps natively instead of throug
 games run faster. Most of the platform work done for Linux carries over. It needs an arm64 build, a notarised
 download and testing on a real Mac.
 
-### 6. Play from your phone or browser
-Watch and control an instance from another device on your network: the screen streamed over WebRTC, touch and
-controller input sent back. Local network only unless you set it up otherwise.
+### 6. More remote play
+- Sound, and a controller connected to the phone or tablet you play on
+- HTTPS or a password on top of the link
+- Check the page on real phone and tablet browsers
 
 ## Not planned
 - Bundling software we have no licence to redistribute, such as the OUYA framework. Install it from your own file

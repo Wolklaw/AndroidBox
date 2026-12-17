@@ -305,6 +305,17 @@ a game: point it at `Androidbox.exe` with `--instance <name or id> --launch <pac
 leaving out `--launch` just opens or switches to that instance.
 `--stop <name or id>` shuts one instance down, and `--start-all` and `--stop-all` start or stop every instance.
 
+The Apps page also shows how much memory each running app uses.
+
+### The Androidbox helper
+
+An optional small app you install from an instance's **Settings**, under **Androidbox helper**. It lets
+Androidbox type Persian, Arabic, Chinese, emoji and any other text that Android's own typing command can't,
+from the window and for Claude Code. It can also show that instance's Android notifications as notifications on
+your PC: turn on **Show Android notifications on this PC** in the same card. Ongoing and silent notifications
+are left out. The helper has no internet permission and needs Android 4.3 or newer. Its source is in
+[`helper/`](helper), and **Remove** takes it off again.
+
 ### Game list
 
 The [game list](games) says how well games run on Androidbox, on which Android version, and can hold a frame
@@ -390,6 +401,16 @@ it shows the licences first and only installs once you run it again with `--acce
 `groups`, `macro list` and `create` take `--json` for scripts. `androidbox COMMAND --help` lists each command's
 options. Commands exit with 1 when something fails, with the reason on stderr.
 
+### Remote play
+
+Off by default. Turn on **Remote play** on the All instances page to open your running instances in a browser
+on another device on your network, such as a phone or tablet. **Link…** shows the link and a QR code to scan.
+The page shows the screen and takes taps, swipes, several fingers at once, Back, Home, Recents and typed text.
+There is no sound yet.
+
+It uses plain HTTP, so anyone on your network who has the link can control your instances. Turn it off when
+you're done, and use **New link** to cut off anyone who has the old one.
+
 ### Network conditions
 
 Slow an instance's connection to 4G, 3G, EDGE or GPRS speeds, with the delay that goes with them, to see
@@ -462,7 +483,7 @@ for you (turning the switch off removes it again). Registration edits Claude Cod
 even when the `claude` command isn't on your PATH; restart Claude Code afterwards. The `README.md` in that
 folder also shows the `claude mcp add ...` command if you'd rather do it by hand. Claude Code then gets tools for your running
 instances: screenshots returned inline, reading what's on screen or its full accessibility tree, waiting
-for text to appear or go away, tapping, swiping, typing, installing and launching apps, listing, granting
+for text to appear or go away, tapping, swiping, typing (any language once the Androidbox helper is installed), installing and launching apps, listing, granting
 and taking back an app's permissions (Android 6 and newer), reading and setting the clipboard, recording the
 screen, and reading logs. The same folder also has a plain command-line version of the same
 features, for scripting or when you'd rather not register an MCP server. Turn the switch off and the
