@@ -439,8 +439,12 @@ class ControlsPage(Page):
                       *[label(f"•  {tip}", "Muted") for tip in tips], spacing=6))
 
     def clear_controls(self, package):
-        keymap.save(package, [])
-        self.host.controls_changed()
+        def clear():
+            keymap.save(package, [])
+            self.host.controls_changed()
+
+        confirm(self.host.dialog_parent(), "Clear game controls?", f"This removes every control placed for {package}. "
+                "Export them first if you might want them back.", "Clear", clear, danger=True)
 
 
 class MacrosPage(Page):
@@ -525,8 +529,12 @@ class MacrosPage(Page):
         self.host.show_page("screen")
 
     def delete(self, controller, name):
-        macros.delete(name)
-        controller.macros_changed.emit()
+        def delete():
+            macros.delete(name)
+            controller.macros_changed.emit()
+
+        confirm(self.host.dialog_parent(), f"Delete {name}?", "The macro and its steps are removed. This can't be "
+                "undone.", "Delete", delete, danger=True)
 
 
 TIPS = [
@@ -549,6 +557,11 @@ class SettingsPage(Page):
         super().__init__()
         self.host = host
         self.sections = []
+        # The page is rebuilt whenever anything changes, such as muting or the instance starting. What was typed
+        # in the search box and how far down the page was stay put, until another instance's settings are shown
+        self.query = ""
+        self.shown_for = None
+        self.box = None
 
     def add_finder(self):
         # A search box that narrows the settings as you type, and a chip per section that jumps to it
@@ -558,7 +571,7 @@ class SettingsPage(Page):
             heading = frame.findChild(QLabel, "Section") if frame and frame.objectName() == "Card" else None
             if heading:
                 self.sections.append((heading.text(), frame))
-        box = QLineEdit()
+        box = QLineEdit(self.query)
         box.setPlaceholderText("Search settings")
         box.setClearButtonEnabled(True)
         box.textChanged.connect(self.filter)
@@ -569,14 +582,17 @@ class SettingsPage(Page):
         self.body.insertWidget(2, self.chips)
 
     def search(self, text):
-        self.box.setText(text)
-        self.verticalScrollBar().setValue(0)
+        if self.box is not None:
+            self.box.setText(text)
+        # Queued after refresh's own scroll restore, so a search always starts at the top
+        QTimer.singleShot(0, lambda: self.verticalScrollBar().setValue(0))
 
     def titles(self):
         return [widget.property("title") for _, frame in self.sections
                 for widget in frame.findChildren(QWidget) if widget.property("title")]
 
     def filter(self, text):
+        self.query = text
         words = text.lower().split()
         for name, frame in self.sections:
             lines = [widget for widget in frame.findChildren(QWidget) if widget.property("search")]
@@ -592,6 +608,23 @@ class SettingsPage(Page):
             frame.setVisible(not words or shown > 0 or (not lines and all(word in title for word in words)))
 
     def refresh(self, controller):
+        instance = controller.instance
+        same = self.shown_for == instance.id
+        scrolled = self.verticalScrollBar().value() if same else 0
+        typing = same and self.box is not None and self.box.hasFocus()
+        if not same:
+            self.query = ""
+        self.shown_for = instance.id
+        self.box = None
+        self.build(controller)
+        if self.box is not None and self.query:
+            self.filter(self.query)
+            if typing:
+                self.box.setFocus()
+        # After the rebuilt page has its new height, or the scroll bar can't go back down that far yet
+        QTimer.singleShot(0, lambda: self.verticalScrollBar().setValue(scrolled))
+
+    def build(self, controller):
         self.clear()
         host = self.host
         instance = controller.instance
@@ -1035,7 +1068,8 @@ class InstancesPage(Page):
         shortcuts = [("F11", "Full screen"), ("Ctrl+Shift+S", "Screenshot"), ("Ctrl+Shift+R", "Record the screen"),
                      ("Ctrl+Shift+K", "Game controls on or off"), ("Ctrl+Shift+E", "Edit game controls"),
                      ("Ctrl+Shift+M", "Record a macro"), ("Ctrl+Shift+O", "Rotate"),
-                     ("Ctrl+Shift+W", "Open in its own window"), ("Esc", "Back in Android")]
+                     ("Ctrl+Shift+W", "Open in its own window"), ("Ctrl+K", "Search everything"),
+                     ("Ctrl+I", "Show or hide the inspector"), ("Esc", "Back in Android")]
         lines = [row(label(keys, "Subheading"), label(what, "Muted"), None, spacing=16) for keys, what in shortcuts]
         for line in lines:
             line.layout().itemAt(0).widget().setFixedWidth(140)

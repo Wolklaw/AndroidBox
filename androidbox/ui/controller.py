@@ -459,7 +459,8 @@ class Controller(QObject):
             file.write_bytes(bridge.screenshot())
             return file
 
-        background(work, lambda file: self.notify.emit(f"Screenshot saved to {saved_in(file)}", "good"))
+        background(work, lambda file: self.notify.emit(f"Screenshot saved to {saved_in(file)}", "good"),
+                   lambda error: self.notify.emit(f"Couldn't save the screenshot: {error}", "bad"))
 
     def toggle_video(self):
         if self.recording_video:

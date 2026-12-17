@@ -380,7 +380,12 @@ def create(instances, name, **hardware):
 
 def clone(source, slot):
     copy = from_dict(asdict(source), id=new_id(), name=f"{source.name} copy", slot=slot)
-    shutil.copytree(source.folder, copy.folder, ignore=shutil.ignore_patterns(*BACKUP_SKIPS))
+    try:
+        shutil.copytree(source.folder, copy.folder, ignore=shutil.ignore_patterns(*BACKUP_SKIPS))
+    except BaseException:
+        # A full disk halfway through would otherwise leave a nameless folder nobody can see or delete
+        shutil.rmtree(copy.folder, ignore_errors=True)
+        raise
     return copy
 
 

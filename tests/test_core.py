@@ -1436,3 +1436,93 @@ def test_volume_text_reads_like_the_toolbar_shows_it():
     assert volume_text({"muted": False, "level": 5, "max": 15}) == "Volume 5/15"
     assert volume_text({"muted": True, "level": 5, "max": 15}) == "Volume 5/15, muted"
     assert volume_text(None) == "Volume unknown"
+
+
+class Dialogs(unittest.TestCase):
+    def setUp(self):
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        try:
+            from PySide6.QtWidgets import QApplication
+        except ImportError:
+            self.skipTest("Qt isn't installed")
+        self.app = QApplication.instance() or QApplication([])
+
+    def press(self, widget, key):
+        from PySide6.QtCore import QEvent, Qt
+        from PySide6.QtGui import QKeyEvent
+        self.app.sendEvent(widget, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))
+
+    def modal(self, kind=None):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QWidget
+        from androidbox.ui.widgets import Modal
+        self.parent = QWidget()
+        self.parent.resize(600, 400)
+        self.parent.show()
+        modal = Modal(self.parent, "Title", "Body")
+        pressed = []
+        cancel = modal.cancel()
+        modal.action("Go", lambda: pressed.append("go"), kind=kind)
+        modal.open()
+        self.app.processEvents()
+        return modal, cancel, pressed, Qt.Key.Key_Return
+
+    def test_enter_presses_the_main_action_once(self):
+        modal, _, pressed, enter = self.modal()
+        self.press(modal, enter)
+        self.press(modal, enter)
+        self.assertEqual(pressed, ["go"])
+
+    def test_enter_never_presses_a_danger_action(self):
+        modal, _, pressed, enter = self.modal(kind="danger")
+        self.press(modal, enter)
+        self.assertEqual(pressed, [])
+        self.assertFalse(modal.done)
+
+    def test_enter_on_a_focused_cancel_cancels(self):
+        modal, cancel, pressed, enter = self.modal()
+        cancel.setFocus()
+        self.press(modal, enter)
+        self.assertEqual(pressed, [])
+        self.assertTrue(modal.done)
+
+
+class FolderMemory(unittest.TestCase):
+    def host(self, folders):
+        from androidbox.ui.host import ScreenActions
+        host = ScreenActions.__new__(ScreenActions)
+        host.prefs = {"folders": folders}
+        host.set_pref = lambda key, value: host.prefs.__setitem__(key, value)
+        return host
+
+    def test_pickers_reopen_where_they_were_last_used(self):
+        folder = tempfile.mkdtemp()
+        host = self.host({})
+        host.remember_folder("backups", str(Path(folder) / "Main.abbackup"))
+        self.assertEqual(host.folder_for("backups"), folder)
+        self.assertEqual(host.folder_for("backups", "x.zip"), str(Path(folder) / "x.zip"))
+        host.remember_folder("pulls", folder)
+        self.assertEqual(host.prefs["folders"]["pulls"], folder)
+
+    def test_a_folder_that_is_gone_falls_back(self):
+        host = self.host({"apps": str(Path(tempfile.gettempdir()) / "androidbox-not-here")})
+        self.assertNotIn("androidbox-not-here", host.folder_for("apps"))
+        self.assertNotIn("androidbox-not-here", self.host("broken").folder_for("apps"))
+
+
+class CloneCleanup(unittest.TestCase):
+    def test_a_failed_copy_leaves_no_half_folder(self):
+        from unittest import mock
+        source = instances.from_dict({"id": "boxclonesrc", "name": "Src", "slot": 0})
+        source.folder.mkdir(parents=True, exist_ok=True)
+        (source.folder / "data.img").write_bytes(b"x")
+
+        def full_disk(src, dst, **_):
+            Path(dst).mkdir(parents=True)
+            raise OSError(28, "No space left on device")
+
+        with mock.patch("shutil.copytree", full_disk), mock.patch.object(instances, "new_id", lambda: "boxclonecopy"), \
+                self.assertRaises(OSError):
+            instances.clone(source, 1)
+        self.assertFalse((source.folder.parent / "boxclonecopy.avd").exists())
+        self.assertTrue((source.folder / "data.img").exists())

@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QPoint, QRect, QStandardPaths, Qt, QTimer, QUrl
+from PySide6.QtCore import QByteArray, QEvent, QPoint, QRect, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLineEdit, QMainWindow,
                                QMenu, QPlainTextEdit, QScrollArea, QStackedWidget, QSystemTrayIcon, QVBoxLayout,
@@ -63,10 +63,6 @@ LAYOUT_FILTER = "Game controls (*.json)"
 PROFILE_FILTER = f"Androidbox profile (*{profiles.EXTENSION})"
 
 
-def documents():
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation))
-
-
 class MainWindow(QMainWindow, ScreenActions):
     def __init__(self, background=False, request=None):
         super().__init__()
@@ -76,6 +72,9 @@ class MainWindow(QMainWindow, ScreenActions):
         self.setMinimumSize(980, 660)
         profiles.start()
         self.prefs = settings.load()
+        if self.prefs["window_geometry"]:
+            # Qt moves a window saved on a monitor that is gone back onto one that is there
+            self.restoreGeometry(QByteArray.fromBase64(self.prefs["window_geometry"].encode()))
         installer.set_mirrors(self.prefs["mirrors"])
         if self.prefs["claude_access"]:
             claude.enable()
@@ -363,10 +362,32 @@ class MainWindow(QMainWindow, ScreenActions):
         item = InstanceButton(instance)
         item.clicked.connect(lambda: self.select(instance.id))
         item.power_clicked.connect(lambda: self.toggle_controller(controller))
+        item.menu_requested.connect(lambda where: self.instance_menu(controller, where))
         self.instance_buttons[instance.id] = item
         self.instance_list.addWidget(item)
         self.fit_instance_list()
         return controller
+
+    def instance_menu(self, controller, where):
+        """Right-click on an instance in the sidebar: the things people do to one without opening it first"""
+        instance = controller.instance
+        busy = controller.state in ("booting", "stopping")
+        off = controller.state in ("off", "crashed")
+        menu = QMenu(self)
+
+        def opened(page):
+            self.select(instance.id)
+            self.show_page(page)
+
+        menu.addAction("Start" if off else "Stop", lambda: self.toggle_controller(controller)).setEnabled(not busy)
+        menu.addAction("Open in its own window", lambda: self.pop_out(controller))
+        menu.addAction("Settings", lambda: opened("settings"))
+        if not instance.real:
+            menu.addAction("Clone", lambda: self.clone_instance(controller)).setEnabled(off)
+            menu.addAction("Back up…", lambda: self.back_up(controller)).setEnabled(off)
+        menu.addSeparator()
+        menu.addAction("Remove" if instance.real else "Delete…", lambda: self.delete_instance(controller))
+        menu.exec(where)
 
     def remove_controller(self, controller):
         controller.timer.stop()
@@ -788,16 +809,19 @@ class MainWindow(QMainWindow, ScreenActions):
         self.quit_app(patience=25, progress=progress)
 
     def export_controls(self, package):
-        file, _ = QFileDialog.getSaveFileName(self, "Export game controls", str(documents() / f"{package}.json"),
+        file, _ = QFileDialog.getSaveFileName(self, "Export game controls", self.folder_for("controls", f"{package}.json"),
                                               LAYOUT_FILTER)
         if file:
+            self.remember_folder("controls", file)
             keymap.export(package, file)
             self.toast(f"Saved the layout to {Path(file).name}", "good")
 
     def import_controls(self, package):
-        file, _ = QFileDialog.getOpenFileName(self, "Import game controls", str(documents()), LAYOUT_FILTER)
+        file, _ = QFileDialog.getOpenFileName(self, "Import game controls", self.folder_for("controls"),
+                                              LAYOUT_FILTER)
         if not file:
             return
+        self.remember_folder("controls", file)
         try:
             count = keymap.import_layout(package, file)
         except (OSError, ValueError, TypeError, KeyError):
@@ -895,9 +919,11 @@ class MainWindow(QMainWindow, ScreenActions):
             self.toast(f"Stop {instance.name} before backing it up")
             return
         file, _ = QFileDialog.getSaveFileName(self, "Back up instance",
-                                              str(documents() / f"{instance.name} backup.androidbox"), BACKUP_FILTER)
+                                              self.folder_for("backups", f"{instance.name} backup.androidbox"),
+                                              BACKUP_FILTER)
         if not file:
             return
+        self.remember_folder("backups", file)
         progress = Progress(self.dialog_parent(), "Backing up", f"Saving {instance.name} to {Path(file).name}.")
         self.run(lambda: instances.backup(instance, file, self.byte_progress(progress)),
                  lambda _: progress.done("Backup saved", f"{instance.name} is saved in {file}. Restore it any time "
@@ -905,9 +931,10 @@ class MainWindow(QMainWindow, ScreenActions):
                  lambda error: progress.done("Backup failed", str(error)))
 
     def restore_backup(self):
-        file, _ = QFileDialog.getOpenFileName(self, "Restore a backup", str(documents()), BACKUP_FILTER)
+        file, _ = QFileDialog.getOpenFileName(self, "Restore a backup", self.folder_for("backups"), BACKUP_FILTER)
         if not file:
             return
+        self.remember_folder("backups", file)
         try:
             slot = instances.free_slot(self.instances)
         except RuntimeError as error:
@@ -1170,7 +1197,11 @@ class MainWindow(QMainWindow, ScreenActions):
             self.pages["instances"].refresh()
             self.toast(f"Created {copy.name}", "good")
 
-        self.run(lambda: instances.clone(controller.instance, slot), cloned)
+        def failed(error):
+            reason = "the disk is full" if getattr(error, "errno", None) == 28 else str(error)
+            self.toast(f"Couldn't clone {controller.instance.name}: {reason}", "bad")
+
+        self.run(lambda: instances.clone(controller.instance, slot), cloned, failed)
 
     def delete_instance(self, controller):
         instance = controller.instance
@@ -1189,6 +1220,11 @@ class MainWindow(QMainWindow, ScreenActions):
 
             def erased(_=None):
                 self.deleting.discard(instance.id)
+                if not instance.real and instance.folder.exists():
+                    # Usually another program still has a file open. The instance is gone from the list either way
+                    self.toast(f"Deleted {instance.name}, but some of its files are still in {instance.folder}. "
+                               "Delete that folder yourself once nothing is using it", "bad")
+                    return
                 self.toast(f"{'Removed' if instance.real else 'Deleted'} {instance.name}", "good")
 
             popout = self.popouts.get(instance.id)
@@ -1406,10 +1442,11 @@ class MainWindow(QMainWindow, ScreenActions):
     def collect_diagnostics(self, controller):
         instance = controller.instance
         file, _ = QFileDialog.getSaveFileName(self, "Save diagnostics",
-                                              str(documents() / f"{instance.name} diagnostics.zip"),
+                                              self.folder_for("diagnostics", f"{instance.name} diagnostics.zip"),
                                               "Zip files (*.zip)")
         if not file:
             return
+        self.remember_folder("diagnostics", file)
         self.toast("Collecting diagnostics…")
 
         def done(problems):
@@ -1501,8 +1538,7 @@ class MainWindow(QMainWindow, ScreenActions):
         field.setMaxLength(profiles.NAME_LIMIT)
         modal.add(field)
         modal.cancel()
-        confirm_button = modal.action(action, lambda: submit(field.text()))
-        field.returnPressed.connect(confirm_button.click)
+        modal.action(action, lambda: submit(field.text()))
         modal.open()
         field.setFocus()
         field.selectAll()
@@ -1642,16 +1678,18 @@ class MainWindow(QMainWindow, ScreenActions):
                 f"and {presets} presets. This can't be undone.{note}", "Delete", delete, danger=True)
 
     def export_profile(self, name):
-        file, _ = QFileDialog.getSaveFileName(self, "Export profile", str(documents() / f"{name}{profiles.EXTENSION}"),
+        file, _ = QFileDialog.getSaveFileName(self, "Export profile", self.folder_for("profiles", f"{name}{profiles.EXTENSION}"),
                                               PROFILE_FILTER)
         if file:
+            self.remember_folder("profiles", file)
             profiles.export(name, file)
             self.toast(f"Saved {name} to {Path(file).name}", "good")
 
     def import_profile(self):
-        file, _ = QFileDialog.getOpenFileName(self, "Import a profile", str(documents()), PROFILE_FILTER)
+        file, _ = QFileDialog.getOpenFileName(self, "Import a profile", self.folder_for("profiles"), PROFILE_FILTER)
         if not file:
             return
+        self.remember_folder("profiles", file)
         try:
             name = profiles.import_profile(file)
         except (OSError, ValueError) as error:
@@ -1904,9 +1942,10 @@ class MainWindow(QMainWindow, ScreenActions):
             if not entry:
                 return False
             file, _ = QFileDialog.getSaveFileName(self, "Save the game list entry",
-                                                  str(documents() / f"{package}.json"), LAYOUT_FILTER)
+                                                  self.folder_for("game_list", f"{package}.json"), LAYOUT_FILTER)
             if not file:
                 return False
+            self.remember_folder("game_list", file)
             Path(file).write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             finished()
             done = Modal(self.dialog_parent(), "Saved",
@@ -1937,8 +1976,9 @@ class MainWindow(QMainWindow, ScreenActions):
         self.run(lambda: controller.emulator.force_stop(package), finished)
 
     def pick_apps(self, controller):
-        files, _ = QFileDialog.getOpenFileNames(self, "Install apps", str(documents()),
+        files, _ = QFileDialog.getOpenFileNames(self, "Install apps", self.folder_for("apps"),
                                                 "Android apps (*.apk *.apkm *.xapk *.apks);;All files (*)")
+        self.remember_folder("apps", files)
         if files:
             controller.open_files(files)
 
@@ -2086,7 +2126,13 @@ class MainWindow(QMainWindow, ScreenActions):
         if self.pending_update:
             QTimer.singleShot(600, self.offer_update)
 
+    def remember_geometry(self):
+        # Full screen is left with F11 and never comes back on its own at the next start
+        if self.isVisible() and not self.isFullScreen() and not self.isMinimized():
+            self.set_pref("window_geometry", self.saveGeometry().toBase64().data().decode())
+
     def hide_to_tray(self):
+        self.remember_geometry()
         self.hidden_popouts = [popout for popout in self.popouts.values() if popout.isVisible()]
         for popout in self.hidden_popouts:
             popout.hide()
@@ -2237,6 +2283,7 @@ class MainWindow(QMainWindow, ScreenActions):
         if self.closing:
             return
         self.closing = True
+        self.remember_geometry()
         # A watchdog thread, not a Qt timer: it still fires if the UI thread or the event loop is stuck
         watchdog = threading.Timer(patience + 5, os._exit, (0,))
         watchdog.daemon = True
