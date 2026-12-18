@@ -18,8 +18,17 @@ def skipped(relative):
 
 
 def files_to_move(source):
+    # Links are moved as links: the emulator's Linux libraries are found through them
     return [path for path in source.rglob("*")
-            if path.is_file() and path.name not in KEPT_IN_DEFAULT and not skipped(path.relative_to(source))]
+            if (path.is_symlink() or path.is_file()) and path.name not in KEPT_IN_DEFAULT
+            and not skipped(path.relative_to(source))]
+
+
+def copy_link(path, destination, source, target):
+    link = os.readlink(path)
+    if os.path.isabs(link) and Path(link).is_relative_to(source):
+        link = str(target / Path(link).relative_to(source))
+    os.symlink(link, destination)
 
 
 def target_for(parent):
@@ -44,8 +53,9 @@ def move(parent, progress):
     if target.exists() and any(child.name not in KEPT_IN_DEFAULT for child in target.iterdir()):
         raise RuntimeError(f"{target} already has files in it. Pick an empty folder")
     files = files_to_move(source)
-    total = sum(path.stat().st_size for path in files) or 1
-    free = shutil.disk_usage(target.parent if target.parent.exists() else Path(target.anchor)).free
+    total = sum(path.lstat().st_size for path in files) or 1
+    # The drive the folder goes on: its nearest folder that exists ("/" on Linux can be a read-only image)
+    free = shutil.disk_usage(next(folder for folder in target.parents if folder.exists())).free
     if free < total * 1.02:
         raise RuntimeError(f"That drive has {free / 1e9:.1f} GB free and Androidbox needs {total / 1e9:.1f} GB")
     done = 0
@@ -53,11 +63,16 @@ def move(parent, progress):
         for path in files:
             destination = target / path.relative_to(source)
             destination.parent.mkdir(parents=True, exist_ok=True)
+            if path.is_symlink():
+                copy_link(path, destination, source, target)
+                continue
             with open(path, "rb") as reader, open(destination, "wb") as writer:
                 while chunk := reader.read(CHUNK):
                     writer.write(chunk)
                     done += len(chunk)
                     progress(done, total)
+            # On Linux the emulator, qemu and adb only run with their executable bit
+            shutil.copymode(path, destination)
         point_avds_at(target)
     except BaseException:
         shutil.rmtree(target, ignore_errors=True)
