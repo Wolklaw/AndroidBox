@@ -3,7 +3,8 @@
 What is planned for Androidbox, roughly in order. Nothing here is a promise or a date.
 
 ## Done recently
-- Remote play: open a running instance in a browser on your network, with touch, keys and typing. No sound yet
+- Remote play: open a running instance in a browser on your network, with touch, keys and typing, keeping
+  current on slow connections. No sound yet
 - The Androidbox helper, an optional app inside Android: typing any language and emoji, and Android
   notifications shown on the PC
 - Memory use per app on the Apps page
@@ -13,6 +14,9 @@ What is planned for Androidbox, roughly in order. Nothing here is a promise or a
 - Video of each run in the macro report, next to its screenshot
 - Claude helper: get_clipboard and set_clipboard
 - Game list entries can suggest an instance for their game, made with one click on the Game list page
+- Turn Quick Boot off per instance for a clean boot every time, and make Restart Android a full boot
+- Run a real phone's games on a separate screen while keeping the phone's own screen free, play its sound on
+  the PC, reconnect over Wi-Fi even when its address or port changes, and resize controls by dragging their edge
 - An `androidbox` command for terminals and scripts: list, start, stop and wait for instances (by name, by
   group or all of them), install and open apps, run shell commands, take screenshots, record the screen, and
   play a macro several times with a report of screenshots and crashes. On PATH after the Windows installer or

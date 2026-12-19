@@ -116,7 +116,7 @@ source of a release.
 
 **On SparkOS**, everything Androidbox needs is already in the system:
 
-1. Download **Source code (tar.gz)** from the [latest release](https://github.com/Wolklaw/Androidbox/releases/latest)
+1. Download `Androidbox-<version>-linux.tar.gz` from the [latest release](https://github.com/Wolklaw/Androidbox/releases/latest)
    and unpack it.
 2. In a terminal, in the unpacked folder, run:
    ```bash
@@ -284,9 +284,14 @@ mirror your input to all of them at the same time.
 shows in Androidbox, and you use it with the same mouse, keyboard, keymaps, controller, macros, shared
 clipboard, screenshots and recordings as the emulator. Turn on USB debugging in the phone's Developer
 options and plug it in, or use Wireless debugging and type the address the phone shows (and, the first
-time, the pairing code). The phone's sound plays on the PC while it's connected (Android 11 and newer), and
-muting the instance silences it there. Stopping the instance only stops showing the phone; the phone stays
-on, and removing it from Androidbox touches nothing on it.
+time, the pairing code); Androidbox finds the phone again on Wi-Fi even if its address or port changes.
+The phone's sound plays on the PC while it's connected (Android 11 and newer), and muting the instance
+silences it there.
+
+Turn on **Run games on a separate screen** in the phone's Settings to move the open game onto a virtual
+display of its own inside Androidbox, leaving the phone's own screen free for other things. Screenshots,
+recordings and keymaps follow the separate screen, and sound plays on both. Stopping the instance only
+stops showing the phone; the phone stays on, and removing it from Androidbox touches nothing on it.
 
 This uses [scrcpy](https://github.com/Genymobile/scrcpy)'s server, which Androidbox downloads from
 GitHub the first time, checks against a fixed checksum, and copies to the phone while it's connected.
@@ -449,8 +454,8 @@ you.
 
 - **Tray**: keep Android running when you close the window, so idle games keep going. Quit from the
   tray icon.
-- **Start with Windows**: Androidbox opens in the tray and starts the instances you marked to start
-  with it.
+- **Start with Windows** (or **Start when you sign in** on Linux): Androidbox opens in the tray and starts
+  the instances you marked to start with it.
 - **Boss key**: one shortcut that works in any program hides every Androidbox window and mutes Android.
   Press it again to bring everything back.
 - **Mute** one instance, and **keep Androidbox on top** of other windows.
@@ -478,7 +483,7 @@ file came from, and whether its checksum matched, goes in `downloads.log`, which
 ### Let Claude Code test your apps
 
 Off by default. Turn on **Let Claude Code control Android** in Settings and Androidbox writes a helper
-to `%LOCALAPPDATA%\Androidbox\claude` and, if Claude Code is installed, registers it as an MCP server
+to `%LOCALAPPDATA%\Androidbox\claude` (`~/.local/share/Androidbox/claude` on Linux) and, if Claude Code is installed, registers it as an MCP server
 for you (turning the switch off removes it again). Registration edits Claude Code's own config, so it works
 even when the `claude` command isn't on your PATH; restart Claude Code afterwards. The `README.md` in that
 folder also shows the `claude mcp add ...` command if you'd rather do it by hand. Claude Code then gets tools for your running
@@ -498,19 +503,20 @@ Androidbox stops registering its own copy.
 ### Everything else
 
 - Screenshots, and screen recording with no time limit (saved in 3-minute parts)
-- Drag and drop to install `.apk`, `.apks` and `.xapk` files, game data included
+- Drag and drop to install `.apk`, `.apks`, `.xapk` and `.apkm` files, game data included
 - File import and export: add files to Android with a percentage while they copy, an automatic retry if a
   copy fails, and a check that the whole file arrived, or browse its storage and save files and folders to
   your PC
-- A clipboard shared with Windows
-- Your webcam as Android's camera
+- A clipboard shared with your PC
+- Your webcam as Android's camera (separate front and back cameras when your PC has two)
 - Rotate, shake, volume and GPS location
 - Full screen, an FPS counter that also shows how much processor and memory the emulator uses, and eco
   mode for idle games
 - **Diagnostics**: one button saves Android's log, an instance's settings, a network check, the download log
   and a plain summary of anything that looks wrong, such as an ARM translator crash or a missing Android image
   file, to a zip you can attach to a bug report
-- Move everything Androidbox stores to another drive when your C: drive runs short
+- Move everything Androidbox stores to another drive when your system drive runs short, or choose a separate
+  default folder for new instances
 - Automatic updates that download in the background, with a check for new releases that you can turn off
 
 <p align="center"><img src="docs/settings.png" alt="Per-instance settings" width="820"></p>
@@ -551,14 +557,17 @@ Androidbox stops registering its own copy.
 | Ctrl+Shift+M | Record a macro |
 | Ctrl+Shift+O | Rotate |
 | Ctrl+Shift+W | Open in its own window |
+| Ctrl+K | Search everything |
+| Ctrl+I | Show or hide the inspector |
 | Ctrl+wheel | Pinch to zoom |
 
 ### Set up a game
 
 Open the game, press Ctrl+Shift+E, click where a button is and press the key you want for it.
 **Add control** at the top adds a joystick, aim, look, fire, scope, skill, turbo or swipe control. Drag
-controls to move them (drag the tip of a swipe arrow to aim it), scroll over one to resize it, and
-right-click to remove it. Press Done, and the layout is saved for that game.
+controls to move them (drag the tip of a swipe arrow to aim it), drag the edge of a joystick, tilt or
+skill ring (or scroll over a control) to resize it, and right-click to remove it. Press Done, and the
+layout is saved for that game.
 
 ### Record a macro
 
@@ -626,13 +635,13 @@ share it with people you wouldn't hand your game layouts to.
 <details>
 <summary><b>Where is my data, and how do I remove it?</b></summary>
 
-Everything lives in `%LOCALAPPDATA%\Androidbox`, apart from the program itself, which is in
-`Program Files`. To keep it somewhere else, open **All instances** and use **Where Androidbox keeps its
-files**: it copies everything to a drive you pick, restarts, and then removes the old copy. Uninstall
-Androidbox from **Settings > Apps** and it asks whether to delete that folder too, with all its
-instances. It keeps the folder unless you say yes, because the Android images take a while to download
-again. If you turned on sync, a copy of your profiles also sits in the folder you chose, in
-`Androidbox Profiles`.
+Everything lives in `%LOCALAPPDATA%\Androidbox` on Windows (or `~/.local/share/Androidbox` on Linux), apart
+from the program itself. To keep it somewhere else, open **All instances** and use **Where Androidbox keeps
+its files**: it copies everything to a drive you pick, restarts, and then removes the old copy. On Windows,
+uninstalling Androidbox from **Settings > Apps** asks whether to delete that folder too, with all its
+instances; on Linux, `packaging/linux/install.sh --uninstall` leaves your Androids in place. It keeps the
+folder unless you say yes, because the Android images take a while to download again. If you turned on sync,
+a copy of your profiles also sits in the folder you chose, in `Androidbox Profiles`.
 
 </details>
 
@@ -753,12 +762,21 @@ in `tests/test_linux.py`.
 - `androidbox/instances.py`: instances, ports, virtual hardware, backup and restore
 - `androidbox/emulator.py`: starts and stops the emulator, adb and console commands
 - `androidbox/bridge.py`: the gRPC link, with the screen stream, touch and key input, and sensors
+- `androidbox/mirror.py`: connecting a real Android phone over USB or Wi-Fi with scrcpy's server, sound
+  and separate screen
 - `androidbox/keymap.py`, `gamepad.py`: game controls and controller input
 - `androidbox/profiles.py`, `settings.py`: profiles, presets, per-game settings and the sync folder, plus
   preferences
-- `androidbox/macros.py`, `browser.py`: macros, with their editing, and the ad-free browser
-- `androidbox/system.py`, `relocate.py`, `hotkeys.py`: what the PC has, shortcuts and Windows startup,
-  moving the files to another drive, and shortcuts that work in any program
+- `androidbox/macros.py`, `vision.py`, `browser.py`: macros with smart screen matching and editing, and
+  the ad-free browser
+- `androidbox/gamelist.py`, `games/`, `tools/build_games.py`: the shared game list and local play drafts
+- `androidbox/helper.py`, `helper/`, `tools/build_helper.py`: the optional Androidbox helper app for
+  non-Latin typing and PC notifications
+- `androidbox/remote.py`, `remote_page.py`, `qr.py`, `ui/remote.py`: remote play from a browser on your
+  network, with QR codes
+- `androidbox/socks_relay.py`: the local relay for SOCKS5 proxies
+- `androidbox/system.py`, `native.py`, `dbus.py`, `relocate.py`, `hotkeys.py`: Windows and Linux platform
+  code, shortcuts and startup, moving files to another drive, and global hotkeys
 - `androidbox/diagnostics.py`: the zip of logs and findings for bug reports
 - `androidbox/ui/palette.py`, `inspector.py`: the Ctrl+K search and the panel beside the screen
 - `tools/ui_shots.py`: renders every page to PNG files, off-screen, to check a change to the UI by eye
@@ -767,10 +785,12 @@ in `tests/test_linux.py`.
   it as `androidbox-cli.exe` beside `Androidbox.exe`, and the `androidbox.cmd` the installer puts on PATH
 - `plugin/`: the Claude Code plugin, rendered from `claude.py` by `tools/build_plugin.py`
 - `androidbox/updates.py`: asks GitHub for the newest release, then downloads and verifies its installer
-- `androidbox/ui/`: the windows. `window.py`, `popout.py` and `host.py` lay them out, `phone.py` draws
-  Android, and `files.py` browses Android's storage
+- `androidbox/ui/`: the windows. `window.py`, `controller.py`, `popout.py` and `host.py` run and lay them
+  out, `phone.py` draws Android, `glitch.py` draws the Glitch theme overlay, and `files.py` browses
+  Android's storage
 - `androidbox/proto/`: bindings generated from the emulator's gRPC definition
-- `build.ps1`, `setup.iss`, `installer/`: build the app and its Windows installer, and the wizard's art
+- `build.ps1`, `setup.iss`, `installer/`, `packaging/`: build the app, its Windows installer and wizard art,
+  and the Linux install script
 
 </details>
 
