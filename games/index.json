@@ -9,6 +9,13 @@
    "notes": "Crashes a few seconds after it starts on Android 15, because of that version's ARM translator. Runs on Android 16."
   },
   {
+   "package": "com.fingersoft.hcr2",
+   "name": "Hill Climb Racing 2",
+   "works": "no",
+   "android": "36",
+   "notes": "Checks whether it runs on an emulator and closes itself within a second: its startup code looks up the emulator's qemu properties, then exits on purpose. Androidbox doesn't hide the emulator from games."
+  },
+  {
    "package": "com.supercell.clashofclans",
    "name": "Clash of Clans",
    "works": "no",
