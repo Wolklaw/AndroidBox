@@ -163,6 +163,21 @@ class Reading(unittest.TestCase):
         self.assertEqual(phone.serve.call_count, 1)
         mirror.NO_AUDIO.discard(phone.instance.serial)
 
+    def test_the_server_command_line_stays_short_for_samsungs_encoder(self):
+        # A line over 256 bytes makes the encoder abort with "stack corruption" (scrcpy issue 7169)
+        for audio in (False, True):
+            for screen in (None, (1080, 2340, 420), (1440, 3200, 560)):
+                options = mirror.server_options(0x7fffffff, audio, screen)
+                self.assertLessEqual(mirror.command_length(options), mirror.COMMAND_LINE_MOST, (audio, screen))
+                # What the phone view relies on in the stream is always asked for
+                for needed in ("tunnel_forward=true", "send_frame_meta=false", "send_device_meta=false",
+                               "send_stream_meta=false"):
+                    self.assertIn(needed, options)
+        self.assertIn("audio_codec=raw", mirror.server_options(1, True, None))
+        self.assertIn("audio=false", mirror.server_options(1, False, None))
+        self.assertIn("stay_awake=true", mirror.server_options(1, False, None))
+        self.assertTrue(any(o.startswith("new_display=") for o in mirror.server_options(1, False, (1, 2, 3))))
+
     def test_fit(self):
         self.assertEqual(mirror.fit(1080, 2400, 500, 500), (225, 500))
         self.assertEqual(mirror.fit(2400, 1080, 1000, 2000), (1000, 450))

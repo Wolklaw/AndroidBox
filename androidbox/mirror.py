@@ -276,6 +276,45 @@ def open_speaker():
         return None
 
 
+# Samsung's video encoder copies the server's command line into a 256-byte buffer when it starts, and aborts with
+# "stack corruption" when the line is longer (scrcpy issue 7169). Kept well under that, with room for the padding
+COMMAND_LINE_MOST = 240
+COMMAND_PREFIX = "app_process / com.genymobile.scrcpy.Server " + SERVER_VERSION
+
+
+def command_length(options):
+    return len(COMMAND_PREFIX) + sum(1 + len(option) for option in options)
+
+
+def server_options(scid, audio, screen):
+    """The options for scrcpy's server, leaving out every one that already has the value we want (so the command line
+    stays short enough for Samsung's encoder). screen is (width, height, density) for a separate screen, or None"""
+    options = [f"scid={scid:08x}", "tunnel_forward=true", f"max_size={MAX_SIZE}", f"max_fps={MAX_FPS}",
+               "send_device_meta=false", "send_frame_meta=false", "send_stream_meta=false"]
+    if screen:
+        # The screen gets Android's taskbar by default, to open apps on it. Ending the session moves its apps back
+        # to the phone's own screen rather than closing them
+        width, height, density = screen
+        options += [f"new_display={width}x{height}/{density}", "vd_destroy_content=false"]
+    else:
+        # Only when it shows the phone's own screen does that screen have to stay on (it is on to start with)
+        options += ["stay_awake=true"]
+    # Sound: scrcpy takes the phone's whole sound output, so it plays on the PC instead of the phone. On a separate
+    # screen the phone is still in use, so its sound is copied and keeps playing there too
+    sound = ["audio_codec=raw"]
+    if screen:
+        sound += ["audio_source=playback", "audio_dup=true"]
+    # Every option below is for the logs and the cap on the frame rate, which give way before the line gets too long
+    extras = ["log_level=info"]
+    wanted = options + (sound if audio else ["audio=false"]) + extras
+    for drop in ("log_level=info", f"max_fps={MAX_FPS}"):
+        if command_length(wanted) > COMMAND_LINE_MOST and drop in wanted:
+            wanted.remove(drop)
+    if command_length(wanted) > COMMAND_LINE_MOST and audio:
+        wanted = options + ["audio=false"]
+    return wanted
+
+
 # Phones whose server crashed when asked for their sound, by serial, so they start without it
 NO_AUDIO = set()
 
@@ -335,26 +374,7 @@ class Session:
         code, output = self.adb("forward", f"tcp:{self.port}", name, timeout=10)
         if code != 0:
             raise OSError(f"adb couldn't forward a port to the phone: {emulator.last_line(output)}")
-        # With audio on, scrcpy takes the phone's whole sound output, so it plays on the PC instead of the phone.
-        # On a separate screen the phone is still in use, so its sound is copied and keeps playing there too
-        audio = ["audio=false"]
-        if self.audio:
-            audio = ["audio=true", "audio_codec=raw"]
-            if self.screen:
-                audio += ["audio_source=playback", "audio_dup=true"]
-        options = [f"scid={self.scid:08x}", "log_level=info", "tunnel_forward=true", *audio,
-                   "control=true", "cleanup=true", f"max_size={MAX_SIZE}", f"max_fps={MAX_FPS}",
-                   "video_codec=h264", "send_device_meta=false", "send_frame_meta=false",
-                   "send_stream_meta=false", "clipboard_autosync=true"]
-        if self.screen:
-            # The screen gets Android's taskbar, to open apps on it. Ending the session moves its apps back to the
-            # phone's own screen rather than closing them
-            width, height, density = self.screen
-            options += [f"new_display={width}x{height}/{density}", "vd_destroy_content=false",
-                        "vd_system_decorations=true"]
-        else:
-            # Only when it shows the phone's own screen does that screen have to stay on
-            options += ["stay_awake=true", "power_on=true"]
+        options = server_options(self.scid, self.audio, self.screen)
         self.server = subprocess.Popen(
             adb_command(self.serial, "shell", f"CLASSPATH={REMOTE_SERVER}", "app_process", "/",
                         "com.genymobile.scrcpy.Server", SERVER_VERSION, *options),
