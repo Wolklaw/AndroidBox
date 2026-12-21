@@ -869,6 +869,16 @@ def test_proxy_argument_accepts_common_spellings():
     assert proxy_argument("") == ""
 
 
+def test_phone_argument_keeps_only_a_plausible_number():
+    from androidbox.instances import phone_argument
+    assert phone_argument("+351 123-456-789") == "351123456789"
+    assert phone_argument("(555) 010.2030") == "5550102030"
+    assert phone_argument("") == ""
+    assert phone_argument("1234") == ""
+    assert phone_argument("1234567890123456") == ""
+    assert phone_argument("call me 5551234567") == ""
+
+
 def test_parse_proxy_recognises_socks():
     from androidbox.instances import parse_proxy, proxy_label
     assert parse_proxy("socks5://u:p@1.2.3.4:1080") == ("socks", "1.2.3.4", 1080, "u", "p")

@@ -142,6 +142,8 @@ class Emulator:
             proxy = self.relay.address
         if proxy:
             args += ["-http-proxy", proxy]
+        if phone := instances.phone_argument(self.instance.phone_number):
+            args += ["-phone-number", phone]
         if self.instance.network in instances.NETWORK_PROFILES:
             _, speed, delay = instances.NETWORK_PROFILES[self.instance.network]
             args += ["-netspeed", speed, "-netdelay", delay]

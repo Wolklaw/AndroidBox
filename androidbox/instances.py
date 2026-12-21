@@ -101,6 +101,16 @@ def proxy_argument(text):
     return f"http://{user}:{password}@{host}:{port}" if user else f"http://{host}:{port}"
 
 
+def phone_argument(text):
+    """What the emulator's -phone-number wants: the digits of a number typed with or without a +, spaces, dashes
+    or brackets. Empty when it isn't a plausible number (E.164 allows 15 digits at most)"""
+    text = str(text or "").strip()
+    digits = "".join(character for character in text if character.isdigit())
+    if not 5 <= len(digits) <= 15 or any(not (character.isdigit() or character in "+ -().") for character in text):
+        return ""
+    return digits
+
+
 def effective_proxy(text):
     """parse_proxy, except an http:// or bare proxy that actually speaks SOCKS5 comes back as "socks"."""
     from . import socks_relay
@@ -205,6 +215,8 @@ class Instance:
     # A proxy for all of this instance's network traffic: HTTP (host:port, http://user:pass@host:port) or SOCKS5
     # (socks5://user:pass@host:port)
     proxy: str = ""
+    # The number the emulated SIM reports, as the emulator's -phone-number takes it. Empty means the emulator's own
+    phone_number: str = ""
     # The network quality to emulate, a key of NETWORK_PROFILES. Empty means the PC's own connection
     network: str = ""
     # A game, by package name, that Androidbox opens again whenever it stops running

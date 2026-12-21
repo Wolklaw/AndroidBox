@@ -708,6 +708,10 @@ class SettingsPage(Page):
         proxy.editingFinished.connect(lambda: host.set_hardware(controller, proxy=proxy.text().strip()))
         proxy_test = button("Test", lambda: host.test_proxy(proxy.text().strip()), kind="secondary")
         proxy_box = row(proxy, proxy_test)
+        phone = QLineEdit(instance.phone_number)
+        phone.setPlaceholderText("+351 123 456 789")
+        phone.setMaximumWidth(260)
+        phone.editingFinished.connect(lambda: host.set_hardware(controller, phone_number=phone.text().strip()))
         network = choice([(label_, key) for key, (label_, _, _) in instances.NETWORK_PROFILES.items()],
                          instance.network)
         network.currentIndexChanged.connect(lambda: controller.set_network(network.currentData()))
@@ -739,6 +743,10 @@ class SettingsPage(Page):
                                                "Good for giving each instance its own IP. Blank means none. "
                                                "Applies the next time Android starts.",
                               proxy_box), divider(),
+                      setting("Phone number", "The number this instance's SIM reports, for apps that ask for "
+                                              "a real-looking one. Digits, with or without a +. Blank uses "
+                                              "the emulator's own. Applies the next time Android starts.",
+                              phone), divider(),
                       setting("Network conditions", "Slows this instance's connection to what a phone would get, "
                                                     "to see how an app or game copes. Applies right away.",
                               network)))
