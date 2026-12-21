@@ -144,6 +144,9 @@ class Emulator:
             args += ["-http-proxy", proxy]
         if phone := instances.phone_argument(self.instance.phone_number):
             args += ["-phone-number", phone]
+            if profile := self.sim_profile(phone):
+                # Android 12 and newer ignore -phone-number: the number lives on the SIM the modem reads
+                args += ["-icc-profile", str(profile)]
         if self.instance.network in instances.NETWORK_PROFILES:
             _, speed, delay = instances.NETWORK_PROFILES[self.instance.network]
             args += ["-netspeed", speed, "-netdelay", delay]
@@ -159,6 +162,19 @@ class Emulator:
         with open(self.instance.log, "w") as log, native.without_crash_dialogs():
             self.process = subprocess.Popen(args, env=environment(), stdout=log, stderr=subprocess.STDOUT,
                                             **native.child_options())
+
+    def sim_profile(self, number):
+        """A copy of the image's SIM profile carrying this number, or None when the image has no such SIM"""
+        template = paths.SDK / installer.image_dir(self.instance.api) / instances.SIM_PROFILE
+        try:
+            profile = instances.sim_profile_with_number(template.read_text(encoding="utf-8"), number)
+            if profile is None:
+                return None
+            target = self.instance.folder / "icc-profile.xml"
+            target.write_text(profile, encoding="utf-8")
+        except OSError:
+            return None
+        return target
 
     def sdcard(self):
         """The SD card image of an Android 4.1 instance, made on first use. Android 4.1 keeps every app's saves,

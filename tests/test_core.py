@@ -869,16 +869,6 @@ def test_proxy_argument_accepts_common_spellings():
     assert proxy_argument("") == ""
 
 
-def test_phone_argument_keeps_only_a_plausible_number():
-    from androidbox.instances import phone_argument
-    assert phone_argument("+351 123-456-789") == "351123456789"
-    assert phone_argument("(555) 010.2030") == "5550102030"
-    assert phone_argument("") == ""
-    assert phone_argument("1234") == ""
-    assert phone_argument("1234567890123456") == ""
-    assert phone_argument("call me 5551234567") == ""
-
-
 def test_parse_proxy_recognises_socks():
     from androidbox.instances import parse_proxy, proxy_label
     assert parse_proxy("socks5://u:p@1.2.3.4:1080") == ("socks", "1.2.3.4", 1080, "u", "p")
@@ -1652,3 +1642,30 @@ class CloneCleanup(unittest.TestCase):
             instances.clone(source, 1)
         self.assertFalse((source.folder.parent / "boxclonecopy.avd").exists())
         self.assertTrue((source.folder / "data.img").exists())
+
+
+class PhoneNumber(unittest.TestCase):
+    PROFILE = ('<EF name="EF_MSISDN" id="6F40"><SIMIO cmd="C0" p1="0" p2="0" p3="F" data="">144,0,62</SIMIO>'
+               '<SIMIO cmd="B2" p1="1" p2="4" p3="1C" data="">144,0,'
+               '000000000000000000000000000007915155214365F7FFFFFFFFFFFF</SIMIO></EF>')
+
+    def test_argument_keeps_only_a_plausible_number(self):
+        self.assertEqual(instances.phone_argument("+351 123-456-789"), "351123456789")
+        self.assertEqual(instances.phone_argument("(555) 010.2030"), "5550102030")
+        for bad in ("", "1234", "1234567890123456", "call me 5551234567"):
+            self.assertEqual(instances.phone_argument(bad), "")
+
+    def test_sim_profile_number_is_written_as_bcd(self):
+        changed = instances.sim_profile_with_number(self.PROFILE, "+351 123-456-789")
+        # 351123456789 with each pair of digits swapped is 53 11 32 54 76 98, behind length 07 and 91
+        self.assertIn("0000" + "07915311325476" + "98FFFFFFFFFFFF", changed)
+        self.assertEqual(len(changed), len(self.PROFILE))
+        self.assertIsNone(instances.sim_profile_with_number(self.PROFILE, "12"))
+        self.assertIsNone(instances.sim_profile_with_number("<nothing/>", "351123456789"))
+
+    def test_the_numbers_own_encoding_round_trips(self):
+        self.assertEqual(instances.sim_profile_with_number(self.PROFILE, "15551234567"), self.PROFILE)
+        self.assertIn("07915155214365F7", self.PROFILE)
+        # An odd number of digits is padded with F
+        self.assertIn("0791" + "5155214365F7", instances.sim_profile_with_number(self.PROFILE, "15551234567"))
+

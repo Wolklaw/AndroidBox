@@ -111,6 +111,30 @@ def phone_argument(text):
     return digits
 
 
+# The SIM the emulated modem reads on Android 12 and newer images, which ignores -phone-number
+SIM_PROFILE = Path("data", "misc", "modem_simulator", "iccprofile_for_sim0.xml")
+MSISDN_RECORD = re.compile(r'(<EF name="EF_MSISDN".*?<SIMIO cmd="B2" p1="1" p2="4" p3=")([0-9A-Fa-f]+)'
+                           r'(" data="">144,0,)([0-9A-Fa-f]+)(</SIMIO>)', re.S)
+
+
+def sim_profile_with_number(profile, number):
+    """The SIM profile with its phone number (EF_MSISDN) replaced, or None when the profile has no such record.
+    The record is a name field, then the number as BCD digits (nibbles swapped, F-padded) behind a length byte and
+    0x91 for an international number"""
+    digits = phone_argument(number)
+    found = MSISDN_RECORD.search(profile)
+    if not digits or not found:
+        return None
+    size = int(found.group(2), 16)
+    name = found.group(4)[:max(size - 14, 0) * 2]
+    padded = digits + "F" * (len(digits) % 2)
+    bcd = "".join(padded[i + 1] + padded[i] for i in range(0, len(padded), 2))
+    record = name + f"{1 + len(bcd) // 2:02X}91" + bcd.ljust(20, "F") + "FFFF"
+    if len(record) != size * 2:
+        return None
+    return profile[:found.start(4)] + record + profile[found.end(4):]
+
+
 def effective_proxy(text):
     """parse_proxy, except an http:// or bare proxy that actually speaks SOCKS5 comes back as "socks"."""
     from . import socks_relay
