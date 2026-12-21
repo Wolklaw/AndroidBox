@@ -14,7 +14,20 @@ from pathlib import Path
 # Installed as a Claude Code plugin, so Androidbox's folder isn't next to this script: find it
 DATA = (Path(os.environ["LOCALAPPDATA"]) if os.environ.get("LOCALAPPDATA")
         else Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"))
-HOME = Path(os.environ.get("ANDROIDBOX_HOME") or DATA / "Androidbox")
+
+
+def find_home():
+    # Androidbox can be moved to another drive; the default folder keeps a note of where it went
+    if os.environ.get("ANDROIDBOX_HOME"):
+        return Path(os.environ["ANDROIDBOX_HOME"])
+    try:
+        moved = (DATA / "Androidbox" / "location.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        moved = ""
+    return Path(moved) if moved else DATA / "Androidbox"
+
+
+HOME = find_home()
 ADB = HOME / "sdk" / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
 ENVIRONMENT = {**os.environ, "ANDROID_ADB_SERVER_PORT": "5137"}
 CONSOLE_PORTS = [5580, 5582, 5584, 5578, 5576, 5574, 5572, 5570, 5568, 5566, 5564, 5562, 5560, 5558, 5556, 5554]
