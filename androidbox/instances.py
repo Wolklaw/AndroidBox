@@ -277,6 +277,8 @@ class Instance:
     disk: int = 16
     gpu: str = DEFAULT_GPU
     muted: bool = False
+    # The volume of the phone's sound on this PC, 0 to 15, for a real phone whose sound plays here
+    pc_volume: int = 15
     autostart: bool = False
     # Saves Android's state when it stops and resumes from it on the next start. Off means every start is a full
     # boot and nothing is saved on the way out

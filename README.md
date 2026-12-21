@@ -286,7 +286,8 @@ clipboard, screenshots and recordings as the emulator. Turn on USB debugging in 
 options and plug it in, or use Wireless debugging and type the address the phone shows (and, the first
 time, the pairing code); Androidbox finds the phone again on Wi-Fi even if its address or port changes.
 The phone's sound plays on the PC while it's connected (Android 11 and newer), and muting the instance
-silences it there.
+silences it there. The volume keys change the PC's volume while the sound plays there, since the phone's own
+volume doesn't reach it. A phone that can't share its sound (some Samsungs on Android 12) keeps it.
 
 Turn on **Run games on a separate screen** in the phone's Settings to move the open game onto a virtual
 display of its own inside Androidbox, leaving the phone's own screen free for other things. Screenshots,

@@ -274,6 +274,7 @@ class Controller(QObject):
             bring = bring or self.instance.keep_running or None
             self.bridge = mirror.PhoneBridge(self.instance, log=paths.LOGS / f"{self.instance.id}-mirror.log",
                                              bring=bring)
+            self.bridge.on_volume = lambda level: on_main_thread(lambda: self.pc_volume_changed(level))
         else:
             self.bridge = Bridge(self.instance.grpc_port, token,
                                  frames=paths.FRAMES / f"androidbox-{self.instance.id}.frame")
@@ -749,10 +750,16 @@ class Controller(QObject):
                 self.notify.emit(volume_text(state), "text")
         background(self.emulator.audio, read, lambda _: None)
 
+    def pc_volume_changed(self, level):
+        self.save()
+        self.notify.emit(f"PC volume {level}/{mirror.VOLUME_STEPS}", "text")
+
     def change_volume(self, key):
         if self.bridge:
             self.bridge.key(key)
-            QTimer.singleShot(400, lambda: self.refresh_volume(announce=True))
+            # A phone whose sound plays on the PC has its volume changed here instead, which announces itself
+            if not getattr(self.bridge, "plays_on_pc", lambda: False)():
+                QTimer.singleShot(400, lambda: self.refresh_volume(announce=True))
 
     def set_cpu_limit(self, percent):
         self.instance.cpu_limit = percent

@@ -98,6 +98,41 @@ class Reading(unittest.TestCase):
         with self.assertRaises(OSError):
             session.start()
 
+    def test_volume_keys_change_the_pc_volume_while_sound_plays_there(self):
+        phone = bridge()
+        phone.speaker = mock.Mock(level=15)
+        phone.session.sound = object()
+        heard = []
+        phone.on_volume = heard.append
+        down = pb.InputEvent(key_event=pb.KeyboardEvent(key="AudioVolumeDown", eventType=pb.KeyboardEvent.keypress))
+        self.assertEqual(phone.translate(down), [])
+        self.assertEqual((phone.speaker.level, phone.instance.pc_volume, heard), (14, 14, [14]))
+        up = pb.InputEvent(key_event=pb.KeyboardEvent(key="AudioVolumeUp", eventType=pb.KeyboardEvent.keypress))
+        phone.translate(up)
+        phone.translate(up)
+        self.assertEqual(phone.speaker.level, 15)
+        # Holding the key down and letting go counts once, and 0 is as low as it goes
+        phone.speaker.level = 0
+        phone.translate(down)
+        self.assertEqual(phone.speaker.level, 0)
+
+    def test_volume_keys_reach_the_phone_when_its_sound_stays_there(self):
+        phone = bridge()
+        phone.speaker = None
+        down = pb.InputEvent(key_event=pb.KeyboardEvent(key="AudioVolumeDown", eventType=pb.KeyboardEvent.keypress))
+        self.assertEqual(len(phone.translate(down)), 2)
+
+    def test_speaker_volume_scales_the_sound(self):
+        speaker = mirror.Speaker.__new__(mirror.Speaker)
+        import sdl2
+        speaker.sdl = sdl2
+        loud = struct.pack("<hh", 10000, -10000) * 4
+        speaker.level = mirror.VOLUME_STEPS // 3
+        quiet = struct.unpack("<8h", speaker.quieter(loud))
+        self.assertTrue(all(0 < abs(sample) < 10000 for sample in quiet))
+        speaker.level = 0
+        self.assertEqual(speaker.quieter(loud), bytes(len(loud)))
+
     def test_fit(self):
         self.assertEqual(mirror.fit(1080, 2400, 500, 500), (225, 500))
         self.assertEqual(mirror.fit(2400, 1080, 1000, 2000), (1000, 450))

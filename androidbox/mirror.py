@@ -7,6 +7,7 @@ takes input over a third. The H.264 stream it sends is decoded with PyAV (ffmpeg
 into plain RGB frames, the same kind the emulator's own stream hands over, and the sound plays through SDL."""
 import collections
 import contextlib
+import ctypes
 import fractions
 import hashlib
 import queue
@@ -39,6 +40,8 @@ CONNECT_WAIT = 15
 # The sound scrcpy's raw codec sends: 48 kHz, 16-bit, stereo
 AUDIO_RATE = 48000
 AUDIO_FRAME = 4
+# The PC volume the volume keys move, in as many steps as Android's own music volume has
+VOLUME_STEPS = 15
 # Sound is held back this long before it starts so small hiccups in the stream don't make it crackle, and dropped
 # once more than AUDIO_MOST has piled up, which keeps it in step with the picture
 AUDIO_START = AUDIO_RATE * AUDIO_FRAME * 60 // 1000
@@ -234,9 +237,22 @@ class Speaker:
         if not self.device:
             raise OSError(f"SDL couldn't open a sound device: {sdl2.SDL_GetError().decode(errors='replace')}")
         self.started = False
+        self.level = VOLUME_STEPS
+
+    def quieter(self, pcm):
+        """pcm at the speaker's volume: SDL mixes it into silence at that fraction of its strength"""
+        sdl = self.sdl
+        pointer = ctypes.POINTER(ctypes.c_ubyte)
+        source = ctypes.create_string_buffer(pcm, len(pcm))
+        mixed = ctypes.create_string_buffer(len(pcm))
+        sdl.SDL_MixAudioFormat(ctypes.cast(mixed, pointer), ctypes.cast(source, pointer), sdl.AUDIO_S16LSB,
+                               len(pcm), round(sdl.SDL_MIX_MAXVOLUME * self.level / VOLUME_STEPS))
+        return mixed.raw
 
     def play(self, pcm):
         sdl = self.sdl
+        if self.level < VOLUME_STEPS:
+            pcm = self.quieter(pcm)
         queued = sdl.SDL_GetQueuedAudioSize(self.device)
         if queued > AUDIO_MOST:
             sdl.SDL_ClearQueuedAudio(self.device)
@@ -582,6 +598,7 @@ class PhoneBridge:
         self.extra = None
         self.extra_size = None
         self.on_clipboard = None
+        self.on_volume = None
         # The newest decoded frame, and the one waiting to be drawn. Frames are only converted for drawing on their
         # own thread, newest first, so a slow moment skips frames instead of falling further and further behind
         self.latest = None
@@ -605,6 +622,8 @@ class PhoneBridge:
     def run(self):
         # Only ask the phone for its sound when the PC can play it, so a PC without a sound device leaves it there
         self.speaker = open_speaker()
+        if self.speaker:
+            self.speaker.level = min(max(self.instance.pc_volume, 0), VOLUME_STEPS)
         self.session.audio = self.speaker is not None
         try:
             self.session.start()
@@ -725,8 +744,30 @@ class PhoneBridge:
         if kind == "touch_event":
             return self.touch_messages(event.touch_event)
         if kind == "key_event":
+            if self.volume_keys(event.key_event):
+                return []
             return self.key_messages(event.key_event)
         return []
+
+    def plays_on_pc(self):
+        return bool(self.speaker and self.session.sound)
+
+    def volume_keys(self, key):
+        """True when a volume key was used up here. While the phone's sound plays on the PC, the keys change the PC's
+        volume: the phone's own volume doesn't reach the sound it sends, so they'd do nothing the user can hear"""
+        step = {"AudioVolumeUp": 1, "AudioVolumeDown": -1}.get(key.key)
+        if not step or not self.plays_on_pc():
+            return False
+        if key.eventType in (pb.KeyboardEvent.keydown, pb.KeyboardEvent.keypress):
+            self.set_pc_volume(self.speaker.level + step)
+        return True
+
+    def set_pc_volume(self, level):
+        level = min(max(level, 0), VOLUME_STEPS)
+        self.speaker.level = level
+        self.instance.pc_volume = level
+        if self.on_volume:
+            self.on_volume(level)
 
     def touch_messages(self, touch):
         messages = []
