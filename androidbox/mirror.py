@@ -624,7 +624,8 @@ class PhoneBridge:
         self.speaker = open_speaker()
         if self.speaker:
             self.speaker.level = min(max(self.instance.pc_volume, 0), VOLUME_STEPS)
-        self.session.audio = self.speaker is not None
+        self.session.audio = self.speaker is not None and self.instance.serial not in NO_AUDIO
+        self.session.note(f"asking the phone for its sound: {self.session.audio}")
         try:
             self.session.start()
         except Exception as error:
@@ -632,19 +633,45 @@ class PhoneBridge:
             self.ended = True
             self.ready.set()
             return
-        if self.session.screen:
-            self.session.display_ready.wait(DISPLAY_WAIT)
-            if self.session.display is not None and not self.closed:
+        self.serve()
+        # A server that came up and then died before any picture, while it was sending sound, is likely the sound
+        # capture crashing it (a Samsung on Android 12 aborts with "stack corruption"). One more try without it
+        if self.latest is None and self.session.audio and not self.closed:
+            self.session.note("the server died with sound on before any picture; trying again without sound")
+            NO_AUDIO.add(self.instance.serial)
+            self.session.close()
+            self.session = self.new_session()
+            self.session.note("asking the phone for its sound: False")
+            try:
+                self.session.start()
+            except Exception as error:
+                self.failure = str(error)
+                self.ended = True
+                self.ready.set()
+                return
+            self.serve()
+        self.ended = True
+
+    def new_session(self):
+        screen = (self.instance.width, self.instance.height, self.instance.density) \
+            if self.instance.separate_screen else None
+        return Session(self.instance.serial, self.session.log, screen=screen)
+
+    def serve(self):
+        """Runs the stream of the started session until it ends"""
+        session = self.session
+        if session.screen:
+            session.display_ready.wait(DISPLAY_WAIT)
+            if session.display is not None and not self.closed:
                 SCREENS[self.instance.serial] = self
                 if self.bring:
                     threading.Thread(target=lambda: launch_on(self.instance.serial, self.bring,
-                                                              self.session.display), daemon=True).start()
+                                                              session.display), daemon=True).start()
         self.ready.set()
-        threading.Thread(target=lambda: self.session.listen(self.message), daemon=True).start()
-        if self.session.sound:
-            threading.Thread(target=lambda: self.session.play(self.sound), daemon=True).start()
-        self.session.stream(self.frame)
-        self.ended = True
+        threading.Thread(target=lambda: session.listen(self.message), daemon=True).start()
+        if session.sound:
+            threading.Thread(target=lambda: session.play(self.sound), daemon=True).start()
+        session.stream(self.frame)
 
     def frame(self, frame):
         if self.recorder:

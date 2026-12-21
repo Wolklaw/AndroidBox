@@ -133,6 +133,36 @@ class Reading(unittest.TestCase):
         speaker.level = 0
         self.assertEqual(speaker.quieter(loud), bytes(len(loud)))
 
+    def test_a_server_that_dies_with_sound_on_before_any_picture_is_started_again_without_sound(self):
+        phone = bridge()
+        phone.instance.device = "crashy-serial"
+        first, second = mock.Mock(audio=False), mock.Mock(audio=False)
+        phone.session = first
+        phone.new_session = lambda: second
+        phone.serve = mock.Mock()
+        try:
+            with mock.patch.object(mirror, "open_speaker", return_value=mock.Mock(level=15)):
+                phone.run()
+            self.assertTrue(first.audio)
+            self.assertFalse(second.audio)
+            first.close.assert_called_once()
+            second.start.assert_called_once()
+            self.assertEqual(phone.serve.call_count, 2)
+            self.assertTrue(phone.ended)
+            self.assertIn(phone.instance.serial, mirror.NO_AUDIO)
+        finally:
+            mirror.NO_AUDIO.discard(phone.instance.serial)
+
+    def test_a_server_that_streamed_a_picture_is_not_restarted(self):
+        phone = bridge()
+        phone.session = mock.Mock(audio=False)
+        phone.latest = object()
+        phone.serve = mock.Mock()
+        with mock.patch.object(mirror, "open_speaker", return_value=mock.Mock(level=15)):
+            phone.run()
+        self.assertEqual(phone.serve.call_count, 1)
+        mirror.NO_AUDIO.discard(phone.instance.serial)
+
     def test_fit(self):
         self.assertEqual(mirror.fit(1080, 2400, 500, 500), (225, 500))
         self.assertEqual(mirror.fit(2400, 1080, 1000, 2000), (1000, 450))
