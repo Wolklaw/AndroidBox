@@ -5,6 +5,7 @@ It uses scrcpy's server (https://github.com/Genymobile/scrcpy, Apache 2.0), a sm
 phone. It records the screen with the phone's own video encoder, sends the phone's sound over a second socket and
 takes input over a third. The H.264 stream it sends is decoded with PyAV (ffmpeg's decoder, which its wheels bundle)
 into plain RGB frames, the same kind the emulator's own stream hands over, and the sound plays through SDL."""
+import collections
 import contextlib
 import fractions
 import hashlib
@@ -259,6 +260,10 @@ def open_speaker():
         return None
 
 
+# Phones whose server crashed when asked for their sound, by serial, so they start without it
+NO_AUDIO = set()
+
+
 class Session:
     """One run of scrcpy's server on the phone, with its video, audio and control sockets"""
 
@@ -278,11 +283,33 @@ class Session:
         self.control = None
         self.closed = False
         self.write_lock = threading.Lock()
+        # The last lines the server printed, to say why it quit when it never came up
+        self.tail = collections.deque(maxlen=4)
 
     def adb(self, *args, timeout=30):
         return emulator.run(adb_command(self.serial, *args), timeout)
 
     def start(self):
+        """Starts the server. Some phones (a Samsung on Android 12 crashes with "stack corruption") can't capture their
+        sound, which takes the whole server down, so a start that fails with sound on is tried again without it, and
+        that phone is started without sound from then on"""
+        if self.serial in NO_AUDIO:
+            self.audio = False
+        try:
+            self.launch()
+        except OSError:
+            if not self.audio or self.closed:
+                raise
+            self.note("the server stopped with sound on; trying again without it")
+            self.close()
+            self.closed = False
+            self.video = self.sound = self.control = self.server = self.port = None
+            self.audio = False
+            self.scid = random.randrange(1, 0x7fffffff)
+            self.launch()
+            NO_AUDIO.add(self.serial)
+
+    def launch(self):
         local = fetch_server()
         code, output = self.adb("push", str(local), REMOTE_SERVER, timeout=60)
         if code != 0:
@@ -332,6 +359,9 @@ class Session:
         log = open(self.log, "ab") if self.log else None
         try:
             for line in self.server.stdout:
+                text = line.decode("utf-8", "replace").strip()
+                if text:
+                    self.tail.append(text)
                 if log:
                     log.write(line)
                     log.flush()
@@ -364,8 +394,9 @@ class Session:
             if connection:
                 connection.close()
             time.sleep(0.2)
+        reason = " | ".join(self.tail)
         raise OSError("scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is "
-                      "still allowed")
+                      "still allowed" + (f". The server said: {reason}" if reason else ""))
 
     def send(self, message):
         if self.closed or not self.control:
@@ -379,16 +410,44 @@ class Session:
         size the phone sent, so turning it sideways makes wider frames instead of squashed ones"""
         decoder = av.CodecContext.create("h264", "r")
         decoder.flags |= av.codec.context.Flags.low_delay
+        received = frames = failures = 0
         try:
             while not self.closed:
                 chunk = self.video.recv(1 << 16)
                 if not chunk:
                     break
-                for packet in decoder.parse(chunk):
-                    for frame in decoder.decode(packet):
+                received += len(chunk)
+                try:
+                    packets = decoder.parse(chunk)
+                except (ValueError, av.error.FFmpegError) as error:
+                    packets = []
+                    failures += 1
+                    self.note(f"decoder couldn't parse the stream: {error}", failures)
+                for packet in packets:
+                    # A packet the decoder rejects is skipped, so one bad one doesn't end the picture
+                    try:
+                        decoded = decoder.decode(packet)
+                    except (ValueError, av.error.FFmpegError) as error:
+                        failures += 1
+                        self.note(f"decoder rejected a packet: {error}", failures)
+                        continue
+                    for frame in decoded:
+                        if not frames:
+                            self.note(f"first frame {frame.width}x{frame.height}", 1)
+                        frames += 1
                         on_frame(frame)
-        except (OSError, ValueError, av.error.FFmpegError):
+        except OSError:
             pass
+        finally:
+            self.note(f"stream ended after {received} bytes and {frames} frames", 1)
+
+    def note(self, text, count=1):
+        """Adds a line from Androidbox itself to the mirror log. Repeats of one problem stop being written"""
+        if count > 5 or not self.log:
+            return
+        with contextlib.suppress(OSError):
+            with open(self.log, "ab") as log:
+                log.write(f"[androidbox] {text}\n".encode())
 
     def play(self, on_sound):
         """Hands the phone's sound to on_sound(pcm) as it arrives, in whole samples, until the session ends. A

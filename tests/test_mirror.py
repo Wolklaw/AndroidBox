@@ -70,6 +70,34 @@ class Reading(unittest.TestCase):
         session.play(heard.append)
         self.assertEqual(heard, [b"\x01\x02\x03\x04\x05\x06\x07\x08"])
 
+    def test_server_crashing_on_sound_starts_again_without_it(self):
+        session = mirror.Session("crashy", audio=True)
+        tried = []
+
+        def launch():
+            tried.append(session.audio)
+            if session.audio:
+                raise OSError("scrcpy's server didn't start")
+
+        session.launch = launch
+        session.close = mock.Mock()
+        try:
+            session.start()
+            self.assertEqual(tried, [True, False])
+            self.assertIn("crashy", mirror.NO_AUDIO)
+            # Next time that phone goes straight to no sound
+            session.audio = True
+            session.start()
+            self.assertEqual(tried, [True, False, False])
+        finally:
+            mirror.NO_AUDIO.discard("crashy")
+
+    def test_server_failing_without_sound_still_fails(self):
+        session = mirror.Session("broken", audio=False)
+        session.launch = mock.Mock(side_effect=OSError("no"))
+        with self.assertRaises(OSError):
+            session.start()
+
     def test_fit(self):
         self.assertEqual(mirror.fit(1080, 2400, 500, 500), (225, 500))
         self.assertEqual(mirror.fit(2400, 1080, 1000, 2000), (1000, 450))
