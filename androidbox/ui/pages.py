@@ -744,8 +744,11 @@ class SettingsPage(Page):
                                                "Applies the next time Android starts.",
                               proxy_box), divider(),
                       setting("Phone number", "The number this instance's SIM reports, for apps that ask for "
-                                              "a real-looking one. Digits, with or without a +. Blank uses "
-                                              "the emulator's own. Applies the next time Android starts.",
+                                              "a real-looking one. Digits, with or without a +. The SIM's "
+                                              "country and carrier follow the number's country code, for "
+                                              "the countries Androidbox knows; +1 keeps the American one. "
+                                              "Blank uses the emulator's own. Applies the next time Android "
+                                              "starts.",
                               phone), divider(),
                       setting("Network conditions", "Slows this instance's connection to what a phone would get, "
                                                     "to see how an app or game copes. Applies right away.",

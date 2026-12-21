@@ -1669,3 +1669,29 @@ class PhoneNumber(unittest.TestCase):
         # An odd number of digits is padded with F
         self.assertIn("0791" + "5155214365F7", instances.sim_profile_with_number(self.PROFILE, "15551234567"))
 
+    SIM = ('<EF name="EF_ICCID" id="2FE2"><SIMIO cmd="B0" p1="0" p2="0" p3="A" data="">144,0,98683081462002318379'
+           '</SIMIO><CCID>89860318640220133897</CCID></EF>'
+           '<EF name="EF_IMSI" id="6F07"><CIMI>310260000000000</CIMI></EF>'
+           '<EF name="EF_AD" id="6FAD"><SIMIO cmd="B0" p1="0" p2="0" p3="4" data="">144,0,00000003</SIMIO></EF>')
+
+    def test_the_sim_takes_the_country_and_carrier_of_the_number(self):
+        profile = instances.sim_profile_with_country(self.SIM, "351912345678")
+        self.assertIn("<CIMI>268060000000000</CIMI>", profile)    # MCC 268 (Portugal), MNC 06
+        self.assertIn("<CCID>89351600000000013389</CCID>", profile)
+        self.assertIn("144,0,98536100000000103398<", profile)       # the same ICCID, nibbles swapped
+        self.assertIn("144,0,00000002<", profile)                   # a two-digit network code
+        mexico = instances.sim_profile_with_country(self.SIM, "525551234567")
+        self.assertIn("<CIMI>334020000000000</CIMI>", mexico)
+        self.assertIn("144,0,00000003<", mexico)                    # three digits
+
+    def test_the_sim_is_left_alone_for_the_us_or_an_unknown_country(self):
+        self.assertEqual(instances.sim_profile_with_country(self.SIM, "15551234567"), self.SIM)
+        self.assertEqual(instances.sim_profile_with_country(self.SIM, "99912345678"), self.SIM)
+        self.assertEqual(instances.sim_profile_with_country("<nothing/>", "351912345678"), "<nothing/>")
+
+    def test_the_longest_calling_code_wins(self):
+        self.assertEqual(instances.country_sim("351912345678")[0], "351")
+        self.assertEqual(instances.country_sim("4915112345")[0], "49")
+        self.assertEqual(instances.country_sim("358401234567")[0], "358")
+        self.assertIsNone(instances.country_sim("15551234567"))
+

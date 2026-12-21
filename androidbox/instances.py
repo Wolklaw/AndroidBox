@@ -113,6 +113,55 @@ def phone_argument(text):
 
 # The SIM the emulated modem reads on Android 12 and newer images, which ignores -phone-number
 SIM_PROFILE = Path("data", "misc", "modem_simulator", "iccprofile_for_sim0.xml")
+# A well-known carrier's (MCC, MNC) for each country calling code, so a SIM with a number from that country reports
+# that country and carrier. +1 isn't here: it is the US and Canada at once, and the image's own SIM is American
+COUNTRY_SIMS = {
+    "7": ("250", "01"), "20": ("602", "01"), "27": ("655", "01"), "30": ("202", "01"), "31": ("204", "08"),
+    "32": ("206", "01"), "33": ("208", "01"), "34": ("214", "07"), "36": ("216", "01"), "39": ("222", "01"),
+    "40": ("226", "01"), "41": ("228", "01"), "43": ("232", "01"), "44": ("234", "10"), "45": ("238", "01"),
+    "46": ("240", "01"), "47": ("242", "01"), "48": ("260", "02"), "49": ("262", "01"), "51": ("716", "10"),
+    "52": ("334", "020"), "54": ("722", "310"), "55": ("724", "05"), "56": ("730", "01"), "57": ("732", "101"),
+    "58": ("734", "04"), "60": ("502", "12"), "61": ("505", "01"), "62": ("510", "10"), "63": ("515", "02"),
+    "64": ("530", "01"), "65": ("525", "01"), "66": ("520", "01"), "81": ("440", "10"), "82": ("450", "05"),
+    "84": ("452", "04"), "86": ("460", "00"), "90": ("286", "01"), "91": ("404", "10"), "92": ("410", "01"),
+    "212": ("604", "00"), "234": ("621", "30"), "254": ("639", "02"), "351": ("268", "06"), "353": ("272", "01"),
+    "358": ("244", "05"), "380": ("255", "01"), "420": ("230", "01"), "852": ("454", "00"), "880": ("470", "01"),
+    "886": ("466", "92"), "966": ("420", "01"), "971": ("424", "02"), "972": ("425", "01"),
+}
+
+
+def country_sim(digits):
+    """(calling code, MCC, MNC) of the carrier for the country a number starts with, or None"""
+    for length in (3, 2, 1):
+        if digits[:length] in COUNTRY_SIMS:
+            return (digits[:length], *COUNTRY_SIMS[digits[:length]])
+    return None
+
+
+def swap_nibbles(digits):
+    padded = digits + "F" * (len(digits) % 2)
+    return "".join(padded[i + 1] + padded[i] for i in range(0, len(padded), 2))
+
+
+def sim_profile_with_country(profile, digits):
+    """The profile's SIM identity (IMSI, ICCID and the length of the network code) moved to the carrier of the
+    country the number is from. Unchanged for a country that isn't known, or a profile that lacks one of the parts"""
+    sim = country_sim(digits)
+    iccid = re.search(r'(<EF name="EF_ICCID".*?<SIMIO cmd="B0" [^>]*>144,0,)([0-9A-Fa-f]{20})(</SIMIO>)', profile, re.S)
+    length = re.search(r'(<EF name="EF_AD".*?<SIMIO cmd="B0" [^>]*>144,0,[0-9A-Fa-f]{6})([0-9A-Fa-f]{2})(</SIMIO>)',
+                       profile, re.S)
+    if not (sim and iccid and length and "<CIMI>" in profile and "<CCID>" in profile):
+        return profile
+    code, mcc, mnc = sim
+    new_iccid = ("89" + code + "6000000000133897")[:20]
+    profile = re.sub(r"<CIMI>\d+</CIMI>", f"<CIMI>{(mcc + mnc).ljust(15, '0')}</CIMI>", profile)
+    profile = re.sub(r"<CCID>\d+</CCID>", f"<CCID>{new_iccid}</CCID>", profile)
+    profile = profile[:iccid.start(2)] + swap_nibbles(new_iccid) + profile[iccid.end(2):]
+    length = re.search(r'(<EF name="EF_AD".*?<SIMIO cmd="B0" [^>]*>144,0,[0-9A-Fa-f]{6})([0-9A-Fa-f]{2})(</SIMIO>)',
+                       profile, re.S)
+    return profile[:length.start(2)] + f"{len(mnc):02X}" + profile[length.end(2):]
+
+
 MSISDN_RECORD = re.compile(r'(<EF name="EF_MSISDN".*?<SIMIO cmd="B2" p1="1" p2="4" p3=")([0-9A-Fa-f]+)'
                            r'(" data="">144,0,)([0-9A-Fa-f]+)(</SIMIO>)', re.S)
 
@@ -127,12 +176,12 @@ def sim_profile_with_number(profile, number):
         return None
     size = int(found.group(2), 16)
     name = found.group(4)[:max(size - 14, 0) * 2]
-    padded = digits + "F" * (len(digits) % 2)
-    bcd = "".join(padded[i + 1] + padded[i] for i in range(0, len(padded), 2))
+    bcd = swap_nibbles(digits)
     record = name + f"{1 + len(bcd) // 2:02X}91" + bcd.ljust(20, "F") + "FFFF"
     if len(record) != size * 2:
         return None
-    return profile[:found.start(4)] + record + profile[found.end(4):]
+    profile = profile[:found.start(4)] + record + profile[found.end(4):]
+    return sim_profile_with_country(profile, digits)
 
 
 def effective_proxy(text):
