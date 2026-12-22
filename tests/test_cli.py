@@ -1,6 +1,7 @@
 """The androidbox command, groups, the processor limit and the permission tools, without a phone or a window"""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import types
@@ -23,6 +24,10 @@ def instance(name, group="", slot=0):
 
 
 class Commands(unittest.TestCase):
+    def test_loading_the_command_line_leaves_grpc_for_when_it_is_used(self):
+        code = "import sys; import androidbox.cli; sys.exit('grpc' in sys.modules)"
+        self.assertEqual(subprocess.run([sys.executable, "-c", code], cwd=ROOT).returncode, 0)
+
     def test_commands_go_to_the_command_line_and_window_options_do_not(self):
         self.assertTrue(cli.wanted(["start", "Pixel"]))
         self.assertTrue(cli.wanted(["--version"]))

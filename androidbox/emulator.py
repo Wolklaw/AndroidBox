@@ -10,7 +10,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import bridge, helper, installer, instances, native, paths, socks_relay
+from . import helper, installer, instances, native, paths, socks_relay
 
 AD_BLOCKING_DNS = "dns.adguard-dns.com"
 # Tools like Android Studio and Godot restart the shared adb server on 5037 whenever they like, which drops
@@ -240,6 +240,8 @@ class Emulator:
             # adb refuses a guest that is up, and its screen is where the prompt to allow it shows,
             # so ask the emulator itself instead of waiting for adb forever
             token = self.grpc_token()
+            # gRPC takes a while to load, and most commands never talk to the emulator this way
+            from . import bridge
             return bool(token) and bridge.booted(self.instance.grpc_port, token)
         return False
 
