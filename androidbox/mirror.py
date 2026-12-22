@@ -10,6 +10,7 @@ import contextlib
 import ctypes
 import fractions
 import hashlib
+import os
 import queue
 import random
 import re
@@ -195,10 +196,14 @@ def packed_rows(data, stride, width, height):
     return b"".join(view[line * stride:line * stride + width * 3] for line in range(height))
 
 
+CONVERT_THREADS = min(4, os.cpu_count() or 1)
+
+
 def rgb_frame(frame, width=None, height=None):
     """A decoded frame as packed RGB rows, resized to width by height on the way if they're given: ffmpeg converts
     and resizes in one pass, which costs less than converting at full size and resizing after"""
-    rgb = frame.reformat(width=width, height=height, format="rgb24", interpolation="AREA")
+    # ffmpeg would spread one picture over every core, which costs about twice the processor time of a few
+    rgb = frame.reformat(width=width, height=height, format="rgb24", interpolation="AREA", threads=CONVERT_THREADS)
     plane = rgb.planes[0]
     return packed_rows(plane, plane.line_size, rgb.width, rgb.height), rgb.width, rgb.height
 
