@@ -570,9 +570,6 @@ class Session:
             self.adb("forward", "--remove", f"tcp:{self.port}", timeout=5)
 
 
-MILLISECOND = fractions.Fraction(1, 1000)
-
-
 class StreamRecorder:
     """Writes the frames of a phone's stream to an mp4. Used for a separate screen, which the phone's own
     screenrecord can't record. Encoding runs on its own thread and skips frames when it falls behind"""
@@ -600,6 +597,7 @@ class StreamRecorder:
     def write(self):
         container = None
         stream = None
+        tick = -1
         try:
             while True:
                 item = self.frames.get()
@@ -614,10 +612,11 @@ class StreamRecorder:
                     stream.pix_fmt = "yuv420p"
                     stream.options = {"preset": "veryfast", "crf": "23"}
                 out = frame.reformat(stream.width, stream.height, "yuv420p")
-                # Frames carry milliseconds. The encoder turns them into its own 1/30 s steps; giving the stream
-                # a millisecond clock as well makes the mp4 writer refuse the packets
-                out.pts = stamp
-                out.time_base = MILLISECOND
+                # In the encoder's own 1/30 s steps, each after the last: two frames a shade over a step apart can
+                # round to the same one, which the mp4 writer refuses, losing the whole recording
+                tick = max(tick + 1, round(stamp * self.FPS / 1000))
+                out.pts = tick
+                out.time_base = fractions.Fraction(1, self.FPS)
                 for packet in stream.encode(out):
                     container.mux(packet)
                 self.written += 1
@@ -1168,6 +1167,8 @@ class RealPhone(emulator.Emulator):
         super().__init__(instance)
         self.active = False
         self.recorder = None
+        # The recording of a separate screen. Kept here, as the bridge it takes frames from can be replaced
+        self.stream_recorder = None
         # Set when the phone was found at a new address or its serial was learned, for whoever keeps the saved
         # instances to save it
         self.moved = False
@@ -1340,6 +1341,7 @@ class RealPhone(emulator.Emulator):
         if screen:
             self.recording.unlink(missing_ok=True)
             screen.start_recording(self.recording)
+            self.stream_recorder = screen.recorder
             return True
         self.adb("shell", "rm", "-f", self.REMOTE_RECORDING, timeout=10)
         display = [] if self.display is None else ["--display-id", str(self.display)]
@@ -1362,9 +1364,13 @@ class RealPhone(emulator.Emulator):
                 recorder.kill()
 
     def stop_recording(self, destination):
-        screen = self.screen
-        if screen and screen.recorder:
-            if not screen.stop_recording():
+        recorder, self.stream_recorder = self.stream_recorder, None
+        if recorder:
+            screen = self.screen
+            if screen and screen.recorder is recorder:
+                screen.recorder = None
+            # The bridge may have finished it already, when it closed; finishing again only waits for that
+            if not recorder.finish():
                 return False
             shutil.move(self.recording, destination)
             return destination.exists()

@@ -321,8 +321,9 @@ class PhoneView(QWidget):
             self.controller.app_changed.disconnect(self.load_controls)
             self.controller.changed.disconnect(self.sync_input_method)
             self.controller.app_changed.disconnect(self.sync_input_method)
-        self.stop_stream()
+        # Released first: once the stream is let go of there is nowhere to send the releases
         self.release_input()
+        self.stop_stream()
         self.finish_editing()
         self.controller = controller
         self.image = None
@@ -418,8 +419,8 @@ class PhoneView(QWidget):
 
     def hideEvent(self, event):
         self.pad_timer.stop()
-        self.stop_stream()
         self.release_input()
+        self.stop_stream()
 
     def resizeEvent(self, event):
         self.restream_timer.start()
@@ -880,6 +881,8 @@ class PhoneView(QWidget):
         self.stop_shooting()
         self.package = self.controller.package if self.controller else None
         self.controls = keymap.load(self.package) if self.package else []
+        # The new layout forgets what the old one held, so that is lifted now
+        self.send_touches(self.engine.release_all())
         self.engine.use(self.controls)
         self.selected = None
         self.update()

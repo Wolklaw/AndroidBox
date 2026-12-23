@@ -1,7 +1,9 @@
 """Small fixes to starting, moving, installing and the Claude tools: python -m unittest discover tests"""
+import base64
 import os
 import sys
 import tempfile
+import threading
 import unittest
 import zipfile
 from pathlib import Path
@@ -12,7 +14,8 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("ANDROIDBOX_HOME", tempfile.mkdtemp(prefix="androidbox-test-"))
 os.environ.setdefault("LOCALAPPDATA", tempfile.mkdtemp(prefix="androidbox-local-"))
 
-from androidbox import claude, emulator, installer, instances, native, paths, relocate  # noqa: E402
+from androidbox import claude, emulator, installer, instances, macros, mirror, native, paths, relocate  # noqa: E402
+from androidbox.proto import emulator_controller_pb2 as pb  # noqa: E402
 
 
 def folder(test):
@@ -188,6 +191,129 @@ class PoppedOut(unittest.TestCase):
                 getattr(main, name).assert_called_once_with(controller, *arguments)
             popout.set_automation(controller, keep_running="x")
         main.set_automation.assert_called_once_with(controller, keep_running="x")
+
+
+class Recording(unittest.TestCase):
+    def test_frames_close_together_do_not_lose_the_recording(self):
+        file = folder(self) / "clip.mp4"
+        recorder = mirror.StreamRecorder(file)
+        # Frames a shade over 1/30 s apart, as a 60 fps phone's arrive: two of these round to the same tick
+        now = [0.0]
+        with mock.patch.object(mirror.time, "monotonic", lambda: now[0]):
+            for moment in (0.0, 0.0501, 0.0835, 0.12, 0.16):
+                now[0] = 100 + moment
+                recorder.add(mirror.av.VideoFrame(64, 32, "yuv420p"))
+        self.assertTrue(recorder.finish())
+        self.assertEqual(recorder.written, 5)
+
+    def test_a_stream_restart_keeps_the_recording_going(self):
+        from androidbox.ui import controller
+        application()
+        recorder = object()
+        old, new = mock.Mock(recorder=recorder), mock.Mock(recorder=None)
+        machine = mock.Mock(bridge=old, instance=mock.Mock(real=True))
+        machine.attach.side_effect = lambda *args: setattr(machine, "bridge", new)
+        machine.detach.side_effect = lambda: self.assertIsNone(old.recorder)
+        controller.Controller.remirror(machine)
+        self.assertIs(new.recorder, recorder)
+
+    def test_a_separate_screens_recording_is_saved_once_the_screen_has_gone(self):
+        root = folder(self)
+        patched(self, paths, "DATA", root)
+        phone = mirror.RealPhone(instances.Instance(id="phone", name="Pixel", slot=0, device="ABC"))
+        screen = mock.Mock(recorder=None)
+        screen.start_recording.side_effect = lambda file: setattr(screen, "recorder", mock.Mock())
+        with mock.patch.dict(mirror.SCREENS, {"ABC": screen}):
+            phone.start_recording()
+        screen.start_recording.assert_called_once()
+        phone.stream_recorder.finish()
+        phone.recording.write_bytes(b"video")
+        with mock.patch.object(phone.stream_recorder, "finish", return_value=True), \
+                mock.patch.object(phone, "pull") as pull:
+            self.assertTrue(phone.stop_recording(root / "saved.mp4"))
+        pull.assert_not_called()
+        self.assertTrue((root / "saved.mp4").exists())
+
+    def test_turning_off_waits_for_the_recording_to_be_saved(self):
+        from androidbox.ui import controller
+        application()
+        machine = mock.Mock(launching=False, stopping=False, state="on", recording_video=True, epoch=0)
+        order = []
+        machine.stop_video.side_effect = lambda then: order.append("saving") or order.append(then)
+        with mock.patch.object(controller, "background", lambda work, *rest: order.append("stopping")):
+            controller.Controller.stop(machine)
+            self.assertEqual(order[0], "saving")
+            self.assertNotIn("stopping", order)
+            order[1]()
+        self.assertEqual(order[-1], "stopping")
+
+
+class Macros(unittest.TestCase):
+    def test_the_macro_that_was_replaced_does_not_forget_the_new_one(self):
+        from androidbox.ui import controller
+        application()
+        machine = mock.Mock(player=None, playing=None, play_number=0,
+                            instance=instances.Instance(id="box", name="A", slot=0))
+        finished = []
+
+        def player(bridge, macro, loops, on_done, on_note):
+            finished.append(on_done)
+            return macro["name"]
+
+        with mock.patch.object(controller.macros, "Player", player), \
+                mock.patch.object(controller, "on_main_thread", lambda callback: callback()):
+            machine.macro_done = lambda number: controller.Controller.macro_done(machine, number)
+            controller.Controller.play_macro(machine, {"name": "first"})
+            controller.Controller.play_macro(machine, {"name": "second"})
+            finished[0]()
+            self.assertEqual((machine.player, machine.playing), ("second", "second"))
+            finished[1]()
+        self.assertEqual((machine.player, machine.playing), (None, None))
+
+    def test_stopping_mid_touch_lifts_the_finger_and_the_key(self):
+        down = pb.InputEvent(touch_event=pb.TouchEvent(touches=[pb.Touch(x=5, y=6, identifier=3, pressure=1)]))
+        key = pb.InputEvent(key_event=pb.KeyboardEvent(key="w", eventType=pb.KeyboardEvent.keydown))
+        sent, played = [], threading.Event()
+
+        def replay(payload):
+            event = pb.InputEvent()
+            event.ParseFromString(payload)
+            sent.append(event)
+            if len(sent) == 2:
+                played.set()
+
+        done = threading.Event()
+        events = [[0.0, base64.b64encode(down.SerializeToString()).decode()],
+                  [0.0, base64.b64encode(key.SerializeToString()).decode()],
+                  [30.0, base64.b64encode(down.SerializeToString()).decode()]]
+        player = macros.Player(mock.Mock(replay=replay), {"events": events}, on_done=done.set)
+        self.assertTrue(played.wait(5))
+        player.stop()
+        self.assertTrue(done.wait(5))
+        lifted = sent[2].touch_event.touches[0]
+        self.assertEqual((lifted.identifier, lifted.pressure), (3, 0))
+        self.assertEqual((sent[3].key_event.key, sent[3].key_event.eventType), ("w", pb.KeyboardEvent.keyup))
+
+
+class HeldControls(unittest.TestCase):
+    def test_releases_are_sent_before_the_view_lets_go_of_the_phone(self):
+        from androidbox.ui.phone import PhoneView
+        application()
+        for leave in (lambda view: PhoneView.show_controller(view, None), PhoneView.hideEvent):
+            view = mock.Mock(controller=None)
+            order = []
+            view.release_input.side_effect = lambda: order.append("release")
+            view.stop_stream.side_effect = lambda: order.append("let go")
+            leave(view) if leave is not PhoneView.hideEvent else leave(view, None)
+            self.assertEqual(order, ["release", "let go"])
+
+    def test_a_game_change_lifts_what_was_held(self):
+        from androidbox.ui.phone import PhoneView
+        application()
+        view = mock.Mock(controller=None)
+        view.engine.release_all.return_value = ["touch up"]
+        PhoneView.load_controls(view)
+        view.send_touches.assert_called_once_with(["touch up"])
 
 
 if __name__ == "__main__":
