@@ -1,6 +1,7 @@
 """Small fixes to starting, moving, installing and the Claude tools: python -m unittest discover tests"""
 import base64
 import os
+import random
 import sys
 import tempfile
 import threading
@@ -14,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("ANDROIDBOX_HOME", tempfile.mkdtemp(prefix="androidbox-test-"))
 os.environ.setdefault("LOCALAPPDATA", tempfile.mkdtemp(prefix="androidbox-local-"))
 
-from androidbox import claude, emulator, installer, instances, macros, mirror, native, paths, relocate  # noqa: E402
+from androidbox import claude, emulator, installer, instances, macros, mirror, native, paths, relocate, vision  # noqa: E402
 from androidbox.proto import emulator_controller_pb2 as pb  # noqa: E402
 
 
@@ -175,6 +176,86 @@ class Pages(unittest.TestCase):
             phone.state = "booting"
             page.catch_up()
             rebuilt.assert_called_once_with()
+
+
+def plain_find(frame, width, height, picture, tolerance):
+    """The search written the obvious way, one position at a time, to hold the quick one to"""
+    pixels, across, down = picture
+    depth = vision.depth_of(frame, width, height)
+    step = max(1, int(((across * down) / vision.PICTURE_POINTS) ** 0.5))
+    points = [(dx, dy) for dy in range(step // 2, down, step) for dx in range(step // 2, across, step)]
+    total = 255 * 3 * len(points)
+
+    def cost(x, y):
+        return sum(abs(frame[((y + dy) * width + x + dx) * depth + channel] - pixels[(dy * across + dx) * 3 + channel])
+                   for dx, dy in points for channel in range(3))
+
+    best, found = min(1.0, tolerance + vision.COARSE_SLACK) * total, None
+    for y in range(0, height - down + 1, 2):
+        for x in range(0, width - across + 1, 2):
+            if cost(x, y) <= best:
+                best, found = cost(x, y), (x, y)
+    if not found:
+        return None
+    for y in range(max(0, found[1] - 1), min(height - down, found[1] + 1) + 1):
+        for x in range(max(0, found[0] - 1), min(width - across, found[0] + 1) + 1):
+            if cost(x, y) <= best:
+                best, found = cost(x, y), (x, y)
+    return (found[0], found[1], best / total) if best / total <= tolerance else None
+
+
+class FindingAPicture(unittest.TestCase):
+    def test_it_finds_what_the_plain_search_finds(self):
+        choose = random.Random(7)
+        for case in range(60):
+            width, height, depth = choose.randint(20, 61), choose.randint(20, 61), choose.choice((3, 4))
+            # Few colours in some frames, so that many positions score the same
+            colours = (0, 255) if case % 3 == 0 else range(256)
+            frame = bytes(choose.choice(colours) for _ in range(width * height * depth))
+            across, down = choose.randint(1, width), choose.randint(1, height)
+            left, top = choose.choice((0, width - across)), choose.randint(0, height - down)
+            picture = vision.crop(frame, width, height,
+                                  (left / width, top / height, across / width, down / height))
+            if case % 4 == 0:
+                picture = (bytes(choose.randrange(256) for _ in picture[0]), *picture[1:])
+            tolerance = choose.choice((0.0, 0.08, 0.3, 1.0))
+            self.assertEqual(vision.find(frame, width, height, picture, tolerance),
+                             plain_find(frame, width, height, picture, tolerance), case)
+
+
+class RemotePictures(unittest.TestCase):
+    def setUp(self):
+        application()
+        from androidbox.ui import remote as play
+        self.play = play
+        self.feed = play.Feed(mock.Mock())
+        self.sent = []
+        self.feed.frames.publish = lambda jpeg, rotation: self.sent.append(jpeg)
+        patched(self, play, "encode", lambda data, *rest: data)
+
+    def test_thirty_a_second_are_sent_from_a_sixty_frame_screen(self):
+        now = [100.0]
+        with mock.patch.object(self.play.time, "monotonic", lambda: now[0]), \
+                mock.patch.object(self.play.threading, "Timer"):
+            for number in range(120):
+                # Never quite on time, as frames from a phone aren't
+                now[0] = 100 + number / 60 + (0.001 if number % 2 else -0.001)
+                self.feed.receive(number, 1, 1, 0, 3)
+        self.assertGreaterEqual(len(self.sent), 59)
+        self.assertLessEqual(len(self.sent), 61)
+
+    def test_the_last_picture_is_sent_even_if_it_came_too_soon(self):
+        arrived = threading.Event()
+        self.feed.frames.publish = lambda jpeg, rotation: (self.sent.append(jpeg),
+                                                           len(self.sent) == 2 and arrived.set())
+        self.feed.receive("first", 1, 1, 0, 3)
+        self.feed.receive("last", 1, 1, 0, 3)
+        self.assertTrue(arrived.wait(2))
+        self.assertEqual(self.sent, ["first", "last"])
+
+    def test_remote_play_does_not_wait_on_the_network_to_answer(self):
+        from androidbox import remote as server
+        self.assertTrue(server.Handler.disable_nagle_algorithm)
 
 
 class LongLists(unittest.TestCase):

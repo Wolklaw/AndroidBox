@@ -776,15 +776,15 @@ class PhoneBridge:
         return stop
 
     def show(self, frame):
+        on_frame, wanted, target = self.on_frame, self.wanted, self.target
+        if on_frame and not (wanted and not wanted()):
+            # The phone view draws a frame at the size it arrives, the way the emulator sends it: fitted to the view
+            fitted = fit(frame.width, frame.height, *target) if target else (frame.width, frame.height)
+            on_frame(*rgb_frame(frame, *fitted), 0, 3)
+        # After the window's, which a second viewer's picture being encoded would otherwise hold up
         extra = self.extra
         if extra:
             extra(*rgb_frame(frame, *fit(frame.width, frame.height, *self.extra_size)), 0, 3)
-        on_frame, wanted, target = self.on_frame, self.wanted, self.target
-        if not on_frame or (wanted and not wanted()):
-            return
-        # The phone view draws a frame at the size it arrives, the way the emulator sends it: fitted to the view
-        fitted = fit(frame.width, frame.height, *target) if target else (frame.width, frame.height)
-        on_frame(*rgb_frame(frame, *fitted), 0, 3)
 
     def sound(self, pcm):
         speaker = self.speaker
