@@ -13,6 +13,7 @@ from .. import VERSION, claude, diagnostics, gamelist, helper, installer, instan
 from .controller import plural, volume_text
 from .inspector import Inspector
 from .phone import PhoneView
+from .tasks import background
 from . import remote, theme
 from .theme import COLORS, ICONS
 from .tools import ToolRail
@@ -967,9 +968,18 @@ class InstancesPage(Page):
                 # The card was rebuilt while this one was waiting to be updated
                 continue
 
+    def cards(self):
+        """Everything the cards and their buttons are made from that a controller can change"""
+        return tuple((controller.state, repr(controller.instance)) for controller in self.host.controllers.values())
+
+    def catch_up(self):
+        if self.cards() != self.shown:
+            self.refresh()
+
     def refresh(self):
         self.clear()
         host = self.host
+        self.shown = self.cards()
         self.intro("Instances", "Run several Androids side by side. Each has its own apps, accounts and settings.")
         running = any(c.state not in ("off", "crashed") for c in host.controllers.values())
         stop_all = button("Stop all", host.stop_all, kind="secondary")
@@ -1247,6 +1257,7 @@ class MacroEditor(Modal):
                          width=700)
         self.controller = controller
         self.name = name
+        self.reading_screen = False
         self.add(row(button("Add a smart step at the start", lambda: self.add_wait(-1), kind="secondary"), None))
         holder = QWidget()
         self.rows = QVBoxLayout(holder)
@@ -1335,13 +1346,23 @@ class MacroEditor(Modal):
 
     def add_wait(self, after):
         bridge = self.ready()
-        if not bridge:
+        if not bridge or self.reading_screen:
+            return
+        # A phone's screenshot comes over adb, which can take seconds on Wi-Fi: not on the window's thread
+        self.reading_screen = True
+        background(bridge.screenshot, lambda png: self.wait_step(bridge, after, png),
+                   lambda _: self.wait_step(bridge, after, b""))
+
+    def wait_step(self, bridge, after, png):
+        self.reading_screen = False
+        try:
+            if not self.isVisible():
+                return
+        except RuntimeError:
+            # The editor was closed while the screen was on its way
             return
         pixmap = QPixmap()
-        try:
-            pixmap.loadFromData(bridge.screenshot())
-        except Exception:
-            pixmap = QPixmap()
+        pixmap.loadFromData(png)
         if pixmap.isNull():
             self.controller.notify.emit("Couldn't read the screen", "bad")
             return
@@ -1582,6 +1603,7 @@ class LibraryPage(Page):
         self.used_for = None
         self.measuring = False
         self.lines = {}
+        self.shown = None
         self.meter = QTimer(self, interval=MEMORY_EVERY, timeout=self.measure)
 
     def showEvent(self, event):
@@ -1615,9 +1637,22 @@ class LibraryPage(Page):
             except RuntimeError:
                 pass
 
+    @staticmethod
+    def contents(controller):
+        """What a controller puts on this page, or None while it is still looking, so that is tried again"""
+        if controller.on and controller.apps is None:
+            return None
+        return (controller, controller.on, tuple(controller.apps or ()), frozenset(controller.running),
+                controller.instance.name, getattr(controller.instance, "api", None))
+
+    def catch_up(self, controller):
+        if self.shown is None or self.contents(controller) != self.shown:
+            self.refresh(controller)
+
     def refresh(self, controller):
         self.clear()
         self.lines = {}
+        self.shown = self.contents(controller)
         host = self.host
         self.intro("Apps and games", f"What's installed on {controller.instance.name}. Open one, give a game its own "
                                      "frame rate, or put a shortcut to it on your desktop.")

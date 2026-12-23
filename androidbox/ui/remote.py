@@ -374,12 +374,13 @@ def controls(window):
             status.setText(play.status())
         except RuntimeError:
             # The page this was made for is gone
-            play.changed.disconnect(refresh)
             return
         link.setEnabled(play.running)
         # A start that failed turned the setting off by itself
         toggle.setChecked(window.prefs["remote_play"])
 
     play.changed.connect(refresh)
+    # The page is rebuilt often: without this every old one stays listening until remote play next changes
+    status.destroyed.connect(lambda: play.changed.disconnect(refresh))
     refresh()
     return row(status, link, toggle, spacing=12)

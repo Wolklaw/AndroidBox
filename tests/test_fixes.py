@@ -134,5 +134,61 @@ class ClaudeTools(unittest.TestCase):
             self.assertEqual([item["serial"] for item in helper["instances"]()], ["10.0.0.2:5555", "emulator-5580"])
 
 
+def application():
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+class Pages(unittest.TestCase):
+    """A controller says it changed for things a page doesn't show, such as a volume read or a helper lookup.
+    Rebuilding the page then stalls the window, and closes a menu open on it"""
+
+    def setUp(self):
+        self.app = application()
+
+    def test_the_apps_page_is_only_rebuilt_when_what_it_shows_changed(self):
+        from androidbox.ui import pages
+        host = mock.Mock(page="library", prefs={"game_list": False})
+        page = pages.LibraryPage(host)
+        controller = mock.Mock(on=True, apps=["com.example.one"], running=set(),
+                               instance=instances.Instance(id="box", name="A", slot=0))
+        page.refresh(controller)
+        with mock.patch.object(page, "refresh", wraps=page.refresh) as rebuilt:
+            page.catch_up(controller)
+            rebuilt.assert_not_called()
+            controller.running = {"com.example.one"}
+            page.catch_up(controller)
+            rebuilt.assert_called_once_with(controller)
+
+    def test_the_instances_page_is_only_rebuilt_when_a_card_would_differ(self):
+        from androidbox.ui import pages
+        phone = mock.Mock(state="on", instance=instances.Instance(id="phone", name="Pixel", slot=0, device="a:1"))
+        page = pages.InstancesPage(mock.Mock(controllers={"phone": phone}))
+        page.shown = page.cards()
+        with mock.patch.object(page, "refresh") as rebuilt:
+            page.catch_up()
+            rebuilt.assert_not_called()
+            phone.state = "booting"
+            page.catch_up()
+            rebuilt.assert_called_once_with()
+
+
+class PoppedOut(unittest.TestCase):
+    def test_its_side_panel_and_diagnostics_buttons_reach_the_window(self):
+        application()
+        from androidbox.ui.popout import PopoutWindow
+        main, controller = mock.Mock(), mock.Mock()
+        popout = PopoutWindow.__new__(PopoutWindow)
+        popout.main = main
+        with mock.patch.object(popout, "refresh_tools", create=True):
+            for name, arguments in (("save_snapshot", ()), ("load_snapshot", ("s",)), ("delete_snapshot", ("s",)),
+                                    ("set_time", ("start_at", "08:00")), ("collect_diagnostics", ())):
+                getattr(popout, name)(controller, *arguments)
+                getattr(main, name).assert_called_once_with(controller, *arguments)
+            popout.set_automation(controller, keep_running="x")
+        main.set_automation.assert_called_once_with(controller, keep_running="x")
+
+
 if __name__ == "__main__":
     unittest.main()

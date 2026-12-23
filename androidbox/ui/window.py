@@ -535,12 +535,14 @@ class MainWindow(QMainWindow, ScreenActions):
         if popout:
             popout.refresh()
         if self.page == "instances":
-            self.pages["instances"].refresh()
+            self.pages["instances"].catch_up()
             self.update_header()
         if controller is self.active():
             self.update_power()
             self.update_header()
-            if self.page in ("screen", "settings", "macros", "controls", "library"):
+            if self.page == "library":
+                self.pages["library"].catch_up(controller)
+            elif self.page in ("screen", "settings", "macros", "controls"):
                 self.show_page(self.page)
         self.update_live()
         self.update_mirrors()
