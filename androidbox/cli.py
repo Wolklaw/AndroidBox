@@ -628,7 +628,7 @@ def write_report(folder, instance, macro, runs):
     summary = {"instance": instance.name, "android": instance.android, "macro": macro["name"],
                "finished": time.strftime("%Y-%m-%d %H:%M:%S"), "runs": runs,
                "crashed_runs": sum(1 for run in runs if run["crashes"]), "androidbox": VERSION}
-    (folder / "report.json").write_text(json.dumps(summary, indent=2))
+    (folder / "report.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     cards = []
     for run in runs:
         crashes = "".join(f"<pre>{html.escape(line)}</pre>" for line in run["crashes"])

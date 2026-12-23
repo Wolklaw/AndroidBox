@@ -402,7 +402,7 @@ def number(values, key, default):
 def marker_folder(marker):
     # The marker's own "path=" line is the source of truth: a custom-storage instance's data
     # doesn't sit next to its marker, the way the default folder always does
-    for line in marker.read_text().splitlines():
+    for line in marker.read_text(encoding="utf-8", errors="replace").splitlines():
         key, _, value = line.partition("=")
         if key.strip() == "path" and value.strip():
             return Path(value.strip())
@@ -419,7 +419,8 @@ def recover(instances):
         config = folder / "config.ini"
         if not config.exists():
             continue
-        values = dict(line.split("=", 1) for line in config.read_text().splitlines() if "=" in line)
+        values = dict(line.split("=", 1) for line in config.read_text(encoding="utf-8", errors="replace").splitlines()
+                      if "=" in line)
         name = values.get("avd.ini.displayname", "Android").strip() or "Android"
         if any(instance.name == name for instance in instances):
             name = f"{name} (recovered)"
@@ -611,12 +612,12 @@ def write_avd(instance):
         "avd.ini.encoding=UTF-8\n"
         f"path={instance.folder}\n"
         f"path.rel=avd{SEP}{instance.id}.avd\n"
-        f"target=android-{instance.api}\n"
-    )
+        f"target=android-{instance.api}\n",
+        encoding="utf-8")
     config_path = instance.folder / "config.ini"
     config = {}
     if config_path.exists():
-        for line in config_path.read_text().splitlines():
+        for line in config_path.read_text(encoding="utf-8", errors="replace").splitlines():
             key, _, value = line.partition("=")
             if key:
                 config[key.strip()] = value.strip()
@@ -650,5 +651,5 @@ def write_avd(instance):
         "hw.initialOrientation": "portrait" if instance.height >= instance.width else "landscape",
         "skin.name": f"{instance.width}x{instance.height}",
     })
-    config_path.write_text("".join(f"{key}={value}\n" for key, value in config.items()))
+    config_path.write_text("".join(f"{key}={value}\n" for key, value in config.items()), encoding="utf-8")
     return before != {key: value for key, value in config.items() if key != "avd.ini.displayname"}

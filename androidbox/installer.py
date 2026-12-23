@@ -182,7 +182,11 @@ def install(packages, progress, force=False):
         extract(archive, paths.SDK / package.folder,
                 lambda done, total: progress(package, done, total, "unpack"))
         archive.unlink()
-    shutil.rmtree(paths.DOWNLOADS, ignore_errors=True)
+    # What earlier downloads left goes too. Not the folders: a downloaded app update waits in one to be installed
+    for left in paths.DOWNLOADS.iterdir():
+        if left.is_file():
+            with contextlib.suppress(OSError):
+                left.unlink()
 
 
 def normalize_mirror(text):
