@@ -62,6 +62,30 @@ def process_alive(pid):
         return True
 
 
+def program_name(pid):
+    """The file name of the program a process runs, or None when it can't be looked into"""
+    if WINDOWS:
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return None
+        path, size = ctypes.create_unicode_buffer(1024), ctypes.c_ulong(1024)
+        found = ctypes.windll.kernel32.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size))
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return os.path.basename(path.value) if found else None
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as file:
+            program = file.read().split(b"\0")[0]
+    except OSError:
+        return None
+    return os.path.basename(os.fsdecode(program)) or None
+
+
+def is_emulator(pid):
+    """False only when the process is surely something else, such as a program given a dead emulator's id"""
+    name = program_name(pid)
+    return name is None or any(part in name.lower() for part in ("qemu", "emulator"))
+
+
 def kill_tree(pid):
     """Ends a process and the ones it started"""
     if WINDOWS:

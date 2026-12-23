@@ -193,7 +193,7 @@ class Emulator:
         # A previous emulator still winding down makes the new one quit with "Running multiple emulators with
         # the same AVD", so give it a moment, end it if it won't go, and clear the lock a dead one left behind
         pid = self.qemu_pid()
-        if pid and process_alive(pid):
+        if pid and process_alive(pid) and native.is_emulator(pid):
             deadline = time.monotonic() + 10
             while process_alive(pid) and time.monotonic() < deadline:
                 time.sleep(0.2)
@@ -224,7 +224,7 @@ class Emulator:
         if not self.lock.exists():
             return False
         pid = self.qemu_pid()
-        return pid is None or process_alive(pid)
+        return pid is None or process_alive(pid) and native.is_emulator(pid)
 
     def fully_stopped(self):
         return not self.running() and not self.locked()
@@ -312,7 +312,7 @@ class Emulator:
         # Not force_stop: that name belongs to the method below that ends one app inside Android
         pids = [self.process.pid] if self.process else []
         pid = self.qemu_pid()
-        if pid:
+        if pid and native.is_emulator(pid):
             pids.append(pid)
         for pid in pids:
             native.kill_tree(pid)
@@ -384,7 +384,9 @@ class Emulator:
             for obb in Path(folder).rglob("*.obb"):
                 target = f"/sdcard/Android/obb/{obb.parent.name}/{obb.name}"
                 self.adb("shell", f"mkdir -p /sdcard/Android/obb/{obb.parent.name}")
-                self.adb("push", str(obb), target, timeout=1800)
+                code, output = self.adb("push", str(obb), target, timeout=1800)
+                if code != 0:
+                    return False, f"The app installed, but its game data didn't copy: {last_line(output)}"
         return True, ""
 
     def remote_size(self, target):
