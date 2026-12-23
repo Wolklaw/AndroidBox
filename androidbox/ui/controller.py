@@ -9,7 +9,6 @@ from PySide6.QtCore import QObject, QStandardPaths, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QPixmap
 
 from .. import emulator, helper, installer, instances, macros, mirror, native, paths, profiles, system
-from ..bridge import Bridge
 from . import tasks
 from .tasks import background, on_main_thread
 
@@ -284,6 +283,8 @@ class Controller(QObject):
                                              bring=bring)
             self.bridge.on_volume = lambda level: on_main_thread(lambda: self.pc_volume_changed(level))
         else:
+            # gRPC takes a while to load, and isn't needed until an emulator is up
+            from ..bridge import Bridge
             self.bridge = Bridge(self.instance.grpc_port, token,
                                  frames=paths.FRAMES / f"androidbox-{self.instance.id}.frame")
         self.skip_clip = True

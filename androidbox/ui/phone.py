@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPain
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QWidget
 
 from .. import emulator, gamepad, helper, installer, keymap, macros
-from ..bridge import KEYDOWN, KEYUP
+from ..proto import emulator_controller_pb2 as pb
 from .theme import COLORS
 from .widgets import button, styled, text_font
 
@@ -71,6 +71,7 @@ PAD_KEYS = {
     "Pad Up": "ArrowUp", "Pad Down": "ArrowDown", "Pad Left": "ArrowLeft", "Pad Right": "ArrowRight",
 }
 
+KEYDOWN, KEYUP = pb.KeyboardEvent.keydown, pb.KeyboardEvent.keyup
 # Real gamepad buttons (BUTTON_A and friends) for the legacy OUYA/GameStick image, as the scancodes its
 # key layout is given (see emulator.PAD_SCANCODES); the modern images it otherwise runs don't take them,
 # so there every pad button keeps acting like a remote (Pad A opens, Pad B goes back) instead

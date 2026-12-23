@@ -23,10 +23,19 @@ import time
 import urllib.request
 import warnings
 
-import av
-
-from . import emulator, native, paths
+from . import emulator, gamepad, native, paths
 from .proto import emulator_controller_pb2 as pb
+
+class LoadedWhenUsed:
+    """PyAV takes a while to load, and only a phone's stream needs it, so it waits until something asks"""
+
+    def __getattr__(self, name):
+        global av
+        import av
+        return getattr(av, name)
+
+
+av = LoadedWhenUsed()
 
 SERVER_VERSION = "5.0.1"
 SERVER_URL = f"https://github.com/Genymobile/scrcpy/releases/download/v{SERVER_VERSION}/scrcpy-server-v{SERVER_VERSION}"
@@ -246,7 +255,7 @@ def adb_command(serial, *args):
 class Speaker:
     """Plays the phone's sound on the PC through SDL, which Androidbox already brings for gamepads"""
 
-    lock = threading.Lock()
+    lock = gamepad.SDL_LOCK
 
     def __init__(self):
         with warnings.catch_warnings():

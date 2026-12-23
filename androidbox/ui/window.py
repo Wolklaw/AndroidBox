@@ -446,7 +446,9 @@ class MainWindow(QMainWindow, ScreenActions):
         self.page = name
         self.listen_for_konami(name == "instances")
         page = self.pages[name]
-        if name in GLOBAL_PAGES:
+        if name == "library":
+            page.visit(controller)
+        elif name in GLOBAL_PAGES:
             page.refresh()
         elif name == "screen":
             page.refresh(controller, controller.instance.id in self.popouts)

@@ -177,6 +177,43 @@ class Pages(unittest.TestCase):
             rebuilt.assert_called_once_with()
 
 
+class LongLists(unittest.TestCase):
+    def setUp(self):
+        self.app = application()
+        from androidbox.ui import pages
+        self.pages = pages
+        host = mock.Mock(page="library", prefs={"game_list": False})
+        self.page = pages.LibraryPage(host)
+        self.addCleanup(self.page.deleteLater)
+        self.apps = [f"com.example.app{number:03}" for number in range(60)]
+        self.controller = mock.Mock(on=True, apps=self.apps, running=set(),
+                                    instance=instances.Instance(id="box", name="A", slot=0))
+
+    def test_the_apps_arrive_in_turns_and_all_of_them_arrive(self):
+        self.page.refresh(self.controller)
+        self.assertEqual(len(self.page.lines), self.pages.FIRST_ROWS)
+        for _ in range(20):
+            self.app.processEvents()
+        self.assertEqual(len(self.page.lines), 60)
+
+    def test_coming_back_keeps_the_page_until_something_on_it_changed(self):
+        self.page.visit(self.controller)
+        with mock.patch.object(self.page, "refresh", wraps=self.page.refresh) as rebuilt:
+            self.page.visit(self.controller)
+            rebuilt.assert_not_called()
+            self.page.host.prefs = {"game_list": False, "theme": "other"}
+            self.page.visit(self.controller)
+            rebuilt.assert_called_once()
+
+    def test_a_build_replaced_half_way_adds_nothing_more(self):
+        self.page.refresh(self.controller)
+        self.controller.apps = self.apps[:3]
+        self.page.refresh(self.controller)
+        for _ in range(20):
+            self.app.processEvents()
+        self.assertEqual(len(self.page.lines), 3)
+
+
 class PoppedOut(unittest.TestCase):
     def test_its_side_panel_and_diagnostics_buttons_reach_the_window(self):
         application()
