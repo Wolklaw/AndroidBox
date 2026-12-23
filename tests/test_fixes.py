@@ -31,6 +31,20 @@ def patched(test, owner, name, value):
     test.addCleanup(patch.stop)
 
 
+class FreshPC(unittest.TestCase):
+    def test_starting_makes_the_folder_the_emulator_cannot_do_without(self):
+        # With no %USERPROFILE%\.android the emulator retries a lock file in it for ever and never boots
+        home = folder(self)
+        patched(self, paths, "LOGS", home / "logs")
+        machine = emulator.Emulator(instances.Instance(id="box", name="A", slot=0, storage_path=str(home)))
+        with mock.patch.object(emulator.Path, "home", return_value=home), \
+                mock.patch.object(instances, "write_avd", return_value=False), \
+                mock.patch.object(emulator.Emulator, "wait_for_previous_run"), \
+                mock.patch.object(emulator.subprocess, "Popen"):
+            machine.start()
+        self.assertTrue((home / ".android").is_dir())
+
+
 class StaleLock(unittest.TestCase):
     """A lock left by a crash holds a process id that another program may have been given since"""
 

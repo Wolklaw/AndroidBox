@@ -110,6 +110,9 @@ class Emulator:
 
     def start(self, wipe=False, fresh=False):
         fresh = instances.write_avd(self.instance) or fresh
+        # The emulator keeps a lock file in ~/.android even though ANDROID_USER_HOME points elsewhere. On a PC
+        # that never had Android tools the folder isn't there, and it retries for ever instead of booting
+        (Path.home() / ".android").mkdir(exist_ok=True)
         # The emulator leaves dynamic GLES off by default, which caps Android 11 at OpenGL ES 2.0 and
         # makes the Play Store hide every game that needs ES 3, BitLife among them
         args = [str(installer.emulator_exe(self.instance.api)), "-avd", self.instance.id,
