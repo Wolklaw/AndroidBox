@@ -378,15 +378,23 @@ class Session:
             self.launch()
         except OSError:
             if not self.audio or self.closed:
+                # Nothing that did start stays behind
+                self.release()
                 raise
             self.note("the server stopped with sound on; trying again without it")
-            self.close()
-            self.closed = False
+            self.release()
             self.video = self.sound = self.control = self.server = self.port = None
             self.audio = False
             self.scid = random.randrange(1, 0x7fffffff)
-            self.launch()
+            try:
+                self.launch()
+            except OSError:
+                self.release()
+                raise
             NO_AUDIO.add(self.serial)
+        # close() may have run while the server was still starting, before there was anything for it to stop
+        if self.closed:
+            self.release()
 
     def launch(self):
         local = fetch_server()
@@ -542,6 +550,11 @@ class Session:
 
     def close(self):
         self.closed = True
+        self.release()
+
+    def release(self):
+        """Stops the server and lets go of its sockets and port, without ending the session: start() does this to
+        try again, and mustn't take back a close() that arrives while it does"""
         for connection in (self.video, self.sound, self.control):
             if connection:
                 with contextlib.suppress(OSError):

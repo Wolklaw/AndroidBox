@@ -105,6 +105,43 @@ class Reading(unittest.TestCase):
         for got, wanted in zip(data[:3], (200, 40, 90)):
             self.assertAlmostEqual(got, wanted, delta=6)
 
+    def test_closing_while_the_server_starts_still_stops_it(self):
+        for fails in (False, True):
+            session = mirror.Session("serial")
+            server = mock.Mock()
+            server.poll.return_value = None
+
+            def launch():
+                # The window moved on while the server was being copied to the phone
+                session.close()
+                session.server, session.port = server, 1234
+                if fails:
+                    raise OSError("closed")
+
+            session.launch = launch
+            with mock.patch.object(session, "adb") as adb:
+                if fails:
+                    self.assertRaises(OSError, session.start)
+                else:
+                    session.start()
+            server.terminate.assert_called_once_with()
+            adb.assert_any_call("forward", "--remove", "tcp:1234", timeout=5)
+
+    def test_closing_while_a_failed_start_is_cleared_up_is_not_forgotten(self):
+        session = mirror.Session("slow", audio=True)
+        tried = []
+
+        def launch():
+            tried.append(session.audio)
+            if session.audio:
+                raise OSError("crashed")
+
+        session.launch = launch
+        with mock.patch.object(session, "release", side_effect=lambda: setattr(session, "closed", True)):
+            session.start()
+        mirror.NO_AUDIO.discard("slow")
+        self.assertTrue(session.closed)
+
     def test_server_crashing_on_sound_starts_again_without_it(self):
         session = mirror.Session("crashy", audio=True)
         tried = []
