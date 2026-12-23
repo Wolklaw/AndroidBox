@@ -248,6 +248,17 @@ class Recording(unittest.TestCase):
         self.assertEqual(order[-1], "stopping")
 
 
+class Thumbnail(unittest.TestCase):
+    def test_a_phones_thumbnail_keeps_its_shape(self):
+        application()
+        from PySide6.QtGui import QImage
+        bridge = mirror.PhoneBridge.__new__(mirror.PhoneBridge)
+        bridge.latest = mirror.av.VideoFrame(862, 1920, "yuv420p")
+        image = QImage()
+        self.assertTrue(image.loadFromData(bridge.thumbnail(132, 294)))
+        self.assertEqual((image.width(), image.height()), (132, 294))
+
+
 class Macros(unittest.TestCase):
     def test_the_macro_that_was_replaced_does_not_forget_the_new_one(self):
         from androidbox.ui import controller

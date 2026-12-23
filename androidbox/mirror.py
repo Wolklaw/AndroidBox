@@ -961,9 +961,17 @@ class PhoneBridge:
 
     def thumbnail(self, width, height):
         from PySide6.QtCore import QBuffer, QIODevice
+        from PySide6.QtGui import QImage
+        latest = self.latest
+        if latest is None:
+            image = self.scaled(width, height)
+        else:
+            # Converted straight to this size: going through a full size picture costs some twenty times as much
+            data, out_width, out_height = rgb_frame(latest, *fit(latest.width, latest.height, width, height))
+            image = QImage(data, out_width, out_height, out_width * 3, QImage.Format.Format_RGB888)
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        self.scaled(width, height).save(buffer, "PNG")
+        image.save(buffer, "PNG")
         return bytes(buffer.data())
 
     def pixels(self, width, height):
