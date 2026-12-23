@@ -162,6 +162,22 @@ def read_exact(stream, size):
     return bytes(data)
 
 
+# What scrcpy puts ahead of every video and sound packet: its time and flags, then its length (Streamer.java). The
+# flag marks the video's settings, which arrive as a packet of their own ahead of the picture they belong to
+PACKET_HEADER = struct.Struct(">QI")
+CONFIG_PACKET = 1 << 62
+
+
+def read_packet(stream):
+    """(is_config, data) for the next packet on the video or sound socket, or None once it closed"""
+    head = read_exact(stream, PACKET_HEADER.size)
+    if head is None:
+        return None
+    flags, size = PACKET_HEADER.unpack(head)
+    data = read_exact(stream, size)
+    return None if data is None else (bool(flags & CONFIG_PACKET), data)
+
+
 def read_device_message(stream):
     """(kind, value) for one message the phone sent on the control socket, or None once it closed"""
     head = read_exact(stream, 1)
@@ -200,10 +216,13 @@ CONVERT_THREADS = min(4, os.cpu_count() or 1)
 
 
 def rgb_frame(frame, width=None, height=None):
-    """A decoded frame as packed RGB rows, resized to width by height on the way if they're given: ffmpeg converts
-    and resizes in one pass, which costs less than converting at full size and resizing after"""
+    """A decoded frame as packed RGB rows, resized to width by height on the way if they're given"""
+    # Resized while still YUV, then converted. ffmpeg doing both in one pass has no fast path for it and costs about
+    # five times as much, which adds up with a few phones at 60 frames a second
+    if width and (width, height) != (frame.width, frame.height):
+        frame = frame.reformat(width=width, height=height, format="yuv420p", interpolation="AREA", threads=1)
     # ffmpeg would spread one picture over every core, which costs about twice the processor time of a few
-    rgb = frame.reformat(width=width, height=height, format="rgb24", interpolation="AREA", threads=CONVERT_THREADS)
+    rgb = frame.reformat(format="rgb24", threads=CONVERT_THREADS)
     plane = rgb.planes[0]
     return packed_rows(plane, plane.line_size, rgb.width, rgb.height), rgb.width, rgb.height
 
@@ -295,7 +314,7 @@ def server_options(scid, audio, screen):
     """The options for scrcpy's server, leaving out every one that already has the value we want (so the command line
     stays short enough for Samsung's encoder). screen is (width, height, density) for a separate screen, or None"""
     options = [f"scid={scid:08x}", "tunnel_forward=true", f"max_size={MAX_SIZE}", f"max_fps={MAX_FPS}",
-               "send_device_meta=false", "send_frame_meta=false", "send_stream_meta=false"]
+               "send_device_meta=false", "send_stream_meta=false"]
     if screen:
         # The screen gets Android's taskbar by default, to open apps on it. Ending the session moves its apps back
         # to the phone's own screen rather than closing them
@@ -452,31 +471,33 @@ class Session:
         decoder = av.CodecContext.create("h264", "r")
         decoder.flags |= av.codec.context.Flags.low_delay
         received = frames = failures = 0
+        settings = b""
         try:
+            # Read by the packet lengths the phone sends, not with ffmpeg's parser, which only knows a picture has
+            # ended once the next one starts
+            stream = self.video.makefile("rb")
             while not self.closed:
-                chunk = self.video.recv(1 << 16)
-                if not chunk:
+                packet = read_packet(stream)
+                if packet is None:
                     break
-                received += len(chunk)
+                is_config, data = packet
+                received += len(data)
+                if is_config:
+                    settings = data
+                    continue
+                data, settings = settings + data, b""
+                # A packet the decoder rejects is skipped, so one bad one doesn't end the picture
                 try:
-                    packets = decoder.parse(chunk)
+                    decoded = decoder.decode(av.Packet(data))
                 except (ValueError, av.error.FFmpegError) as error:
-                    packets = []
                     failures += 1
-                    self.note(f"decoder couldn't parse the stream: {error}", failures)
-                for packet in packets:
-                    # A packet the decoder rejects is skipped, so one bad one doesn't end the picture
-                    try:
-                        decoded = decoder.decode(packet)
-                    except (ValueError, av.error.FFmpegError) as error:
-                        failures += 1
-                        self.note(f"decoder rejected a packet: {error}", failures)
-                        continue
-                    for frame in decoded:
-                        if not frames:
-                            self.note(f"first frame {frame.width}x{frame.height}", 1)
-                        frames += 1
-                        on_frame(frame)
+                    self.note(f"decoder rejected a packet: {error}", failures)
+                    continue
+                for frame in decoded:
+                    if not frames:
+                        self.note(f"first frame {frame.width}x{frame.height}", 1)
+                    frames += 1
+                    on_frame(frame)
         except OSError:
             pass
         finally:
@@ -495,11 +516,12 @@ class Session:
         phone too old to share its sound (before Android 11) closes this socket straight away"""
         rest = b""
         try:
+            stream = self.sound.makefile("rb")
             while not self.closed:
-                chunk = self.sound.recv(1 << 14)
-                if not chunk:
+                packet = read_packet(stream)
+                if packet is None:
                     break
-                chunk = rest + chunk
+                chunk = rest + packet[1]
                 whole = len(chunk) - len(chunk) % AUDIO_FRAME
                 rest = chunk[whole:]
                 if whole:

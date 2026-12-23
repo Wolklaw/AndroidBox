@@ -1,3 +1,4 @@
+import fractions
 import io
 import os
 import struct
@@ -64,11 +65,45 @@ class Reading(unittest.TestCase):
 
     def test_sound_arrives_in_whole_samples(self):
         session = mirror.Session("serial")
-        session.sound = mock.Mock()
-        session.sound.recv.side_effect = [b"\x01\x02\x03", b"\x04\x05\x06\x07\x08\x09", b""]
+        session.sound = socket_sending(packet(b"\x01\x02\x03") + packet(b"\x04\x05\x06\x07\x08\x09"))
         heard = []
         session.play(heard.append)
-        self.assertEqual(heard, [b"\x01\x02\x03\x04\x05\x06\x07\x08"])
+        self.assertEqual(b"".join(heard), b"\x01\x02\x03\x04\x05\x06\x07\x08")
+        self.assertTrue(all(len(piece) % 4 == 0 for piece in heard))
+
+    def test_a_picture_shows_without_waiting_for_the_next_one(self):
+        # The phone sends nothing while its screen is still, so a frame held back for the next one is seen late
+        encoder = mirror.av.CodecContext.create("libx264", "w")
+        encoder.width, encoder.height, encoder.pix_fmt = 64, 32, "yuv420p"
+        encoder.time_base = fractions.Fraction(1, 60)
+        encoder.options = {"tune": "zerolatency"}
+        data = bytes(encoder.encode(mirror.av.VideoFrame(64, 32, "yuv420p"))[0])
+        # The phone sends the stream's settings as a packet of their own, ahead of the first picture
+        picture = data.index(b"\x00\x00\x01\x65") - 1 if b"\x00\x00\x00\x01\x65" in data else data.index(b"\x00\x00\x01\x65")
+        sent = io.BytesIO(packet(data[:picture], config=True) + packet(data[picture:]))
+        session = mirror.Session("serial")
+        session.video = mock.Mock()
+        shown, shown_before_more_arrived = [], []
+
+        def read(size):
+            chunk = sent.read(size)
+            if not chunk:
+                shown_before_more_arrived.append(len(shown))
+            return chunk
+
+        session.video.makefile.return_value.read = read
+        session.video.recv = read
+        session.stream(shown.append)
+        self.assertEqual(shown_before_more_arrived, [1])
+
+    def test_a_resized_picture_keeps_its_colors(self):
+        source = mirror.av.VideoFrame(64, 32, "rgb24")
+        plane = source.planes[0]
+        plane.update((bytes([200, 40, 90]) * 64).ljust(plane.line_size, b"\0") * 32)
+        data, width, height = mirror.rgb_frame(source.reformat(format="yuv420p"), 30, 16)
+        self.assertEqual((width, height), (30, 16))
+        for got, wanted in zip(data[:3], (200, 40, 90)):
+            self.assertAlmostEqual(got, wanted, delta=6)
 
     def test_server_crashing_on_sound_starts_again_without_it(self):
         session = mirror.Session("crashy", audio=True)
@@ -170,9 +205,10 @@ class Reading(unittest.TestCase):
                 options = mirror.server_options(0x7fffffff, audio, screen)
                 self.assertLessEqual(mirror.command_length(options), mirror.COMMAND_LINE_MOST, (audio, screen))
                 # What the phone view relies on in the stream is always asked for
-                for needed in ("tunnel_forward=true", "send_frame_meta=false", "send_device_meta=false",
-                               "send_stream_meta=false"):
+                for needed in ("tunnel_forward=true", "send_device_meta=false", "send_stream_meta=false"):
                     self.assertIn(needed, options)
+                # Each packet's length is what lets a picture be decoded the moment it has arrived
+                self.assertNotIn("send_frame_meta=false", options)
         self.assertIn("audio_codec=raw", mirror.server_options(1, True, None))
         self.assertIn("audio=false", mirror.server_options(1, False, None))
         self.assertIn("stay_awake=true", mirror.server_options(1, False, None))
@@ -181,6 +217,16 @@ class Reading(unittest.TestCase):
     def test_fit(self):
         self.assertEqual(mirror.fit(1080, 2400, 500, 500), (225, 500))
         self.assertEqual(mirror.fit(2400, 1080, 1000, 2000), (1000, 450))
+
+
+def packet(data, config=False):
+    return struct.pack(">QI", 1 << 62 if config else 0, len(data)) + data
+
+
+def socket_sending(data):
+    connection = mock.Mock()
+    connection.makefile.return_value = io.BytesIO(data)
+    return connection
 
 
 def bridge(width=1080, height=2400):
