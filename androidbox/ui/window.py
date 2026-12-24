@@ -242,6 +242,12 @@ class MainWindow(QMainWindow, ScreenActions):
         self.power = button("Start Android", self.toggle_power)
         self.power_area = column(self.status, self.power, spacing=0)
         layout.addWidget(self.power_area)
+        work = button("Find my work", lambda: QDesktopServices.openUrl(QUrl("https://wolklaw.dev")), kind="quiet")
+        work.setToolTip("Opens wolklaw.dev")
+        thank = button("Thank the dev", lambda: QDesktopServices.openUrl(QUrl("https://paypal.me/Wolklaw")),
+                       kind="quiet")
+        thank.setToolTip("Opens PayPal")
+        layout.addWidget(row(None, work, thank, None, margins=(0, 4, 0, 0)))
         return self.sidebar
 
     def build_header(self):
