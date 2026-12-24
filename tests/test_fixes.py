@@ -2,6 +2,7 @@
 import base64
 import os
 import random
+import ssl
 import sys
 import tempfile
 import threading
@@ -32,6 +33,10 @@ def patched(test, owner, name, value):
 
 
 class FreshPC(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "only Windows fetches root certificates on demand")
+    def test_windows_itself_checks_certificates(self):
+        self.assertEqual(ssl.SSLContext.__module__.partition(".")[0], "truststore")
+
     def test_starting_makes_the_folder_the_emulator_cannot_do_without(self):
         # With no %USERPROFILE%\.android the emulator retries a lock file in it for ever and never boots
         home = folder(self)
