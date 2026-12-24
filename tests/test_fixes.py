@@ -480,5 +480,23 @@ class HeldControls(unittest.TestCase):
         view.send_touches.assert_called_once_with(["touch up"])
 
 
+class SidebarLinks(unittest.TestCase):
+    def test_the_sidebar_leads_to_the_developers_work_and_paypal(self):
+        from PySide6.QtWidgets import QApplication, QPushButton
+        from androidbox.ui import window
+
+        app = QApplication.instance() or QApplication([])
+        host = mock.MagicMock()
+        host.prefs = {"game_list": True}
+        sidebar = window.MainWindow.build_sidebar(host)
+        buttons = {button.text(): button for button in sidebar.findChildren(QPushButton)}
+        opened = []
+        with mock.patch.object(window.QDesktopServices, "openUrl", lambda url: opened.append(url.toString())):
+            buttons["Find my work"].click()
+            buttons["Thank the dev"].click()
+        self.assertEqual(opened, ["https://wolklaw.dev", "https://paypal.me/Wolklaw"])
+        self.assertIsNotNone(app)
+
+
 if __name__ == "__main__":
     unittest.main()
