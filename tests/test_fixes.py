@@ -40,9 +40,25 @@ class FreshPC(unittest.TestCase):
         with mock.patch.object(emulator.Path, "home", return_value=home), \
                 mock.patch.object(instances, "write_avd", return_value=False), \
                 mock.patch.object(emulator.Emulator, "wait_for_previous_run"), \
+                mock.patch.object(emulator, "run"), \
                 mock.patch.object(emulator.subprocess, "Popen"):
             machine.start()
         self.assertTrue((home / ".android").is_dir())
+
+    def test_the_adb_key_exists_before_the_emulator_is_launched(self):
+        # The emulator hands Android the key it finds at launch. adb only makes one when it first runs, so on a
+        # new PC Android booted without it and adb stayed unauthorized
+        home = folder(self)
+        patched(self, paths, "LOGS", home / "logs")
+        machine = emulator.Emulator(instances.Instance(id="box", name="A", slot=0, storage_path=str(home)))
+        calls = []
+        with mock.patch.object(emulator.Path, "home", return_value=home), \
+                mock.patch.object(instances, "write_avd", return_value=False), \
+                mock.patch.object(emulator.Emulator, "wait_for_previous_run"), \
+                mock.patch.object(emulator, "run", side_effect=lambda args, *a: calls.append(args[1:2])), \
+                mock.patch.object(emulator.subprocess, "Popen", side_effect=lambda *a, **k: calls.append("launch")):
+            machine.start()
+        self.assertEqual(calls, [["keygen"], "launch"])
 
 
 class StaleLock(unittest.TestCase):
