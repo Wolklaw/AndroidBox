@@ -132,7 +132,8 @@ class Fault(QWidget):
                 self.ticker.stop()
         elif self.frame > 0:
             self.frame -= 1
-            if self.frame % 2 == 0:
+            # Not on the last step: its bands are thrown away below, and each one grabs the whole window
+            if self.frame and self.frame % 2 == 0:
                 self.new_bands()
             if self.frame == 0:
                 self.bands, self.snapshot = [], None

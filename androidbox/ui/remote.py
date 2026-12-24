@@ -46,7 +46,11 @@ class Feed:
         self.viewers = 0
         self.bridge = None
         self.stop = None
-        self.last = 0.0
+        # When the next picture is due, and one that arrived before then, sent when it is
+        self.due = 0.0
+        self.waiting = None
+        self.timer = None
+        self.sending = threading.Lock()
         self.held = set()
 
     def subscribe(self):
@@ -63,12 +67,32 @@ class Feed:
         stop, self.stop, self.bridge = self.stop, None, None
         if stop:
             stop()
+        with self.sending:
+            self.waiting = None
 
     def receive(self, data, width, height, rotation, depth):
-        now = time.monotonic()
-        if now - self.last < FRAME_INTERVAL:
-            return
-        self.last = now
+        with self.sending:
+            self.waiting = (data, width, height, rotation, depth)
+            early = self.due - time.monotonic()
+            # A little early counts as on time: from a 60 frame screen every other one is a hair under 1/30 s on
+            if early <= FRAME_INTERVAL / 4:
+                self.publish()
+            elif not self.timer:
+                # Nothing may follow it once the screen is still, so it can't just be dropped
+                self.timer = threading.Timer(early, self.catch_up)
+                self.timer.daemon = True
+                self.timer.start()
+
+    def catch_up(self):
+        with self.sending:
+            self.timer = None
+            if self.waiting:
+                self.publish()
+
+    def publish(self):
+        data, width, height, rotation, depth = self.waiting
+        self.waiting = None
+        self.due = max(self.due + FRAME_INTERVAL, time.monotonic())
         self.frames.publish(encode(data, width, height, depth), rotation)
 
 
@@ -374,12 +398,13 @@ def controls(window):
             status.setText(play.status())
         except RuntimeError:
             # The page this was made for is gone
-            play.changed.disconnect(refresh)
             return
         link.setEnabled(play.running)
         # A start that failed turned the setting off by itself
         toggle.setChecked(window.prefs["remote_play"])
 
     play.changed.connect(refresh)
+    # The page is rebuilt often: without this every old one stays listening until remote play next changes
+    status.destroyed.connect(lambda: play.changed.disconnect(refresh))
     refresh()
     return row(status, link, toggle, spacing=12)

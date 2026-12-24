@@ -23,10 +23,19 @@ import time
 import urllib.request
 import warnings
 
-import av
-
-from . import emulator, native, paths
+from . import emulator, gamepad, native, paths
 from .proto import emulator_controller_pb2 as pb
+
+class LoadedWhenUsed:
+    """PyAV takes a while to load, and only a phone's stream needs it, so it waits until something asks"""
+
+    def __getattr__(self, name):
+        global av
+        import av
+        return getattr(av, name)
+
+
+av = LoadedWhenUsed()
 
 SERVER_VERSION = "5.0.1"
 SERVER_URL = f"https://github.com/Genymobile/scrcpy/releases/download/v{SERVER_VERSION}/scrcpy-server-v{SERVER_VERSION}"
@@ -162,6 +171,22 @@ def read_exact(stream, size):
     return bytes(data)
 
 
+# What scrcpy puts ahead of every video and sound packet: its time and flags, then its length (Streamer.java). The
+# flag marks the video's settings, which arrive as a packet of their own ahead of the picture they belong to
+PACKET_HEADER = struct.Struct(">QI")
+CONFIG_PACKET = 1 << 62
+
+
+def read_packet(stream):
+    """(is_config, data) for the next packet on the video or sound socket, or None once it closed"""
+    head = read_exact(stream, PACKET_HEADER.size)
+    if head is None:
+        return None
+    flags, size = PACKET_HEADER.unpack(head)
+    data = read_exact(stream, size)
+    return None if data is None else (bool(flags & CONFIG_PACKET), data)
+
+
 def read_device_message(stream):
     """(kind, value) for one message the phone sent on the control socket, or None once it closed"""
     head = read_exact(stream, 1)
@@ -200,10 +225,13 @@ CONVERT_THREADS = min(4, os.cpu_count() or 1)
 
 
 def rgb_frame(frame, width=None, height=None):
-    """A decoded frame as packed RGB rows, resized to width by height on the way if they're given: ffmpeg converts
-    and resizes in one pass, which costs less than converting at full size and resizing after"""
+    """A decoded frame as packed RGB rows, resized to width by height on the way if they're given"""
+    # Resized while still YUV, then converted. ffmpeg doing both in one pass has no fast path for it and costs about
+    # five times as much, which adds up with a few phones at 60 frames a second
+    if width and (width, height) != (frame.width, frame.height):
+        frame = frame.reformat(width=width, height=height, format="yuv420p", interpolation="AREA", threads=1)
     # ffmpeg would spread one picture over every core, which costs about twice the processor time of a few
-    rgb = frame.reformat(width=width, height=height, format="rgb24", interpolation="AREA", threads=CONVERT_THREADS)
+    rgb = frame.reformat(format="rgb24", threads=CONVERT_THREADS)
     plane = rgb.planes[0]
     return packed_rows(plane, plane.line_size, rgb.width, rgb.height), rgb.width, rgb.height
 
@@ -227,7 +255,7 @@ def adb_command(serial, *args):
 class Speaker:
     """Plays the phone's sound on the PC through SDL, which Androidbox already brings for gamepads"""
 
-    lock = threading.Lock()
+    lock = gamepad.SDL_LOCK
 
     def __init__(self):
         with warnings.catch_warnings():
@@ -295,7 +323,7 @@ def server_options(scid, audio, screen):
     """The options for scrcpy's server, leaving out every one that already has the value we want (so the command line
     stays short enough for Samsung's encoder). screen is (width, height, density) for a separate screen, or None"""
     options = [f"scid={scid:08x}", "tunnel_forward=true", f"max_size={MAX_SIZE}", f"max_fps={MAX_FPS}",
-               "send_device_meta=false", "send_frame_meta=false", "send_stream_meta=false"]
+               "send_device_meta=false", "send_stream_meta=false"]
     if screen:
         # The screen gets Android's taskbar by default, to open apps on it. Ending the session moves its apps back
         # to the phone's own screen rather than closing them
@@ -359,15 +387,23 @@ class Session:
             self.launch()
         except OSError:
             if not self.audio or self.closed:
+                # Nothing that did start stays behind
+                self.release()
                 raise
             self.note("the server stopped with sound on; trying again without it")
-            self.close()
-            self.closed = False
+            self.release()
             self.video = self.sound = self.control = self.server = self.port = None
             self.audio = False
             self.scid = random.randrange(1, 0x7fffffff)
-            self.launch()
+            try:
+                self.launch()
+            except OSError:
+                self.release()
+                raise
             NO_AUDIO.add(self.serial)
+        # close() may have run while the server was still starting, before there was anything for it to stop
+        if self.closed:
+            self.release()
 
     def launch(self):
         local = fetch_server()
@@ -452,31 +488,33 @@ class Session:
         decoder = av.CodecContext.create("h264", "r")
         decoder.flags |= av.codec.context.Flags.low_delay
         received = frames = failures = 0
+        settings = b""
         try:
+            # Read by the packet lengths the phone sends, not with ffmpeg's parser, which only knows a picture has
+            # ended once the next one starts
+            stream = self.video.makefile("rb")
             while not self.closed:
-                chunk = self.video.recv(1 << 16)
-                if not chunk:
+                packet = read_packet(stream)
+                if packet is None:
                     break
-                received += len(chunk)
+                is_config, data = packet
+                received += len(data)
+                if is_config:
+                    settings = data
+                    continue
+                data, settings = settings + data, b""
+                # A packet the decoder rejects is skipped, so one bad one doesn't end the picture
                 try:
-                    packets = decoder.parse(chunk)
+                    decoded = decoder.decode(av.Packet(data))
                 except (ValueError, av.error.FFmpegError) as error:
-                    packets = []
                     failures += 1
-                    self.note(f"decoder couldn't parse the stream: {error}", failures)
-                for packet in packets:
-                    # A packet the decoder rejects is skipped, so one bad one doesn't end the picture
-                    try:
-                        decoded = decoder.decode(packet)
-                    except (ValueError, av.error.FFmpegError) as error:
-                        failures += 1
-                        self.note(f"decoder rejected a packet: {error}", failures)
-                        continue
-                    for frame in decoded:
-                        if not frames:
-                            self.note(f"first frame {frame.width}x{frame.height}", 1)
-                        frames += 1
-                        on_frame(frame)
+                    self.note(f"decoder rejected a packet: {error}", failures)
+                    continue
+                for frame in decoded:
+                    if not frames:
+                        self.note(f"first frame {frame.width}x{frame.height}", 1)
+                    frames += 1
+                    on_frame(frame)
         except OSError:
             pass
         finally:
@@ -495,11 +533,12 @@ class Session:
         phone too old to share its sound (before Android 11) closes this socket straight away"""
         rest = b""
         try:
+            stream = self.sound.makefile("rb")
             while not self.closed:
-                chunk = self.sound.recv(1 << 14)
-                if not chunk:
+                packet = read_packet(stream)
+                if packet is None:
                     break
-                chunk = rest + chunk
+                chunk = rest + packet[1]
                 whole = len(chunk) - len(chunk) % AUDIO_FRAME
                 rest = chunk[whole:]
                 if whole:
@@ -520,6 +559,11 @@ class Session:
 
     def close(self):
         self.closed = True
+        self.release()
+
+    def release(self):
+        """Stops the server and lets go of its sockets and port, without ending the session: start() does this to
+        try again, and mustn't take back a close() that arrives while it does"""
         for connection in (self.video, self.sound, self.control):
             if connection:
                 with contextlib.suppress(OSError):
@@ -533,9 +577,6 @@ class Session:
                 self.server.kill()
         if self.port:
             self.adb("forward", "--remove", f"tcp:{self.port}", timeout=5)
-
-
-MILLISECOND = fractions.Fraction(1, 1000)
 
 
 class StreamRecorder:
@@ -565,6 +606,7 @@ class StreamRecorder:
     def write(self):
         container = None
         stream = None
+        tick = -1
         try:
             while True:
                 item = self.frames.get()
@@ -579,10 +621,11 @@ class StreamRecorder:
                     stream.pix_fmt = "yuv420p"
                     stream.options = {"preset": "veryfast", "crf": "23"}
                 out = frame.reformat(stream.width, stream.height, "yuv420p")
-                # Frames carry milliseconds. The encoder turns them into its own 1/30 s steps; giving the stream
-                # a millisecond clock as well makes the mp4 writer refuse the packets
-                out.pts = stamp
-                out.time_base = MILLISECOND
+                # In the encoder's own 1/30 s steps, each after the last: two frames a shade over a step apart can
+                # round to the same one, which the mp4 writer refuses, losing the whole recording
+                tick = max(tick + 1, round(stamp * self.FPS / 1000))
+                out.pts = tick
+                out.time_base = fractions.Fraction(1, self.FPS)
                 for packet in stream.encode(out):
                     container.mux(packet)
                 self.written += 1
@@ -733,15 +776,15 @@ class PhoneBridge:
         return stop
 
     def show(self, frame):
+        on_frame, wanted, target = self.on_frame, self.wanted, self.target
+        if on_frame and not (wanted and not wanted()):
+            # The phone view draws a frame at the size it arrives, the way the emulator sends it: fitted to the view
+            fitted = fit(frame.width, frame.height, *target) if target else (frame.width, frame.height)
+            on_frame(*rgb_frame(frame, *fitted), 0, 3)
+        # After the window's, which a second viewer's picture being encoded would otherwise hold up
         extra = self.extra
         if extra:
             extra(*rgb_frame(frame, *fit(frame.width, frame.height, *self.extra_size)), 0, 3)
-        on_frame, wanted, target = self.on_frame, self.wanted, self.target
-        if not on_frame or (wanted and not wanted()):
-            return
-        # The phone view draws a frame at the size it arrives, the way the emulator sends it: fitted to the view
-        fitted = fit(frame.width, frame.height, *target) if target else (frame.width, frame.height)
-        on_frame(*rgb_frame(frame, *fitted), 0, 3)
 
     def sound(self, pcm):
         speaker = self.speaker
@@ -927,9 +970,17 @@ class PhoneBridge:
 
     def thumbnail(self, width, height):
         from PySide6.QtCore import QBuffer, QIODevice
+        from PySide6.QtGui import QImage
+        latest = self.latest
+        if latest is None:
+            image = self.scaled(width, height)
+        else:
+            # Converted straight to this size: going through a full size picture costs some twenty times as much
+            data, out_width, out_height = rgb_frame(latest, *fit(latest.width, latest.height, width, height))
+            image = QImage(data, out_width, out_height, out_width * 3, QImage.Format.Format_RGB888)
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        self.scaled(width, height).save(buffer, "PNG")
+        image.save(buffer, "PNG")
         return bytes(buffer.data())
 
     def pixels(self, width, height):
@@ -1133,6 +1184,8 @@ class RealPhone(emulator.Emulator):
         super().__init__(instance)
         self.active = False
         self.recorder = None
+        # The recording of a separate screen. Kept here, as the bridge it takes frames from can be replaced
+        self.stream_recorder = None
         # Set when the phone was found at a new address or its serial was learned, for whoever keeps the saved
         # instances to save it
         self.moved = False
@@ -1305,6 +1358,7 @@ class RealPhone(emulator.Emulator):
         if screen:
             self.recording.unlink(missing_ok=True)
             screen.start_recording(self.recording)
+            self.stream_recorder = screen.recorder
             return True
         self.adb("shell", "rm", "-f", self.REMOTE_RECORDING, timeout=10)
         display = [] if self.display is None else ["--display-id", str(self.display)]
@@ -1327,9 +1381,13 @@ class RealPhone(emulator.Emulator):
                 recorder.kill()
 
     def stop_recording(self, destination):
-        screen = self.screen
-        if screen and screen.recorder:
-            if not screen.stop_recording():
+        recorder, self.stream_recorder = self.stream_recorder, None
+        if recorder:
+            screen = self.screen
+            if screen and screen.recorder is recorder:
+                screen.recorder = None
+            # The bridge may have finished it already, when it closed; finishing again only waits for that
+            if not recorder.finish():
                 return False
             shutil.move(self.recording, destination)
             return destination.exists()

@@ -446,7 +446,9 @@ class MainWindow(QMainWindow, ScreenActions):
         self.page = name
         self.listen_for_konami(name == "instances")
         page = self.pages[name]
-        if name in GLOBAL_PAGES:
+        if name == "library":
+            page.visit(controller)
+        elif name in GLOBAL_PAGES:
             page.refresh()
         elif name == "screen":
             page.refresh(controller, controller.instance.id in self.popouts)
@@ -535,12 +537,14 @@ class MainWindow(QMainWindow, ScreenActions):
         if popout:
             popout.refresh()
         if self.page == "instances":
-            self.pages["instances"].refresh()
+            self.pages["instances"].catch_up()
             self.update_header()
         if controller is self.active():
             self.update_power()
             self.update_header()
-            if self.page in ("screen", "settings", "macros", "controls", "library"):
+            if self.page == "library":
+                self.pages["library"].catch_up(controller)
+            elif self.page in ("screen", "settings", "macros", "controls"):
                 self.show_page(self.page)
         self.update_live()
         self.update_mirrors()

@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 import time
@@ -13,6 +14,7 @@ from .. import VERSION, claude, diagnostics, gamelist, helper, installer, instan
 from .controller import plural, volume_text
 from .inspector import Inspector
 from .phone import PhoneView
+from .tasks import background
 from . import remote, theme
 from .theme import COLORS, ICONS
 from .tools import ToolRail
@@ -967,9 +969,18 @@ class InstancesPage(Page):
                 # The card was rebuilt while this one was waiting to be updated
                 continue
 
+    def cards(self):
+        """Everything the cards and their buttons are made from that a controller can change"""
+        return tuple((controller.state, repr(controller.instance)) for controller in self.host.controllers.values())
+
+    def catch_up(self):
+        if self.cards() != self.shown:
+            self.refresh()
+
     def refresh(self):
         self.clear()
         host = self.host
+        self.shown = self.cards()
         self.intro("Instances", "Run several Androids side by side. Each has its own apps, accounts and settings.")
         running = any(c.state not in ("off", "crashed") for c in host.controllers.values())
         stop_all = button("Stop all", host.stop_all, kind="secondary")
@@ -1247,6 +1258,7 @@ class MacroEditor(Modal):
                          width=700)
         self.controller = controller
         self.name = name
+        self.reading_screen = False
         self.add(row(button("Add a smart step at the start", lambda: self.add_wait(-1), kind="secondary"), None))
         holder = QWidget()
         self.rows = QVBoxLayout(holder)
@@ -1335,13 +1347,23 @@ class MacroEditor(Modal):
 
     def add_wait(self, after):
         bridge = self.ready()
-        if not bridge:
+        if not bridge or self.reading_screen:
+            return
+        # A phone's screenshot comes over adb, which can take seconds on Wi-Fi: not on the window's thread
+        self.reading_screen = True
+        background(bridge.screenshot, lambda png: self.wait_step(bridge, after, png),
+                   lambda _: self.wait_step(bridge, after, b""))
+
+    def wait_step(self, bridge, after, png):
+        self.reading_screen = False
+        try:
+            if not self.isVisible():
+                return
+        except RuntimeError:
+            # The editor was closed while the screen was on its way
             return
         pixmap = QPixmap()
-        try:
-            pixmap.loadFromData(bridge.screenshot())
-        except Exception:
-            pixmap = QPixmap()
+        pixmap.loadFromData(png)
         if pixmap.isNull():
             self.controller.notify.emit("Couldn't read the screen", "bad")
             return
@@ -1571,6 +1593,18 @@ def memory_text(kilobytes):
     return f"{megabytes / 1024:.1f} GB" if megabytes >= 1024 else f"{megabytes:.0f} MB"
 
 
+# Rows of the Apps page built before it first shows, and in each turn after that
+FIRST_ROWS, NEXT_ROWS = 12, 8
+
+
+def filter_rows(box, apply):
+    """Runs apply, which shows and hides the rows in box, with one new layout at the end instead of one per row"""
+    box.layout().setEnabled(False)
+    apply()
+    box.layout().setEnabled(True)
+    box.layout().invalidate()
+
+
 class LibraryPage(Page):
     def __init__(self, host):
         super().__init__()
@@ -1582,6 +1616,10 @@ class LibraryPage(Page):
         self.used_for = None
         self.measuring = False
         self.lines = {}
+        self.shown = None
+        self.drawn = None
+        # Counts builds, so rows still waiting to be added are dropped once the page is built again
+        self.generation = 0
         self.meter = QTimer(self, interval=MEMORY_EVERY, timeout=self.measure)
 
     def showEvent(self, event):
@@ -1615,9 +1653,41 @@ class LibraryPage(Page):
             except RuntimeError:
                 pass
 
+    @staticmethod
+    def contents(controller):
+        """What a controller puts on this page, or None while it is still looking, so that is tried again"""
+        if controller.on and controller.apps is None:
+            return None
+        return (controller, controller.on, tuple(controller.apps or ()), frozenset(controller.running),
+                controller.instance.name, getattr(controller.instance, "api", None))
+
+    def catch_up(self, controller):
+        if self.shown is None or self.contents(controller) != self.shown:
+            self.refresh(controller)
+
+    def inputs(self, controller):
+        """Everything the page is made from, to tell whether coming back to it needs it built again"""
+        folder = profiles.keymaps()
+        return (self.contents(controller), self.host.prefs["game_list"], self.host.prefs.get("theme"),
+                id(gamelist.games()), repr(profiles.games()), str(folder),
+                sorted(os.listdir(folder)) if folder.is_dir() else [])
+
+    def visit(self, controller):
+        """For coming to the page: building a long list of apps takes long enough to be felt, so it is kept"""
+        if self.shown is None or self.inputs(controller) != self.drawn:
+            self.refresh(controller)
+        elif controller.on and self.host.prefs["game_list"]:
+            self.check_list(controller)
+
     def refresh(self, controller):
+        # Read before the old rows go: where the page is scrolled to
+        scrolled = self.verticalScrollBar().value()
+        self.generation += 1
+        generation = self.generation
         self.clear()
         self.lines = {}
+        self.drawn = self.inputs(controller)
+        self.shown = self.contents(controller)
         host = self.host
         self.intro("Apps and games", f"What's installed on {controller.instance.name}. Open one, give a game its own "
                                      "frame rate, or put a shortcut to it on your desktop.")
@@ -1647,10 +1717,12 @@ class LibraryPage(Page):
         stop_all.setVisible(bool(controller.running))
         install = button("Install APK…", lambda: host.pick_apps(controller), kind="secondary")
         self.add(row(search, None, stop_all, browse, install, refresh))
-        rows = []
         found = []
         # Running apps first, then by name
-        for package in sorted(controller.apps, key=lambda p: (p not in controller.running, app_name(p).lower())):
+        order = sorted(controller.apps, key=lambda p: (p not in controller.running, app_name(p).lower()))
+        total = len(order)
+
+        def make(package):
             name = app_name(package)
             own = profiles.game(package).get("fps", 0)
             rates = [("Frame rate: same as instance", 0), *[(f"{fps} FPS", fps) for fps in GAME_FRAME_RATES]]
@@ -1687,28 +1759,48 @@ class LibraryPage(Page):
                 if alive else []
             line = row(avatar(instances.initials(name), "raised"), words, None, rate, *actions,
                        button("Open", lambda _=False, p=package: self.open_app(controller, p)), more, spacing=10)
-            rows.append(line)
             found.append((f"{name} {package}".lower(), line))
+            return line
 
-        if rows:
+        if order:
             heading = label("", "Section")
             nothing = label("No apps match that search.", "Muted")
+
+            # A page that was scrolled down is built whole, or it would jump back up while the rows arrive
+            first = total if scrolled else min(total, FIRST_ROWS)
+            box = card(heading, nothing, *[make(package) for package in order[:first]], spacing=12)
 
             def narrow(text):
                 self.query = text
                 words = text.lower().split()
                 shown = 0
-                for haystack, line in found:
-                    match = all(word in haystack for word in words)
-                    line.setVisible(match)
-                    shown += match
-                heading.setText(f"Installed · {len(rows)}" if shown == len(rows) else f"Installed · {shown} of {len(rows)}")
-                nothing.setVisible(not shown)
+
+                def apply():
+                    nonlocal shown
+                    for haystack, line in found:
+                        match = all(word in haystack for word in words)
+                        line.setVisible(match)
+                        shown += match
+                    nothing.setVisible(not shown and len(found) == total)
+
+                filter_rows(box, apply)
+                heading.setText(f"Installed · {total}" if not words or shown == total
+                                else f"Installed · {shown} of {total}")
+
+            def add_more(start):
+                if generation != self.generation or start >= total:
+                    return
+                for package in order[start:start + NEXT_ROWS]:
+                    box.layout().addWidget(make(package))
+                narrow(self.query)
+                self.show_memory(controller)
+                QTimer.singleShot(0, lambda: add_more(start + NEXT_ROWS))
 
             search.textChanged.connect(narrow)
             narrow(self.query)
-            self.add(card(heading, nothing, *rows, spacing=12))
+            self.add(box)
             self.show_memory(controller)
+            QTimer.singleShot(0, lambda: add_more(first))
         else:
             self.add(card(label("Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen.",
                                 "Muted", wrap=True)))
@@ -1846,10 +1938,16 @@ class GameListPage(Page):
             heading.setText(f"Games · {len(rows)}" if shown == len(rows) else f"Games · {shown} of {len(rows)}")
             nothing.setVisible(not shown)
 
-        search.textChanged.connect(narrow)
-        only.currentIndexChanged.connect(narrow)
-        narrow()
-        self.add(card(heading, nothing, *[line for _, _, line in rows], spacing=14))
+        # The rows go into the card before they are filtered: showing one with no parent makes a window of it
+        box = card(heading, nothing, *[line for _, _, line in rows], spacing=14)
+
+        def filtered(*_):
+            filter_rows(box, narrow)
+
+        search.textChanged.connect(filtered)
+        only.currentIndexChanged.connect(filtered)
+        filtered()
+        self.add(box)
 
     def drafts(self):
         # Games you played enough for an entry, while drafting is on, until you send, save or dismiss each one

@@ -150,6 +150,8 @@ class QuickBoot(unittest.TestCase):
                 mock.patch.object(installer, "emulator_exe", return_value=Path("emulator")), \
                 mock.patch.object(installer, "needs_legacy_emulator", return_value=False), \
                 mock.patch.object(emulator.Emulator, "wait_for_previous_run"), \
+                mock.patch.object(emulator.Path, "home", return_value=home), \
+                mock.patch.object(emulator, "run"), \
                 mock.patch.object(emulator.subprocess, "Popen") as popen:
             machine.start(fresh=fresh)
         return popen.call_args.args[0], machine, state

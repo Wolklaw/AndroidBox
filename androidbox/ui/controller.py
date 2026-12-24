@@ -9,7 +9,6 @@ from PySide6.QtCore import QObject, QStandardPaths, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QPixmap
 
 from .. import emulator, helper, installer, instances, macros, mirror, native, paths, profiles, system
-from ..bridge import Bridge
 from . import tasks
 from .tasks import background, on_main_thread
 
@@ -82,6 +81,8 @@ class Controller(QObject):
         self.video_stamp = ""
         self.player = None
         self.playing = None
+        # Which run of a macro is the current one
+        self.play_number = 0
         self.last_clip = None
         self.skip_clip = True
         self.apps = None
@@ -265,8 +266,14 @@ class Controller(QObject):
         """Starts a real phone's stream again, moving bring onto its separate screen if it uses one. Ending the old
         stream sent that app back to the phone's own screen"""
         token = self.token
+        # A separate screen's recording takes its frames from the bridge: hand it to the next one
+        recorder = None
+        if self.instance.real and self.bridge:
+            recorder, self.bridge.recorder = self.bridge.recorder, None
         self.detach()
         self.attach(token, bring)
+        if recorder:
+            self.bridge.recorder = recorder
 
     def attach(self, token, bring=None):
         self.token = token
@@ -276,6 +283,8 @@ class Controller(QObject):
                                              bring=bring)
             self.bridge.on_volume = lambda level: on_main_thread(lambda: self.pc_volume_changed(level))
         else:
+            # gRPC takes a while to load, and isn't needed until an emulator is up
+            from ..bridge import Bridge
             self.bridge = Bridge(self.instance.grpc_port, token,
                                  frames=paths.FRAMES / f"androidbox-{self.instance.id}.frame")
         self.skip_clip = True
@@ -483,10 +492,7 @@ class Controller(QObject):
             return
         self.epoch += 1
         self.stopping = True
-        if self.recording_video:
-            self.stop_video()
-        self.detach()
-        self.changed.emit()
+        recording = self.recording_video
 
         def finished(_=None):
             self.stopping = False
@@ -496,7 +502,16 @@ class Controller(QObject):
             if then:
                 then()
 
-        background(self.emulator.stop, finished, finished)
+        def shut_down():
+            background(self.emulator.stop, finished, finished)
+
+        # A recording is fetched from Android, so turning it off waits for that
+        if recording:
+            self.stop_video(shut_down)
+        self.detach()
+        self.changed.emit()
+        if not recording:
+            shut_down()
 
     def restart(self):
         # A full boot, like turning a phone off and on, rather than going back to the state saved on the way out
@@ -615,13 +630,16 @@ class Controller(QObject):
 
         background(self.emulator.start_recording, started, lambda _: started(False))
 
-    def stop_video(self):
+    def stop_video(self, then=None):
+        """then() is called once the recording has been saved, or couldn't be"""
         file, self.video = self.video, None
         parts = self.video_part
         self.video_part = 0
         self.video_timer.stop()
         self.changed.emit()
         if not file:
+            if then:
+                then()
             return
 
         def saved(ok):
@@ -631,6 +649,8 @@ class Controller(QObject):
                 self.notify.emit(f"Recording saved to {saved_in(file.parent)} in {parts} parts", "good")
             else:
                 self.notify.emit(f"Recording saved to {saved_in(file)}", "good")
+            if then:
+                then()
 
         background(lambda: self.emulator.stop_recording(file), saved, lambda _: saved(False))
 
@@ -713,8 +733,10 @@ class Controller(QObject):
             return
         self.stop_macro()
         self.playing = macro["name"]
+        self.play_number += 1
+        number = self.play_number
         self.player = macros.Player(
-            self.bridge, macro, loops, on_done=lambda: on_main_thread(self.macro_done),
+            self.bridge, macro, loops, on_done=lambda: on_main_thread(lambda: self.macro_done(number)),
             on_note=lambda text: on_main_thread(lambda: self.notify.emit(text, "bad")))
         self.macros_changed.emit()
 
@@ -722,7 +744,10 @@ class Controller(QObject):
         if self.player:
             self.player.stop()
 
-    def macro_done(self):
+    def macro_done(self, number):
+        # One that was stopped to make way for another finishes after the other has started
+        if number != self.play_number:
+            return
         self.player = None
         self.playing = None
         self.macros_changed.emit()

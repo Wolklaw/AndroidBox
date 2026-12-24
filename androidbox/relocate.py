@@ -43,6 +43,22 @@ def point_avds_at(target):
         marker.write_text(re.sub(r"(?m)^path=.*$", lambda _: f"path={folder}", text), encoding="utf-8")
 
 
+def discard(target):
+    """Removes a copy that didn't finish. Moving back to the default folder, the note there saying where the files
+    really are has to stay"""
+    if target != paths.DEFAULT_HOME:
+        shutil.rmtree(target, ignore_errors=True)
+        return
+    for child in target.iterdir() if target.is_dir() else ():
+        if child.name in KEPT_IN_DEFAULT:
+            continue
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child, ignore_errors=True)
+        else:
+            with contextlib.suppress(OSError):
+                child.unlink()
+
+
 def move(parent, progress):
     source = paths.HOME
     target = target_for(parent)
@@ -75,7 +91,7 @@ def move(parent, progress):
             shutil.copymode(path, destination)
         point_avds_at(target)
     except BaseException:
-        shutil.rmtree(target, ignore_errors=True)
+        discard(target)
         raise
     paths.DEFAULT_HOME.mkdir(parents=True, exist_ok=True)
     if target == paths.DEFAULT_HOME:

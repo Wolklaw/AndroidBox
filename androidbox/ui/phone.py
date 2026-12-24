@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QCursor, QImage, QKeySequence, QPainter, QPain
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QWidget
 
 from .. import emulator, gamepad, helper, installer, keymap, macros
-from ..bridge import KEYDOWN, KEYUP
+from ..proto import emulator_controller_pb2 as pb
 from .theme import COLORS
 from .widgets import button, styled, text_font
 
@@ -71,6 +71,7 @@ PAD_KEYS = {
     "Pad Up": "ArrowUp", "Pad Down": "ArrowDown", "Pad Left": "ArrowLeft", "Pad Right": "ArrowRight",
 }
 
+KEYDOWN, KEYUP = pb.KeyboardEvent.keydown, pb.KeyboardEvent.keyup
 # Real gamepad buttons (BUTTON_A and friends) for the legacy OUYA/GameStick image, as the scancodes its
 # key layout is given (see emulator.PAD_SCANCODES); the modern images it otherwise runs don't take them,
 # so there every pad button keeps acting like a remote (Pad A opens, Pad B goes back) instead
@@ -321,8 +322,9 @@ class PhoneView(QWidget):
             self.controller.app_changed.disconnect(self.load_controls)
             self.controller.changed.disconnect(self.sync_input_method)
             self.controller.app_changed.disconnect(self.sync_input_method)
-        self.stop_stream()
+        # Released first: once the stream is let go of there is nowhere to send the releases
         self.release_input()
+        self.stop_stream()
         self.finish_editing()
         self.controller = controller
         self.image = None
@@ -418,8 +420,8 @@ class PhoneView(QWidget):
 
     def hideEvent(self, event):
         self.pad_timer.stop()
-        self.stop_stream()
         self.release_input()
+        self.stop_stream()
 
     def resizeEvent(self, event):
         self.restream_timer.start()
@@ -880,6 +882,8 @@ class PhoneView(QWidget):
         self.stop_shooting()
         self.package = self.controller.package if self.controller else None
         self.controls = keymap.load(self.package) if self.package else []
+        # The new layout forgets what the old one held, so that is lifted now
+        self.send_touches(self.engine.release_all())
         self.engine.use(self.controls)
         self.selected = None
         self.update()

@@ -110,6 +110,14 @@ class Emulator:
 
     def start(self, wipe=False, fresh=False):
         fresh = instances.write_avd(self.instance) or fresh
+        # The emulator keeps a lock file in ~/.android even though ANDROID_USER_HOME points elsewhere. On a PC
+        # that never had Android tools the folder isn't there, and it retries for ever instead of booting
+        android = Path.home() / ".android"
+        android.mkdir(exist_ok=True)
+        # The emulator also hands Android whatever adb key is there at launch, and adb only makes one when it first
+        # runs. Without it Android boots but refuses everything adb asks
+        if not (android / "adbkey").exists():
+            run([str(paths.ADB), "keygen", str(android / "adbkey")])
         # The emulator leaves dynamic GLES off by default, which caps Android 11 at OpenGL ES 2.0 and
         # makes the Play Store hide every game that needs ES 3, BitLife among them
         args = [str(installer.emulator_exe(self.instance.api)), "-avd", self.instance.id,
@@ -193,7 +201,7 @@ class Emulator:
         # A previous emulator still winding down makes the new one quit with "Running multiple emulators with
         # the same AVD", so give it a moment, end it if it won't go, and clear the lock a dead one left behind
         pid = self.qemu_pid()
-        if pid and process_alive(pid):
+        if pid and process_alive(pid) and native.is_emulator(pid):
             deadline = time.monotonic() + 10
             while process_alive(pid) and time.monotonic() < deadline:
                 time.sleep(0.2)
@@ -224,7 +232,7 @@ class Emulator:
         if not self.lock.exists():
             return False
         pid = self.qemu_pid()
-        return pid is None or process_alive(pid)
+        return pid is None or process_alive(pid) and native.is_emulator(pid)
 
     def fully_stopped(self):
         return not self.running() and not self.locked()
@@ -312,7 +320,7 @@ class Emulator:
         # Not force_stop: that name belongs to the method below that ends one app inside Android
         pids = [self.process.pid] if self.process else []
         pid = self.qemu_pid()
-        if pid:
+        if pid and native.is_emulator(pid):
             pids.append(pid)
         for pid in pids:
             native.kill_tree(pid)
@@ -384,7 +392,9 @@ class Emulator:
             for obb in Path(folder).rglob("*.obb"):
                 target = f"/sdcard/Android/obb/{obb.parent.name}/{obb.name}"
                 self.adb("shell", f"mkdir -p /sdcard/Android/obb/{obb.parent.name}")
-                self.adb("push", str(obb), target, timeout=1800)
+                code, output = self.adb("push", str(obb), target, timeout=1800)
+                if code != 0:
+                    return False, f"The app installed, but its game data didn't copy: {last_line(output)}"
         return True, ""
 
     def remote_size(self, target):

@@ -137,6 +137,10 @@ def running_ports():
 def instances():
     found, ports = [], running_ports()
     for entry in read(HOME / "data" / "instances.json", []):
+        if entry.get("device"):
+            # A real phone goes by its own address or USB serial
+            found.append({"id": entry["id"], "name": entry["name"], "serial": entry["device"]})
+            continue
         port = ports.get(entry["id"]) or CONSOLE_PORTS[entry["slot"]]
         if entry["id"] not in ports and port in ports.values():
             # Not running, and its usual port belongs to another instance right now

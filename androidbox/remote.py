@@ -170,6 +170,9 @@ class Frames:
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "Androidbox"
+    # A reply is written as headers and then body, and Nagle's algorithm holds the body until the browser has
+    # acknowledged the headers, which added some 40 ms to every touch
+    disable_nagle_algorithm = True
     # An idle or stalled connection is dropped after this, which also ends a stream to a browser that went away
     timeout = 30
 
