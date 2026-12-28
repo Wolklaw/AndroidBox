@@ -509,7 +509,8 @@ Androidbox stops registering its own copy.
   copy fails, and a check that the whole file arrived, or browse its storage and save files and folders to
   your PC
 - A clipboard shared with your PC
-- Your webcam as Android's camera (separate front and back cameras when your PC has two)
+- Your webcam as Android's camera, with a choice of which PC camera is the front one and which the back.
+  OBS Virtual Camera is one of the choices
 - Rotate, shake, volume and GPS location
 - Full screen, an FPS counter that also shows how much processor and memory the emulator uses, and eco
   mode for idle games

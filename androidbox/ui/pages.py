@@ -6,6 +6,7 @@ import time
 
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPainterPath, QPen, QPixmap
+from shiboken6 import isValid
 from PySide6.QtWidgets import (QAbstractSpinBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
                                QKeySequenceEdit, QLabel, QLineEdit, QMenu, QPlainTextEdit, QScrollArea, QSizePolicy,
                                QStackedWidget, QToolButton, QVBoxLayout, QWidget)
@@ -635,6 +636,26 @@ class SettingsPage(Page):
         # After the rebuilt page has its new height, or the scroll bar can't go back down that far yet
         QTimer.singleShot(0, lambda: self.verticalScrollBar().setValue(scrolled))
 
+    def camera_choice(self, controller, field):
+        name = getattr(controller.instance, field)
+        combo = choice([("Automatic", ""), *([(name, name)] if name else [])], name)
+        combo.currentIndexChanged.connect(lambda: self.host.set_hardware(controller, **{field: combo.currentData()}))
+        return combo
+
+    def fill_cameras(self, instance, front, back, found):
+        for combo, name in ((front, instance.front_camera), (back, instance.back_camera)):
+            if not isValid(combo):
+                continue
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem("Automatic", "")
+            for camera in found:
+                combo.addItem(camera, camera)
+            if name and name not in found:
+                combo.addItem(f"{name}  ·  not found", name)
+            combo.setCurrentIndex(max(0, combo.findData(name)))
+            combo.blockSignals(False)
+
     def build(self, controller):
         self.clear()
         host = self.host
@@ -701,6 +722,11 @@ class SettingsPage(Page):
         quick_boot.toggled.connect(controller.set_quick_boot)
         webcam = Toggle(instance.camera)
         webcam.toggled.connect(lambda on: host.set_hardware(controller, camera=on))
+        front, back = (self.camera_choice(controller, side) for side in ("front_camera", "back_camera"))
+        for combo in (front, back):
+            combo.setEnabled(instance.camera)
+            webcam.toggled.connect(combo.setEnabled)
+        host.run(instances.camera_names, lambda found: self.fill_cameras(instance, front, back, found))
         ads = Toggle(instance.block_ads)
         ads.toggled.connect(controller.set_block_ads)
         browser = button("Set up", lambda: host.set_up_browser(controller), kind="secondary")
@@ -734,6 +760,10 @@ class SettingsPage(Page):
                               quick_boot), divider(),
                       setting("Webcam", "Lets Android apps use your PC's webcam as their camera. Applies the "
                                         "next time Android starts.", webcam), divider(),
+                      setting("Front camera", "Which of your PC's cameras Android sees in front.", front), divider(),
+                      setting("Back camera", "The one most apps open. If the one you pick has no picture, such as "
+                                             "OBS's before you start its virtual camera, Android shows a test "
+                                             "picture or plain grey, never another camera.", back), divider(),
                       setting("Block ads", "Blocks ad networks inside apps and games. It can't remove ads that "
                                            "come from the same servers as the content, like YouTube's.", ads),
                       divider(),
