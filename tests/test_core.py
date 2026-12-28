@@ -821,6 +821,169 @@ class Regressions(unittest.TestCase):
             shutil.rmtree(instance.folder, ignore_errors=True)
 
 
+class CameraTests(unittest.TestCase):
+    OBS, C920 = ("webcam0", "OBS Virtual Camera"), ("webcam1", "HD Pro Webcam C920")
+
+    def chosen(self, cameras, **settings):
+        instance = instances.Instance(id="cam", name="Cam", slot=0, camera=True, **settings)
+        return instances.camera_hardware(instance, cameras)
+
+    def test_automatic_uses_the_first_camera_in_front_and_the_next_behind(self):
+        self.assertEqual(self.chosen([self.OBS, self.C920]), ("webcam0", "webcam1"))
+        self.assertEqual(self.chosen([self.OBS]), ("webcam0", "webcam0"))
+
+    def test_a_chosen_camera_is_found_by_name_wherever_it_is_listed(self):
+        self.assertEqual(self.chosen([self.OBS, self.C920], back_camera="OBS Virtual Camera"), ("webcam1", "webcam0"))
+        self.assertEqual(self.chosen([self.OBS, self.C920], front_camera="HD Pro Webcam C920",
+                                     back_camera="HD Pro Webcam C920"), ("webcam1", "webcam1"))
+
+    def test_a_missing_chosen_camera_is_never_swapped_for_a_real_one(self):
+        self.assertEqual(self.chosen([("webcam0", "HD Pro Webcam C920")], back_camera="OBS Virtual Camera"),
+                         ("webcam0", "emulated"))
+
+    def test_the_webcam_switch_off_means_no_camera(self):
+        instance = instances.Instance(id="cam", name="Cam", slot=0, back_camera="OBS Virtual Camera")
+        self.assertEqual(instances.camera_hardware(instance, [self.OBS]), ("none", "none"))
+
+    def test_cameras_are_read_from_the_emulator_and_twins_told_apart(self):
+        from unittest import mock
+
+        output = ("List of web cameras connected to the computer:\n"
+                  " Camera 'USB Camera' can be specified by label as 'webcam0' or by id as 'a'\n"
+                  " Camera 'USB Camera' can be specified by label as 'webcam1' or by id as 'b'\n")
+        with mock.patch.object(instances.subprocess, "run", return_value=mock.Mock(stdout=output, stderr="")):
+            self.assertEqual(instances.webcams(), [("webcam0", "USB Camera"), ("webcam1", "USB Camera (2)")])
+
+
+class CameraFeedTests(unittest.TestCase):
+    def test_obs_memory_is_read_from_its_newest_slot(self):
+        from androidbox import camfeed
+
+        header = camfeed.HEADER.pack(9, 4, 2, 96, 1000, 2000, 0, 1280, 720).ljust(camfeed.MAPPING_SIZE, b"\0")
+        self.assertEqual(camfeed.layout(header), (1280, 720, 1000 + 32))
+        stopping = camfeed.HEADER.pack(9, 4, 3, 96, 1000, 2000, 0, 1280, 720).ljust(camfeed.MAPPING_SIZE, b"\0")
+        self.assertIsNone(camfeed.layout(stopping))
+
+    def test_directshow_cameras_are_read_from_ffmpegs_listing(self):
+        from androidbox import camfeed
+
+        lines = ['"HD Pro Webcam C920"', ' (video', ')', '\n',
+                 '  Alternative name "@device_pnp_\\\\?\\usb#vid_046d&pid_082d#6&1&0&0000#{65e8773d}\\global"\n',
+                 '"Microphone" (audio)\n', '  Alternative name "@device_cm_{33D9}\\wave"\n',
+                 '"Snap Camera" (none)\n', '  Alternative name "@device_sw_{860BB310}\\{1234}"\n']
+        found = camfeed.parse_directshow(lines)
+        self.assertEqual([name for name, _ in found], ["HD Pro Webcam C920", "Snap Camera"])
+        # The emulator prints the device path Media Foundation uses, and Settings must show the camera's name
+        output = ("Camera '\\\\?\\usb#vid_046d&pid_082d#6&1&0&0000#{e5323777}\\global' can be specified by "
+                  "label as 'webcam0'\n")
+        self.assertEqual(camfeed.named([("webcam0", "a path")], output, found), [("webcam0", "HD Pro Webcam C920")])
+
+    def test_on_windows_a_camera_the_emulator_cannot_list_gets_a_pipe_of_its_own(self):
+        from unittest import mock
+
+        from androidbox import camfeed, emulator, native
+
+        box = instances.Instance(id="cam", name="Cam", slot=0, camera=True, front_camera="HD Pro Webcam C920",
+                                 back_camera=camfeed.OBS)
+        with mock.patch.object(native, "WINDOWS", True), \
+                mock.patch.object(instances, "webcams", return_value=[("webcam0", "HD Pro Webcam C920")]), \
+                mock.patch.object(camfeed, "directshow", return_value=[]), \
+                mock.patch.object(camfeed, "offered", return_value=True):
+            self.assertEqual(emulator.Emulator(box).camera_feeds(), [("back", "cam-back", camfeed.OBS)])
+            box.camera = False
+            self.assertEqual(emulator.Emulator(box).camera_feeds(), [])
+        self.assertEqual(camfeed.command("cam-back", 42, camfeed.OBS)[-4:], ["camera-feed", "cam-back", "42",
+                                                                            camfeed.OBS])
+        with mock.patch.object(sys, "frozen", True, create=True), \
+                mock.patch.object(sys, "executable", "/apps/Androidbox/androidbox-cli.exe"):
+            self.assertEqual(Path(camfeed.command("cam-back", 42, camfeed.OBS)[0]).name, "Androidbox.exe")
+
+    def test_large_canvases_are_scaled_down_and_keep_their_shape(self):
+        from androidbox import camfeed
+
+        self.assertEqual(camfeed.stream_size(3840, 2160), (1920, 1080))
+        self.assertEqual(camfeed.stream_size(1080, 1920), (1080, 1920))
+        self.assertEqual(camfeed.stream_size(640, 480), (640, 480))
+
+    def stream(self, source):
+        import io
+        import threading
+
+        from androidbox import camfeed
+        try:
+            import av
+        except ImportError:
+            self.skipTest("PyAV isn't installed")
+        closed, output, seen = threading.Event(), io.BytesIO(), []
+
+        def source_until_stopped():
+            seen.append(1)
+            if len(seen) == 4:
+                closed.set()
+            return source
+
+        camfeed.stream(camfeed.Writer(output.write), source_until_stopped, closed)
+        output.seek(0)
+        with av.open(output) as container:
+            frame = next(container.decode(video=0))
+        return frame.width, frame.height, frame
+
+    def test_obs_pictures_come_out_as_video(self):
+        width, height = 320, 180
+        white = (width, height, bytes([235]) * (width * height) + bytes([128]) * (width * height // 2))
+        _, _, frame = self.stream(white)
+        self.assertEqual((frame.width, frame.height), (width, height))
+        self.assertAlmostEqual(bytes(frame.planes[0])[0], 235, delta=3)
+
+    def test_time_moves_on_from_one_picture_to_the_next(self):
+        import io
+        import threading
+
+        from androidbox import camfeed
+        try:
+            import av
+        except ImportError:
+            self.skipTest("PyAV isn't installed")
+        closed, output, shown = threading.Event(), io.BytesIO(), []
+
+        def still():
+            shown.append(1)
+            if len(shown) == 4:
+                closed.set()
+
+        camfeed.stream(camfeed.Writer(output.write), still, closed)
+        output.seek(0)
+        with av.open(output) as container:
+            times = [float(packet.pts * packet.time_base) for packet in container.demux(video=0) if packet.size]
+        self.assertGreater(len(times), 5)
+        self.assertEqual(times, sorted(set(times)))
+        self.assertAlmostEqual(times[1] - times[0], 1 / (camfeed.RATE * camfeed.REPEATS), delta=0.002)
+
+    def test_a_still_picture_is_padded_so_the_emulator_is_not_kept_waiting(self):
+        import threading
+
+        from androidbox import camfeed
+        try:
+            import av  # noqa: F401
+        except ImportError:
+            self.skipTest("PyAV isn't installed")
+        closed, sent, shown = threading.Event(), [], []
+
+        def still():
+            shown.append(1)
+            if len(shown) == camfeed.RATE:
+                closed.set()
+
+        camfeed.stream(camfeed.Writer(lambda data: sent.append(len(data)) or len(data)), still, closed)
+        # A second of video, at least half of what the bitrate promises
+        self.assertGreater(sum(sent), camfeed.BITRATE // 16)
+
+    def test_a_stopped_obs_camera_shows_grey(self):
+        width, height, frame = self.stream(None)
+        self.assertEqual((width, height), (1280, 720))
+        self.assertAlmostEqual(bytes(frame.planes[0])[0], 64, delta=3)
+
+
 class TypedTextTests(unittest.TestCase):
     def press(self, key, text, modifiers=None):
         from PySide6.QtCore import QEvent, Qt

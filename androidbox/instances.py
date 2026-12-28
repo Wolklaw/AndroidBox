@@ -11,7 +11,7 @@ import zipfile
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
-from . import installer, native, paths, system
+from . import camfeed, installer, native, paths, system
 
 CONSOLE_PORTS = [5580, 5582, 5584, 5578, 5576, 5574, 5572, 5570, 5568, 5566, 5564, 5562, 5560, 5558, 5556, 5554]
 GRPC_BASE = 8554
@@ -39,22 +39,45 @@ RESOLUTIONS = {
 }
 # What to emulate: the label, then the emulator's -netspeed and -netdelay names
 
-_webcams = []
+def webcams():
+    """The PC's cameras as the emulator lists them: (port, name), such as ("webcam0", "OBS Virtual Camera"). Asked
+    every time, because cameras come and go: OBS's only exists while its virtual camera is started"""
+    try:
+        result = subprocess.run([str(paths.EMULATOR), "-webcam-list"], capture_output=True, text=True,
+                                timeout=20, encoding="utf-8", errors="replace", **native.quiet_options())
+    except (OSError, subprocess.SubprocessError):
+        return []
+    found, seen = [], {}
+    output = result.stdout + result.stderr
+    listed = [(port, name) for name, port in re.findall(r"Camera '(.*)' .*?'(webcam\d+)'", output)]
+    if native.WINDOWS:
+        listed = camfeed.named(listed, output, camfeed.directshow())
+    for port, name in listed:
+        seen[name] = seen.get(name, 0) + 1
+        found.append((port, name if seen[name] == 1 else f"{name} ({seen[name]})"))
+    return found
 
 
-def webcam_count():
-    # The emulator names the PC's cameras webcam0, webcam1 and so on. A tablet with a front and a rear camera
-    # shows up as two, and the back camera should be the second one rather than the first again
-    if not _webcams:
-        count = 1
-        try:
-            result = subprocess.run([str(paths.EMULATOR), "-webcam-list"], capture_output=True, text=True,
-                                    timeout=20, encoding="utf-8", errors="replace", **native.quiet_options())
-            count = max(1, len(set(re.findall(r"'webcam(\d+)'", result.stdout + result.stderr))))
-        except (OSError, subprocess.SubprocessError):
-            pass
-        _webcams.append(count)
-    return _webcams[0]
+def camera_names():
+    """What the camera lists in Settings offer: the emulator's webcams, and those Androidbox feeds it itself"""
+    found = webcams()
+    return [name for _, name in found] + camfeed.fed(found)
+
+
+def camera_hardware(instance, cameras):
+    """What Android's front and back cameras are, as hw.camera.front and hw.camera.back take it. A camera chosen by
+    name that isn't there becomes the emulator's drawn one, never another of the PC's cameras: someone who chose OBS
+    must not find their real webcam live because OBS wasn't started"""
+    if not instance.camera:
+        return "none", "none"
+    ports = {name: port for port, name in cameras}
+    every = [port for port, _ in cameras] or ["webcam0"]
+    front = ports.get(instance.front_camera, "emulated") if instance.front_camera else None
+    back = ports.get(instance.back_camera, "emulated") if instance.back_camera else None
+    # Automatic takes a camera the other side didn't ask for, when there is one
+    front = front or next((port for port in every if port != back), every[0])
+    back = back or next((port for port in every if port != front), every[0])
+    return front, back
 
 
 def parse_proxy(text):
@@ -272,6 +295,9 @@ class Instance:
     fps: int = 60
     api: str = installer.DEFAULT_API
     camera: bool = False
+    # The PC camera each of Android's two uses, by the name the emulator lists. Empty means automatic
+    front_camera: str = ""
+    back_camera: str = ""
     block_ads: bool = True
     eco: bool = False
     disk: int = 16
@@ -434,7 +460,7 @@ def recover(instances):
             disk=number({"size": values.get("disk.dataPartition.size", "").rstrip("Gg")}, "size", 16),
             gpu=values.get("hw.gpu.mode", DEFAULT_GPU),
             api=api if api in installer.ANDROID_VERSIONS else installer.DEFAULT_API,
-            camera=values.get("hw.camera.front") == "webcam0"))
+            camera=any(values.get(f"hw.camera.{side}", "").startswith("webcam") for side in ("front", "back"))))
         known.add(marker.stem)
         found = True
     return found
@@ -629,6 +655,7 @@ def write_avd(instance):
         # Android 4.1 keeps every app's saves, downloads and expansion files on the SD card. Without one /sdcard
         # is a locked folder, and games and the OUYA launcher fail the moment they try to write to it
         config["hw.sdCard"] = "yes"
+    front, back = camera_hardware(instance, webcams() if instance.camera else [])
     config.update({
         "AvdId": instance.id,
         "avd.ini.displayname": instance.name,
@@ -638,8 +665,8 @@ def write_avd(instance):
         "abi.type": abi,
         "hw.cpu.arch": installer.ARCH_FAMILY[abi],
         "PlayStore.enabled": "true" if installer.has_playstore(instance.api) else "false",
-        "hw.camera.front": "webcam0" if instance.camera else "none",
-        "hw.camera.back": ("webcam1" if webcam_count() > 1 else "webcam0") if instance.camera else "none",
+        "hw.camera.front": front,
+        "hw.camera.back": back,
         "disk.dataPartition.size": f"{instance.disk}G",
         "hw.gpu.mode": instance.gpu_mode,
         "hw.cpu.ncore": str(instance.cores),

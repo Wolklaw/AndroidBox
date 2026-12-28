@@ -10,7 +10,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import helper, installer, instances, native, paths, socks_relay
+from . import camfeed, helper, installer, instances, native, paths, socks_relay
 
 AD_BLOCKING_DNS = "dns.adguard-dns.com"
 # Tools like Android Studio and Godot restart the shared adb server on 5037 whenever they like, which drops
@@ -158,6 +158,9 @@ class Emulator:
         if self.instance.network in instances.NETWORK_PROFILES:
             _, speed, delay = instances.NETWORK_PROFILES[self.instance.network]
             args += ["-netspeed", speed, "-netdelay", delay]
+        feeds = self.camera_feeds()
+        for side, pipe, _ in feeds:
+            args += [f"-camera-{side}", f"videofile:{camfeed.pipe_path(pipe)}"]
         self.wait_for_previous_run()
         quick = self.instance.folder / "snapshots" / "default_boot"
         if not self.instance.quick_boot:
@@ -170,6 +173,17 @@ class Emulator:
         with open(self.instance.log, "w") as log, native.without_crash_dialogs():
             self.process = subprocess.Popen(args, env=environment(), stdout=log, stderr=subprocess.STDOUT,
                                             **native.child_options())
+        for _, pipe, camera in feeds:
+            camfeed.launch(pipe, self.process.pid, camera)
+
+    def camera_feeds(self):
+        """(side, pipe name, camera) for each of Android's cameras that Androidbox has to feed itself"""
+        chosen = {side: getattr(self.instance, f"{side}_camera") for side in ("front", "back")}
+        if not (self.instance.camera and any(chosen.values()) and native.WINDOWS
+                and not installer.needs_legacy_emulator(self.instance.api)):
+            return []
+        fed = camfeed.fed(instances.webcams())
+        return [(side, f"{self.instance.id}-{side}", name) for side, name in chosen.items() if name in fed]
 
     def sim_profile(self, number):
         """A copy of the image's SIM profile carrying this number, or None when the image has no such SIM"""
