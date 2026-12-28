@@ -185,10 +185,27 @@ begin
   RegWriteExpandStringValue(HKA, EnvironmentKey, 'Path', Copy(Paths, 2, Length(Paths) - 2));
 end;
 
+// The process that carries a camera to a running Android is Androidbox.exe too, and can outlive the window, which
+// is all AppMutex sees. While it runs the file can't be replaced or removed, so it is ended; its Android carries on
+procedure EndCameraHelpers;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name=''Androidbox.exe''\" | ' +
+       'Where-Object CommandLine -like ''* camera-feed *'' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force; ' +
+       'Wait-Process -Id $_.ProcessId -Timeout 10 -ErrorAction SilentlyContinue }"',
+       '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Log(Format('Camera helpers ended, powershell said %d', [Code]));
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
-    RemoveUserInstall
+  begin
+    EndCameraHelpers;
+    RemoveUserInstall;
+  end
   else if CurStep = ssPostInstall then
   begin
     AddCommandToPath;
@@ -215,7 +232,10 @@ var
   Data, Moved, Shown: String;
 begin
   if CurUninstallStep = usUninstall then
+  begin
+    EndCameraHelpers;
     RemoveCommandFromPath;
+  end;
   if CurUninstallStep <> usPostUninstall then
     Exit;
   Data := ExpandConstant('{localappdata}\Androidbox');
