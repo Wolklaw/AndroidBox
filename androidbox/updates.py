@@ -5,6 +5,7 @@ import urllib.request
 from dataclasses import dataclass
 
 from . import REPOSITORY, VERSION, native, paths
+from .i18n import _
 
 RELEASES = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 # Only an installer that GitHub itself serves from this project's releases is ever downloaded (GitHub's
@@ -112,7 +113,7 @@ def download(release, progress):
             progress(done, release.size)
     if done != release.size or digest.hexdigest() != release.sha256:
         partial.unlink(missing_ok=True)
-        raise RuntimeError("The download didn't match what GitHub published, so it was thrown away")
+        raise RuntimeError(_("The download didn't match what GitHub published, so it was thrown away"))
     file = folder() / release.name
     partial.replace(file)
     return file

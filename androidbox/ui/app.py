@@ -6,10 +6,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from .. import VERSION, native, paths, settings, system
-from . import theme, widgets
-from .theme import Fonts, stylesheet
-from .window import MainWindow
+from .. import VERSION, i18n, native, paths, settings, system
 
 TITLE = "Androidbox"
 REQUESTS = "Androidbox-requests"
@@ -67,15 +64,16 @@ def listen(window):
 
 
 def files_missing():
+    _ = i18n._
     box = QMessageBox()
     box.setWindowTitle(TITLE)
     box.setIcon(QMessageBox.Icon.Warning)
-    box.setText("Androidbox's files aren't there")
-    box.setInformativeText(f"Androidbox keeps its files in {paths.HOME}, and that folder isn't available. If it's on a "
-                           "drive that's unplugged, connect it and open Androidbox again. Or start fresh in the "
-                           "default folder.")
-    fresh = box.addButton("Use the default folder", QMessageBox.ButtonRole.AcceptRole)
-    box.addButton("Quit", QMessageBox.ButtonRole.RejectRole)
+    box.setText(_("Androidbox's files aren't there"))
+    box.setInformativeText(_("Androidbox keeps its files in {home}, and that folder isn't available. If it's on a "
+                             "drive that's unplugged, connect it and open Androidbox again. Or start fresh in the "
+                             "default folder.").format(home=paths.HOME))
+    fresh = box.addButton(_("Use the default folder"), QMessageBox.ButtonRole.AcceptRole)
+    box.addButton(_("Quit"), QMessageBox.ButtonRole.RejectRole)
     box.exec()
     if box.clickedButton() is fresh:
         paths.LOCATION.unlink(missing_ok=True)
@@ -95,8 +93,15 @@ def main():
     app.setApplicationName(TITLE)
     app.setWindowIcon(QIcon(str(paths.ICON)))
     app.setQuitOnLastWindowClosed(False)
+    saved = settings.read(paths.SETTINGS) if not paths.home_missing() else {}
+    # Set the language before any UI module is imported so module-level labels and Qt dialogs use it
+    i18n.use(saved.get("language"))
+    i18n.install_qt_translator(app)
+    from . import theme, widgets
+    from .theme import Fonts, stylesheet
+    from .window import MainWindow
     # The theme is chosen before any window exists, so everything is built in its colours
-    theme.use(settings.read(paths.SETTINGS).get("theme") if not paths.home_missing() else None)
+    theme.use(saved.get("theme"))
     widgets.refresh_colors()
     Fonts.load()
     app.setStyleSheet(stylesheet())

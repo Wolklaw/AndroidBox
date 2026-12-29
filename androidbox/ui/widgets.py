@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QGraphicsO
                                QPushButton, QSizePolicy, QToolButton, QToolTip, QVBoxLayout, QWidget)
 
 from .. import native
+from ..i18n import N_, _
 from . import theme
 from .theme import COLORS, ICONS, Fonts
 
@@ -251,7 +252,7 @@ class TabButton(SidebarButton):
 
 
 POWER_ZONE = QRectF(-44, 22, 30, 28)
-STATE_WORDS = {"on": "Running", "booting": "Starting", "stopping": "Stopping", "crashed": "Stopped"}
+STATE_WORDS = {"on": N_("Running"), "booting": N_("Starting"), "stopping": N_("Stopping"), "crashed": N_("Stopped")}
 
 
 class InstanceButton(SidebarButton):
@@ -278,7 +279,7 @@ class InstanceButton(SidebarButton):
         # The card cuts long names short, so its tooltip has the whole name, and the power button says what it does
         if event.type() == QEvent.Type.ToolTip:
             if self.state not in ("booting", "stopping") and self.power_zone().contains(QPointF(event.pos())):
-                text = "Start" if self.state in ("off", "crashed") else "Stop"
+                text = _("Start") if self.state in ("off", "crashed") else _("Stop")
             else:
                 text = self.instance.name
             QToolTip.showText(event.globalPos(), text, self)
@@ -365,7 +366,7 @@ class InstanceButton(SidebarButton):
         painter.drawEllipse(QRectF(left, 42, 7, 7))
         painter.setPen(QColor(COLORS["muted"] if self.state == "on" else COLORS["faint"]))
         painter.setFont(text_font(12))
-        words = STATE_WORDS.get(self.state, "Off")
+        words = _(STATE_WORDS.get(self.state, N_("Off")))
         line = f"{words}  ·  {self.stats}" if self.stats and self.state == "on" else words
         painter.drawText(QRectF(left + 14, 36, self.width() - left - 22, 20), Qt.AlignmentFlag.AlignVCenter,
                          painter.fontMetrics().elidedText(line, Qt.TextElideMode.ElideRight,
@@ -553,7 +554,7 @@ class Offer(QFrame):
         self.text = label("")
         self.text.setStyleSheet("background: transparent;")
         self.yes = button("", self.accept)
-        self.no = button("Not now", self.dismiss, kind="secondary")
+        self.no = button(_("Not now"), self.dismiss, kind="secondary")
         for widget in (self.text, self.yes, self.no):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             layout.addWidget(widget)
@@ -649,8 +650,8 @@ class Modal(QWidget):
             self.primary = widget
         return widget
 
-    def cancel(self, text="Cancel"):
-        return self.action(text, kind="secondary")
+    def cancel(self, text=None):
+        return self.action(_("Cancel") if text is None else text, kind="secondary")
 
     def open(self):
         self.show()

@@ -1,0 +1,5236 @@
+# French translations for Androidbox.
+# Copyright (C) Wolklaw
+msgid ""
+msgstr ""
+"Project-Id-Version: Androidbox\n"
+"Report-Msgid-Bugs-To: https://github.com/Wolklaw/Androidbox/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: androidbox/browser.py:49
+msgid "The Firefox download was damaged. Try again."
+msgstr "Le téléchargement de Firefox est corrompu. Réessayez."
+
+#: androidbox/browser.py:61
+#, python-brace-format
+msgid "Firefox didn't install: {reason}"
+msgstr "Firefox ne s'est pas installé : {reason}"
+
+#: androidbox/diagnostics.py:29
+msgid "Windows' virtualization isn't working"
+msgstr "La virtualisation de Windows ne fonctionne pas"
+
+#: androidbox/diagnostics.py:32
+msgid "Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart the PC, and check that virtualization is enabled in the BIOS. Other virtual machine software can also take it over."
+msgstr "Android a besoin de la plateforme d'hyperviseur Windows. Activez-la dans les Fonctionnalités Windows, redémarrez le PC et vérifiez que la virtualisation est activée dans le BIOS. D'autres logiciels de machine virtuelle peuvent aussi l'accaparer."
+
+#: androidbox/diagnostics.py:34
+msgid "KVM isn't working"
+msgstr "KVM ne fonctionne pas"
+
+#: androidbox/diagnostics.py:37
+msgid "Android needs KVM. Check that virtualization (SVM or VT-x) is on in the BIOS, that /dev/kvm exists, and that your user can open it: it is usually allowed by default, otherwise add yourself to the kvm group and sign in again."
+msgstr "Android a besoin de KVM. Vérifiez que la virtualisation (SVM ou VT-x) est activée dans le BIOS, que /dev/kvm existe et que votre utilisateur peut y accéder : c'est généralement autorisé par défaut, sinon ajoutez-vous au groupe kvm et reconnectez-vous."
+
+#: androidbox/diagnostics.py:40
+msgid "The drive is full"
+msgstr "Le disque est plein"
+
+#: androidbox/diagnostics.py:43
+msgid "There isn't enough free space on the drive that holds this instance. Free some space, or move the instance to another drive in Settings."
+msgstr "Il n'y a plus assez d'espace libre sur le disque qui contient cette instance. Libérez de l'espace ou déplacez l'instance vers un autre disque dans les Paramètres."
+
+#: androidbox/diagnostics.py:45
+msgid "The PC ran out of memory"
+msgstr "Le PC manque de mémoire"
+
+#: androidbox/diagnostics.py:48
+msgid "The PC couldn't give this instance the memory it asked for. Close other programs or lower its Memory in Settings, especially if other instances are running."
+msgstr "Le PC n'a pas pu allouer la mémoire demandée par cette instance. Fermez d'autres programmes ou réduisez sa mémoire dans les Paramètres, surtout si d'autres instances tournent."
+
+#: androidbox/diagnostics.py:50
+msgid "Graphics couldn't start"
+msgstr "Le moteur graphique n'a pas pu démarrer"
+
+#: androidbox/diagnostics.py:54
+msgid "The graphics card or its driver failed. Update your graphics driver, or choose Automatic or Software graphics in this instance's Settings."
+msgstr "La carte graphique ou son pilote a échoué. Mettez à jour votre pilote graphique, ou choisissez Automatique ou Logiciel dans les Paramètres de cette instance."
+
+#: androidbox/diagnostics.py:56
+msgid "The Android image is damaged or missing"
+msgstr "L'image Android est endommagée ou manquante"
+
+#: androidbox/diagnostics.py:59
+msgid "A file Android needs to start is missing or damaged. Download the Android image again from Settings."
+msgstr "Un fichier nécessaire au démarrage d'Android est manquant ou endommagé. Retéléchargez l'image Android dans les Paramètres."
+
+#: androidbox/diagnostics.py:60
+msgid "Another copy of this instance is running"
+msgstr "Une autre copie de cette instance est déjà lancée"
+
+#: androidbox/diagnostics.py:63
+msgid "This instance is still open somewhere, maybe in a window that is shutting down. Wait a moment, or end qemu-system-x86_64 in Task Manager, then start it again."
+msgstr "Cette instance est encore ouverte ailleurs, peut-être dans une fenêtre en cours de fermeture. Patientez un instant ou fermez qemu-system-x86_64 dans le Gestionnaire des tâches, puis relancez-la."
+
+#: androidbox/diagnostics.py:65
+msgid "The emulator crashed"
+msgstr "L'émulateur a planté"
+
+#: androidbox/diagnostics.py:68
+msgid "The emulator program itself crashed. Try Automatic or Software graphics in this instance's Settings, and update your graphics driver."
+msgstr "Le programme de l'émulateur lui-même a planté. Essayez les graphismes Automatique ou Logiciel dans les Paramètres de cette instance et mettez à jour votre pilote graphique."
+
+#: androidbox/emulator.py:403
+msgid "No APK files inside this package"
+msgstr "Aucun fichier APK dans ce paquet"
+
+#: androidbox/emulator.py:412
+#, python-brace-format
+msgid "The app installed, but its game data didn't copy: {error}"
+msgstr "L'appli est installée, mais ses données de jeu n'ont pas pu être copiées : {error}"
+
+#: androidbox/emulator.py:431
+msgid "The copy took too long and was stopped"
+msgstr "La copie a pris trop de temps et a été interrompue"
+
+#: androidbox/emulator.py:442
+msgid "The file arrived incomplete"
+msgstr "Le fichier est arrivé incomplet"
+
+#: androidbox/gamelist.py:107
+#, python-brace-format
+msgid "1 core"
+msgid_plural "{count} cores"
+msgstr[0] "1 cœur"
+msgstr[1] "{count} cœurs"
+
+#: androidbox/gamelist.py:130
+#: androidbox/ui/pages.py:706
+#, python-brace-format
+msgid "{count} core"
+msgid_plural "{count} cores"
+msgstr[0] "{count} cœur"
+msgstr[1] "{count} cœurs"
+
+#: androidbox/gamelist.py:21
+#: androidbox/ui/pages.py:1995
+msgid "Doesn't work"
+msgstr "Ne fonctionne pas"
+
+#: androidbox/gamelist.py:21
+#: androidbox/ui/pages.py:1994
+msgid "Partly works"
+msgstr "Fonctionne partiellement"
+
+#: androidbox/gamelist.py:21
+#: androidbox/ui/pages.py:1994
+msgid "Works"
+msgstr "Fonctionne"
+
+#: androidbox/gamelist.py:256
+#, python-brace-format
+msgid "{status} on {android}"
+msgstr "{status} sur {android}"
+
+#: androidbox/gamelist.py:258
+#, python-brace-format
+msgid "{status}, this is {android}"
+msgstr "{status}, ici {android}"
+
+#: androidbox/gamelist.py:260
+#, python-brace-format
+msgid "{status}  ·  has a setup"
+msgstr "{status}  ·  config incluse"
+
+#: androidbox/gamelist.py:375
+msgid "under a minute"
+msgstr "moins d'une minute"
+
+#: androidbox/gamelist.py:377
+#: androidbox/macros.py:20
+#, python-brace-format
+msgid "1 minute"
+msgid_plural "{count} minutes"
+msgstr[0] "1 minute"
+msgstr[1] "{count} minutes"
+
+#: androidbox/gamelist.py:379
+#, python-brace-format
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} heure"
+msgstr[1] "{count} heures"
+
+#: androidbox/helper.py:108
+msgid "Nothing typed: click a text field on the phone first"
+msgstr "Rien n'a été saisi : cliquez d'abord dans un champ de texte sur le téléphone"
+
+#: androidbox/helper.py:124
+msgid "no reason given"
+msgstr "aucune raison indiquée"
+
+#: androidbox/helper.py:125
+#, python-brace-format
+msgid "Android wouldn't switch to the helper's keyboard ({detail}). Some phones only allow it with USB debugging (Security settings) turned on in Developer options"
+msgstr "Android n'a pas voulu activer le clavier de l'assistant ({detail}). Certains téléphones ne l'autorisent qu'avec le débogage USB (paramètres de sécurité) activé dans les options pour les développeurs"
+
+#: androidbox/helper.py:132
+msgid "Android wouldn't let the helper read notifications. On the phone, open Settings, Notifications, Notification access and allow Androidbox helper"
+msgstr "Android n'a pas autorisé l'assistant à lire les notifications. Sur le téléphone, ouvrez Paramètres, Notifications, Accès aux notifications et autorisez Androidbox helper"
+
+#: androidbox/i18n.py:51
+msgid "System"
+msgstr "Système"
+
+#: androidbox/installer.py:268
+#, python-brace-format
+msgid "Google's repository has no {host} build of {path}"
+msgstr "Le dépôt Google ne propose pas de version {host} pour {path}"
+
+#: androidbox/installer.py:292
+#, python-brace-format
+msgid "The connection dropped while downloading {label}"
+msgstr "La connexion a été interrompue pendant le téléchargement de {label}"
+
+#: androidbox/installer.py:338
+#, python-brace-format
+msgid "The download of {label} was damaged. Try again."
+msgstr "Le téléchargement de {label} est corrompu. Réessayez."
+
+#: androidbox/instances.py:23
+#: androidbox/ui/pages.py:682
+#: androidbox/ui/pages.py:672
+msgid "Automatic"
+msgstr "Automatique"
+
+#: androidbox/instances.py:23
+msgid "Graphics card"
+msgstr "Carte graphique"
+
+#: androidbox/instances.py:23
+msgid "Software (slow)"
+msgstr "Logiciel (lent)"
+
+#: androidbox/instances.py:234
+msgid "Type a proxy first"
+msgstr "Saisissez d'abord un proxy"
+
+#: androidbox/instances.py:236
+msgid "That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port"
+msgstr "Cela ne ressemble pas à un proxy. Essayez host:port ou socks5://user:pass@host:port"
+
+#: androidbox/instances.py:247
+#, python-brace-format
+msgid "All your instances together are set to {total:.0f} GB of memory and this PC has {host:.0f} GB. Running them at the same time can slow Windows down or make Android close. Lower some of them, or run fewer at once."
+msgstr "Toutes vos instances réunies sont réglées sur {total:.0f} Go de mémoire et ce PC en a {host:.0f} Go. Les lancer en même temps peut ralentir Windows ou fermer Android. Réduisez-en quelques-unes ou lancez-en moins à la fois."
+
+#: androidbox/instances.py:252
+#, python-brace-format
+msgid "Only {free:.0f} GB is free on the drive that holds this instance. Android needs room to grow, and it stops when the drive fills up. Free some space, or move the instance to another drive."
+msgstr "Il ne reste que {free:.0f} Go de libre sur le disque de cette instance. Android a besoin d'espace pour grandir et s'arrête quand le disque est plein. Libérez de l'espace ou déplacez l'instance sur un autre disque."
+
+#: androidbox/instances.py:274
+msgid "Your connection"
+msgstr "Votre connexion"
+
+#: androidbox/instances.py:275
+msgid "4G"
+msgstr "4G"
+
+#: androidbox/instances.py:276
+msgid "3G"
+msgstr "3G"
+
+#: androidbox/instances.py:277
+msgid "Slow (EDGE)"
+msgstr "Lent (EDGE)"
+
+#: androidbox/instances.py:278
+msgid "Very slow (GPRS)"
+msgstr "Très lent (GPRS)"
+
+#: androidbox/instances.py:45
+#: androidbox/ui/window.py:1171
+msgid "Phone"
+msgstr "Téléphone"
+
+#: androidbox/instances.py:45
+msgid "Phone (light)"
+msgstr "Téléphone (léger)"
+
+#: androidbox/instances.py:45
+msgid "Phone (tall)"
+msgstr "Téléphone (allongé)"
+
+#: androidbox/instances.py:46
+msgid "Tablet"
+msgstr "Tablette"
+
+#: androidbox/instances.py:46
+msgid "Tablet (QHD)"
+msgstr "Tablette (QHD)"
+
+#: androidbox/instances.py:46
+msgid "Tablet (light)"
+msgstr "Tablette (légère)"
+
+#: androidbox/instances.py:47
+msgctxt "display"
+msgid "Custom"
+msgstr "Personnalisé"
+
+#: androidbox/instances.py:488
+#, python-brace-format
+msgid "Androidbox supports up to {count} instance"
+msgid_plural "Androidbox supports up to {count} instances"
+msgstr[0] "Androidbox prend en charge jusqu'à {count} instance"
+msgstr[1] "Androidbox prend en charge jusqu'à {count} instances"
+
+#: androidbox/instances.py:526
+#, python-brace-format
+msgid "Give the instance a name of 1 to {limit} characters"
+msgstr "Donnez à l'instance un nom de 1 à {limit} caractères"
+
+#: androidbox/instances.py:529
+#, python-brace-format
+msgid "The display is one of: {options}"
+msgstr "L'affichage doit être l'un des suivants : {options}"
+
+#: androidbox/instances.py:532
+#, python-brace-format
+msgid "The Android version is one of: {options}"
+msgstr "La version d'Android doit être l'une des suivantes : {options}"
+
+#: androidbox/instances.py:537
+#, python-brace-format
+msgid "The storage size is one of: {options} (GB)"
+msgstr "La taille du stockage doit être l'une des suivantes : {options} (Go)"
+
+#: androidbox/instances.py:542
+msgid "Give between 1 and 64 cores"
+msgstr "Indiquez entre 1 et 64 cœurs"
+
+#: androidbox/instances.py:546
+msgid "Give between 1024 and 65536 MB of memory"
+msgstr "Indiquez entre 1024 et 65536 Mo de mémoire"
+
+#: androidbox/instances.py:550
+#, python-brace-format
+msgid "Graphics is one of: {options}"
+msgstr "Le mode graphique doit être l'un des suivants : {options}"
+
+#: androidbox/instances.py:623
+msgid "This file isn't an Androidbox backup"
+msgstr "Ce fichier n'est pas une sauvegarde Androidbox"
+
+#: androidbox/instances.py:636
+msgid "This backup contains unsafe file paths"
+msgstr "Cette sauvegarde contient des chemins de fichiers dangereux"
+
+#: androidbox/keymap.py:100
+msgid "Move, jump and two attacks"
+msgstr "Déplacer, sauter et deux attaques"
+
+#: androidbox/keymap.py:103
+msgid "Swipe up, down, left and right with the arrow keys"
+msgstr "Balayer vers le haut, le bas, la gauche et la droite avec les flèches"
+
+#: androidbox/keymap.py:49
+#, python-brace-format
+msgid "Joystick on {keys}, the D-pad and the left stick"
+msgstr "Joystick sur {keys}, la croix directionnelle et le stick gauche"
+
+#: androidbox/keymap.py:51
+#, python-brace-format
+msgid "Tilt: {keys} tip the device, like steering a wheel"
+msgstr "Inclinaison : {keys} penchent l'appareil comme un volant"
+
+#: androidbox/keymap.py:54
+#, python-brace-format
+msgid "Aim: {key} locks the mouse to look around. The right stick works too"
+msgstr "Visée : {key} verrouille la souris pour regarder autour. Le stick droit fonctionne aussi"
+
+#: androidbox/keymap.py:56
+#, python-brace-format
+msgid "Look: hold {key} and move the mouse to look around"
+msgstr "Regard : maintenez {key} et bougez la souris pour regarder autour"
+
+#: androidbox/keymap.py:58
+#, python-brace-format
+msgid "Skill: hold {key}, point with the mouse, release to cast"
+msgstr "Compétence : maintenez {key}, visez avec la souris, relâchez pour lancer"
+
+#: androidbox/keymap.py:60
+#, python-brace-format
+msgid "Turbo: hold {key} to tap rapidly at {x:.0%} across, {y:.0%} down"
+msgstr "Turbo : maintenez {key} pour appuyer vite à {x:.0%} en largeur, {y:.0%} en hauteur"
+
+#: androidbox/keymap.py:63
+#, python-brace-format
+msgid "Swipe: {key} drags along the arrow"
+msgstr "Balayage : {key} glisse le long de la flèche"
+
+#: androidbox/keymap.py:65
+#, python-brace-format
+msgid "Hold: {key} presses {x:.0%} across, {y:.0%} down and holds until you press it again"
+msgstr "Maintien : {key} appuie à {x:.0%} en largeur, {y:.0%} en hauteur jusqu'à un nouvel appui"
+
+#: androidbox/keymap.py:68
+#, python-brace-format
+msgid "Macro: {key} plays {macro}, and stops it if you press it again"
+msgstr "Macro : {key} lance {macro} et l'arrête à un nouvel appui"
+
+#: androidbox/keymap.py:69
+msgid "a macro"
+msgstr "une macro"
+
+#: androidbox/keymap.py:70
+#, python-brace-format
+msgid "Tap at {x:.0%} across, {y:.0%} down"
+msgstr "Appui à {x:.0%} en largeur, {y:.0%} en hauteur"
+
+#: androidbox/keymap.py:83
+msgid "Move, aim with the mouse, fire, scope, jump, reload, crouch and sprint"
+msgstr "Déplacer, viser à la souris, tirer, zoomer, sauter, recharger, s'accroupir et sprinter"
+
+#: androidbox/keymap.py:89
+msgid "Move, attack, four skills you aim with the mouse, two spells and recall"
+msgstr "Déplacer, attaquer, quatre compétences visées à la souris, deux sorts et rappel"
+
+#: androidbox/keymap.py:97
+msgid "Steer by tilting the device with A and D, plus gas, brake and boost"
+msgstr "Tourner en inclinant l'appareil avec A et D, plus gaz, frein et boost"
+
+#: androidbox/macros.py:12
+msgid "10 times"
+msgstr "10 fois"
+
+#: androidbox/macros.py:12
+msgid "2 times"
+msgstr "2 fois"
+
+#: androidbox/macros.py:12
+msgid "25 times"
+msgstr "25 fois"
+
+#: androidbox/macros.py:12
+msgid "5 times"
+msgstr "5 fois"
+
+#: androidbox/macros.py:12
+msgid "Once"
+msgstr "Une fois"
+
+#: androidbox/macros.py:13
+msgid "100 times"
+msgstr "100 fois"
+
+#: androidbox/macros.py:13
+msgid "50 times"
+msgstr "50 fois"
+
+#: androidbox/macros.py:13
+msgid "Until I stop it"
+msgstr "Jusqu'à ce que je l'arrête"
+
+#: androidbox/macros.py:157
+msgid "If the marked area looks the same, do the steps up to End if"
+msgstr "Si la zone marquée est identique, exécuter les étapes jusqu'à Fin si"
+
+#: androidbox/macros.py:159
+msgid "End if"
+msgstr "Fin si"
+
+#: androidbox/macros.py:161
+msgid "Repeat the steps up to Until"
+msgstr "Répéter les étapes jusqu'à Jusqu'à"
+
+#: androidbox/macros.py:163
+#, python-brace-format
+msgid "Until the marked area looks the same (at most {count} time)"
+msgid_plural "Until the marked area looks the same (at most {count} times)"
+msgstr[0] "Jusqu'à ce que la zone marquée soit identique (au plus {count} fois)"
+msgstr[1] "Jusqu'à ce que la zone marquée soit identique (au plus {count} fois)"
+
+#: androidbox/macros.py:166
+#, python-brace-format
+msgid "up to {seconds:g} s"
+msgstr "jusqu'à {seconds:g} s"
+
+#: androidbox/macros.py:167
+msgid "no time limit"
+msgstr "sans limite de temps"
+
+#: androidbox/macros.py:169
+#, python-brace-format
+msgid "Tap the marked picture when it shows up ({limit})"
+msgstr "Appuyer sur l'image marquée dès qu'elle apparaît ({limit})"
+
+#: androidbox/macros.py:171
+#, python-brace-format
+msgid "Wait until the screen stops changing for {hold:g} s ({limit})"
+msgstr "Attendre que l'écran ne bouge plus pendant {hold:g} s ({limit})"
+
+#: androidbox/macros.py:173
+#, python-brace-format
+msgid "Wait until the marked area looks the same ({limit})"
+msgstr "Attendre que la zone marquée soit identique ({limit})"
+
+#: androidbox/macros.py:180
+#, python-brace-format
+msgid "Key {key}"
+msgstr "Touche {key}"
+
+#: androidbox/macros.py:182
+msgid "Other input"
+msgstr "Autre entrée"
+
+#: androidbox/macros.py:187
+#, python-brace-format
+msgid "Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s"
+msgstr "Balayer de {x1}, {y1} vers {x2}, {y2} en {seconds:.1f} s"
+
+#: androidbox/macros.py:190
+#, python-brace-format
+msgid "Hold at {x}, {y} for {seconds:.1f}s"
+msgstr "Maintenir à {x}, {y} pendant {seconds:.1f} s"
+
+#: androidbox/macros.py:191
+#, python-brace-format
+msgid "Tap at {x}, {y}"
+msgstr "Appuyer à {x}, {y}"
+
+#: androidbox/macros.py:20
+msgid "10 seconds"
+msgstr "10 secondes"
+
+#: androidbox/macros.py:20
+msgid "30 seconds"
+msgstr "30 secondes"
+
+#: androidbox/macros.py:20
+msgid "5 minutes"
+msgstr "5 minutes"
+
+#: androidbox/macros.py:21
+#: androidbox/ui/pages.py:722
+msgid "No limit"
+msgstr "Sans limite"
+
+#: androidbox/macros.py:473
+#: androidbox/macros.py:483
+#, python-brace-format
+msgid "Macro stopped: {step} didn't happen in time"
+msgstr "Macro arrêtée : {step} ne s'est pas produit à temps"
+
+#: androidbox/macros.py:494
+#, python-brace-format
+msgid "Macro stopped: repeated {count} time and the marked area never looked the same"
+msgid_plural "Macro stopped: repeated {count} times and the marked area never looked the same"
+msgstr[0] "Macro arrêtée : répétée {count} fois sans que la zone marquée soit identique"
+msgstr[1] "Macro arrêtée : répétée {count} fois sans que la zone marquée soit identique"
+
+#: androidbox/macros.py:88
+#, python-brace-format
+msgid "A macro called {name} already exists"
+msgstr "Une macro appelée {name} existe déjà"
+
+#: androidbox/mirror.py:121
+msgid "The download of scrcpy's server didn't match its checksum"
+msgstr "Le téléchargement du serveur scrcpy ne correspond pas à sa somme de contrôle"
+
+#: androidbox/mirror.py:268
+#, python-brace-format
+msgid "SDL couldn't start its sound: {error}"
+msgstr "SDL n'a pas pu démarrer le son : {error}"
+
+#: androidbox/mirror.py:273
+#, python-brace-format
+msgid "SDL couldn't open a sound device: {error}"
+msgstr "SDL n'a pas pu ouvrir de périphérique audio : {error}"
+
+#: androidbox/mirror.py:415
+#, python-brace-format
+msgid "Couldn't copy scrcpy's server to the phone: {error}"
+msgstr "Impossible de copier le serveur scrcpy sur le téléphone : {error}"
+
+#: androidbox/mirror.py:421
+#, python-brace-format
+msgid "adb couldn't forward a port to the phone: {error}"
+msgstr "adb n'a pas pu rediriger de port vers le téléphone : {error}"
+
+#: androidbox/mirror.py:480
+#, python-brace-format
+msgid "scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is still allowed. The server said: {reason}"
+msgstr "Le serveur scrcpy n'a pas démarré sur le téléphone. Déverrouillez-le et vérifiez que le débogage USB est toujours autorisé. Le serveur a répondu : {reason}"
+
+#: androidbox/mirror.py:483
+msgid "scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is still allowed"
+msgstr "Le serveur scrcpy n'a pas démarré sur le téléphone. Déverrouillez-le et vérifiez que le débogage USB est toujours autorisé"
+
+#: androidbox/mirror.py:938
+msgid "The phone didn't send a screenshot"
+msgstr "Le téléphone n'a pas envoyé de capture d'écran"
+
+#: androidbox/mirror.py:958
+msgid "The phone hasn't sent a picture yet"
+msgstr "Le téléphone n'a pas encore envoyé d'image"
+
+#: androidbox/profiles.py:142
+msgid "Give the profile a name"
+msgstr "Donnez un nom au profil"
+
+#: androidbox/profiles.py:144
+#, python-brace-format
+msgid "A profile called {name} already exists"
+msgstr "Un profil appelé {name} existe déjà"
+
+#: androidbox/profiles.py:173
+#: androidbox/ui/window.py:1764
+msgid "Keep at least one profile"
+msgstr "Gardez au moins un profil"
+
+#: androidbox/profiles.py:221
+msgid "Give the preset a name"
+msgstr "Donnez un nom au préréglage"
+
+#: androidbox/profiles.py:245
+#: androidbox/profiles.py:251
+msgid "This file isn't an Androidbox profile"
+msgstr "Ce fichier n'est pas un profil Androidbox"
+
+#: androidbox/profiles.py:261
+msgid "This profile contains unsafe file paths"
+msgstr "Ce profil contient des chemins de fichiers dangereux"
+
+#: androidbox/relocate.py:67
+msgid "Androidbox already keeps its files there"
+msgstr "Androidbox stocke déjà ses fichiers à cet endroit"
+
+#: androidbox/relocate.py:69
+msgid "Pick a folder outside the current Androidbox folder"
+msgstr "Choisissez un dossier en dehors du dossier Androidbox actuel"
+
+#: androidbox/relocate.py:71
+#, python-brace-format
+msgid "{target} already has files in it. Pick an empty folder"
+msgstr "{target} contient déjà des fichiers. Choisissez un dossier vide"
+
+#: androidbox/relocate.py:77
+#, python-brace-format
+msgid "That drive has {free:.1f} GB free and Androidbox needs {needed:.1f} GB"
+msgstr "Ce disque a {free:.1f} Go libres et Androidbox a besoin de {needed:.1f} Go"
+
+#: androidbox/socks_relay.py:100
+#: androidbox/socks_relay.py:36
+msgid "the proxy closed the connection"
+msgstr "le proxy a fermé la connexion"
+
+#: androidbox/socks_relay.py:101
+#, python-brace-format
+msgid "the proxy answered with an error ({status})"
+msgstr "le proxy a répondu par une erreur ({status})"
+
+#: androidbox/socks_relay.py:102
+msgid "not an HTTP reply"
+msgstr "pas une réponse HTTP"
+
+#: androidbox/socks_relay.py:129
+#, python-brace-format
+msgid "{host} can't be looked up ({error})"
+msgstr "impossible de résoudre {host} ({error})"
+
+#: androidbox/socks_relay.py:131
+#, python-brace-format
+msgid "no answer from {host}:{port} after {timeout} seconds"
+msgstr "aucune réponse de {host}:{port} après {timeout} secondes"
+
+#: androidbox/socks_relay.py:133
+#, python-brace-format
+msgid "{host}:{port} refused the connection, so nothing is listening there"
+msgstr "{host}:{port} a refusé la connexion ; rien n'écoute sur ce port"
+
+#: androidbox/socks_relay.py:18
+msgid "general failure"
+msgstr "échec général"
+
+#: androidbox/socks_relay.py:18
+msgid "network unreachable"
+msgstr "réseau inaccessible"
+
+#: androidbox/socks_relay.py:18
+msgid "not allowed by the proxy's rules"
+msgstr "interdit par les règles du proxy"
+
+#: androidbox/socks_relay.py:184
+#, python-brace-format
+msgid "The proxy works ({kind})"
+msgstr "Le proxy fonctionne ({kind})"
+
+#: androidbox/socks_relay.py:186
+#, python-brace-format
+msgid "Couldn't use the proxy: {detail}"
+msgstr "Impossible d'utiliser le proxy : {detail}"
+
+#: androidbox/socks_relay.py:19
+msgid "connection refused"
+msgstr "connexion refusée"
+
+#: androidbox/socks_relay.py:19
+msgid "host unreachable"
+msgstr "hôte inaccessible"
+
+#: androidbox/socks_relay.py:19
+msgid "timed out"
+msgstr "délai dépassé"
+
+#: androidbox/socks_relay.py:20
+msgid "address type not supported"
+msgstr "type d'adresse non pris en charge"
+
+#: androidbox/socks_relay.py:20
+msgid "command not supported"
+msgstr "commande non prise en charge"
+
+#: androidbox/socks_relay.py:47
+msgid "that isn't a SOCKS5 proxy (it didn't answer like one)"
+msgstr "ce n'est pas un proxy SOCKS5 (il n'a pas répondu comme tel)"
+
+#: androidbox/socks_relay.py:49
+msgid "the proxy refused every login method"
+msgstr "le proxy a refusé toutes les méthodes d'authentification"
+
+#: androidbox/socks_relay.py:53
+msgid "the proxy login is too long"
+msgstr "l'identifiant du proxy est trop long"
+
+#: androidbox/socks_relay.py:58
+msgid "the proxy wants a login method Androidbox doesn't support"
+msgstr "le proxy demande une méthode d'authentification qu'Androidbox ne gère pas"
+
+#: androidbox/socks_relay.py:62
+msgid "error"
+msgstr "erreur"
+
+#: androidbox/socks_relay.py:63
+#, python-brace-format
+msgid "the proxy couldn't reach {host}:{port} ({reason}, code {code})"
+msgstr "le proxy n'a pas pu joindre {host}:{port} ({reason}, code {code})"
+
+#: androidbox/socks_relay.py:96
+#: androidbox/socks_relay.py:56
+msgid "the proxy rejected the username or password"
+msgstr "le proxy a refusé le nom d'utilisateur ou le mot de passe"
+
+#: androidbox/socks_relay.py:98
+msgid "that is a SOCKS5 proxy: enter it as socks5://user:pass@host:port"
+msgstr "c'est un proxy SOCKS5 : saisissez-le sous la forme socks5://user:pass@host:port"
+
+#: androidbox/system.py:147
+msgid "Windows couldn't create the shortcut"
+msgstr "Windows n'a pas pu créer le raccourci"
+
+#: androidbox/system.py:19
+msgid "Windows"
+msgstr "Windows"
+
+#: androidbox/system.py:19
+msgid "your desktop"
+msgstr "votre bureau"
+
+#: androidbox/system.py:243
+#, python-brace-format
+msgid "The update has an unexpected file in it: {name}"
+msgstr "La mise à jour contient un fichier inattendu : {name}"
+
+#: androidbox/system.py:247
+msgid "The update isn't an Androidbox release"
+msgstr "La mise à jour n'est pas une version d'Androidbox"
+
+#: androidbox/system.py:259
+msgid "This copy of Androidbox wasn't installed with install.sh, so it can't update itself"
+msgstr "Cette copie d'Androidbox n'a pas été installée avec install.sh ; elle ne peut pas se mettre à jour elle-même"
+
+#: androidbox/ui/app.py:71
+msgid "Androidbox's files aren't there"
+msgstr "Les fichiers d'Androidbox sont introuvables"
+
+#: androidbox/ui/app.py:72
+#, python-brace-format
+msgid "Androidbox keeps its files in {home}, and that folder isn't available. If it's on a drive that's unplugged, connect it and open Androidbox again. Or start fresh in the default folder."
+msgstr "Androidbox stocke ses fichiers dans {home}, mais ce dossier est indisponible. S'il est sur un disque débranché, rebranchez-le et rouvrez Androidbox. Sinon, repartez à zéro dans le dossier par défaut."
+
+#: androidbox/ui/app.py:75
+msgid "Use the default folder"
+msgstr "Utiliser le dossier par défaut"
+
+#: androidbox/ui/app.py:76
+msgid "Quit"
+msgstr "Quitter"
+
+#: androidbox/ui/controller.py:187
+#, python-brace-format
+msgid "{name}: Quick Boot stalled, doing a full restart"
+msgstr "{name} : démarrage rapide bloqué, redémarrage complet"
+
+#: androidbox/ui/controller.py:192
+#, python-brace-format
+msgid "{name}: Android didn't finish starting, so it was stopped"
+msgstr "{name} : Android n'a pas fini de démarrer et a été arrêté"
+
+#: androidbox/ui/controller.py:250
+#, python-brace-format
+msgid "{name}: {package} had stopped, opening it again"
+msgstr "{name} : {package} s'était arrêté, réouverture"
+
+#: androidbox/ui/controller.py:39
+msgid "Volume unknown"
+msgstr "Volume inconnu"
+
+#: androidbox/ui/controller.py:41
+#, python-brace-format
+msgid "Volume {level}"
+msgstr "Volume {level}"
+
+#: androidbox/ui/controller.py:41
+#, python-brace-format
+msgid "Volume {level}, muted"
+msgstr "Volume {level}, muet"
+
+#: androidbox/ui/controller.py:533
+#, python-brace-format
+msgid "{count} file will be added once Android is ready"
+msgid_plural "{count} files will be added once Android is ready"
+msgstr[0] "{count} fichier sera ajouté dès qu'Android sera prêt"
+msgstr[1] "{count} fichiers seront ajoutés dès qu'Android sera prêt"
+
+#: androidbox/ui/controller.py:538
+#, python-brace-format
+msgid "Adding {name}…"
+msgstr "Ajout de {name}…"
+
+#: androidbox/ui/controller.py:539
+#, python-brace-format
+msgid "Adding {count} file…"
+msgid_plural "Adding {count} files…"
+msgstr[0] "Ajout de {count} fichier…"
+msgstr[1] "Ajout de {count} fichiers…"
+
+#: androidbox/ui/controller.py:549
+#, python-brace-format
+msgid "{prefix}Installing {name}…"
+msgstr "{prefix}Installation de {name}…"
+
+#: androidbox/ui/controller.py:550
+#, python-brace-format
+msgid "Installing {name}…"
+msgstr "Installation de {name}…"
+
+#: androidbox/ui/controller.py:556
+#, python-brace-format
+msgid "{prefix}Copying {name} · {percent}%"
+msgstr "{prefix}Copie de {name} · {percent} %"
+
+#: androidbox/ui/controller.py:558
+#, python-brace-format
+msgid "Copying {name} · {percent}%"
+msgstr "Copie de {name} · {percent} %"
+
+#: androidbox/ui/controller.py:573
+#, python-brace-format
+msgid "Couldn't add {name}: {reason}"
+msgstr "Impossible d'ajouter {name} : {reason}"
+
+#: androidbox/ui/controller.py:575
+#, python-brace-format
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} appli"
+msgstr[1] "{count} applis"
+
+#: androidbox/ui/controller.py:576
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} fichier"
+msgstr[1] "{count} fichiers"
+
+#: androidbox/ui/controller.py:577
+#, python-brace-format
+msgid "Installed {apps} and copied {files} to Downloads"
+msgstr "{apps} installée(s) et {files} copié(s) dans Téléchargements"
+
+#: androidbox/ui/controller.py:580
+#, python-brace-format
+msgid "Installed {count} app"
+msgid_plural "Installed {count} apps"
+msgstr[0] "{count} appli installée"
+msgstr[1] "{count} applis installées"
+
+#: androidbox/ui/controller.py:583
+#, python-brace-format
+msgid "Copied {count} file to Downloads"
+msgid_plural "Copied {count} files to Downloads"
+msgstr[0] "{count} fichier copié dans Téléchargements"
+msgstr[1] "{count} fichiers copiés dans Téléchargements"
+
+#: androidbox/ui/controller.py:607
+#, python-brace-format
+msgid "Location set to {latitude:.4f}, {longitude:.4f}"
+msgstr "Position définie sur {latitude:.4f}, {longitude:.4f}"
+
+#: androidbox/ui/controller.py:620
+#, python-brace-format
+msgid "Screenshot saved to {path}"
+msgstr "Capture enregistrée dans {path}"
+
+#: androidbox/ui/controller.py:622
+#, python-brace-format
+msgid "Couldn't save the screenshot: {error}"
+msgstr "Impossible d'enregistrer la capture : {error}"
+
+#: androidbox/ui/controller.py:645
+msgid "Recording the screen. Click record again to stop"
+msgstr "Enregistrement de l'écran. Cliquez encore sur enregistrer pour arrêter"
+
+#: androidbox/ui/controller.py:650
+msgid "Couldn't start recording"
+msgstr "Impossible de démarrer l'enregistrement"
+
+#: androidbox/ui/controller.py:668
+msgid "The recording couldn't be saved"
+msgstr "L'enregistrement n'a pas pu être sauvegardé"
+
+#: androidbox/ui/controller.py:670
+#, python-brace-format
+msgid "Recording saved to {path} in {parts} part"
+msgid_plural "Recording saved to {path} in {parts} parts"
+msgstr[0] "Enregistrement sauvegardé dans {path} en {parts} partie"
+msgstr[1] "Enregistrement sauvegardé dans {path} en {parts} parties"
+
+#: androidbox/ui/controller.py:674
+#, python-brace-format
+msgid "Recording saved to {path}"
+msgstr "Enregistrement sauvegardé dans {path}"
+
+#: androidbox/ui/controller.py:706
+#, python-brace-format
+msgid "The macro {name} isn't in this profile"
+msgstr "La macro {name} n'est pas dans ce profil"
+
+#: androidbox/ui/controller.py:727
+msgid "Recording a macro. Use Android, then click the macro button again"
+msgstr "Enregistrement d'une macro. Utilisez Android, puis cliquez encore sur le bouton macro"
+
+#: androidbox/ui/controller.py:732
+#, python-brace-format
+msgid "Saved {name} ({duration:.1f}s)"
+msgstr "{name} enregistrée ({duration:.1f} s)"
+
+#: androidbox/ui/controller.py:735
+msgid "Nothing was recorded"
+msgstr "Rien n'a été enregistré"
+
+#: androidbox/ui/controller.py:742
+msgid "off"
+msgstr "éteinte"
+
+#: androidbox/ui/controller.py:742
+msgid "still starting"
+msgstr "en démarrage"
+
+#: androidbox/ui/controller.py:745
+#, python-brace-format
+msgid "recorded on {width}×{height}"
+msgstr "enregistrée en {width}×{height}"
+
+#: androidbox/ui/controller.py:751
+msgid "Start Android to play macros"
+msgstr "Démarrez Android pour lire les macros"
+
+#: androidbox/ui/controller.py:755
+#, python-brace-format
+msgid "{name} was recorded on a {width}×{height} display, so it only plays on an instance with the same one"
+msgstr "{name} a été enregistrée sur un écran {width}×{height} ; elle ne fonctionne que sur une instance de même taille"
+
+#: androidbox/ui/controller.py:805
+#, python-brace-format
+msgid "PC volume {level}/{max}"
+msgstr "Volume PC {level}/{max}"
+
+#: androidbox/ui/controller.py:819
+msgid "This PC can't limit the processor here"
+msgstr "Ce PC ne peut pas limiter le processeur ici"
+
+#: androidbox/ui/files.py:104
+#, python-brace-format
+msgid "Couldn't copy everything: {reason}"
+msgstr "Impossible de tout copier : {reason}"
+
+#: androidbox/ui/files.py:106
+#, python-brace-format
+msgid "Saved {count} item to {destination}"
+msgid_plural "Saved {count} items to {destination}"
+msgstr[0] "{count} élément enregistré dans {destination}"
+msgstr[1] "{count} éléments enregistrés dans {destination}"
+
+#: androidbox/ui/files.py:11
+msgid "Internal storage"
+msgstr "Stockage interne"
+
+#: androidbox/ui/files.py:11
+msgid "Pictures"
+msgstr "Images"
+
+#: androidbox/ui/files.py:110
+#, python-brace-format
+msgid "Copying to {destination}…"
+msgstr "Copie vers {destination}…"
+
+#: androidbox/ui/files.py:12
+msgid "Camera photos"
+msgstr "Photos"
+
+#: androidbox/ui/files.py:12
+msgid "Screenshots"
+msgstr "Captures d'écran"
+
+#: androidbox/ui/files.py:13
+msgid "Downloads"
+msgstr "Téléchargements"
+
+#: androidbox/ui/files.py:13
+msgid "Movies"
+msgstr "Vidéos"
+
+#: androidbox/ui/files.py:14
+msgid "Documents"
+msgstr "Documents"
+
+#: androidbox/ui/files.py:22
+#: androidbox/ui/window.py:1420
+msgid "Save files from Android"
+msgstr "Récupérer des fichiers d'Android"
+
+#: androidbox/ui/files.py:23
+msgid "Browse Android's storage, then copy files or whole folders to your PC."
+msgstr "Parcourez le stockage d'Android, puis copiez des fichiers ou des dossiers entiers sur votre PC."
+
+#: androidbox/ui/files.py:40
+msgid "Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing selected, Save copies the whole folder you're in."
+msgstr "Double-cliquez sur un dossier pour l'ouvrir. Sélectionnez plusieurs fichiers avec Ctrl ou Maj. Sans sélection, Enregistrer copie tout le dossier affiché."
+
+#: androidbox/ui/files.py:42
+#: androidbox/ui/pages.py:192
+#: androidbox/ui/pages.py:1962
+#: androidbox/ui/window.py:2157
+msgid "Close"
+msgstr "Fermer"
+
+#: androidbox/ui/files.py:43
+msgid "Save to PC…"
+msgstr "Copier vers le PC…"
+
+#: androidbox/ui/files.py:51
+msgid "Couldn't open that folder"
+msgstr "Impossible d'ouvrir ce dossier"
+
+#: androidbox/ui/files.py:57
+msgid "⬑  Up one folder"
+msgstr "⬑  Dossier parent"
+
+#: androidbox/ui/files.py:61
+msgid "This folder is empty"
+msgstr "Ce dossier est vide"
+
+#: androidbox/ui/files.py:92
+msgid "Save to"
+msgstr "Enregistrer sous"
+
+#: androidbox/ui/fun.py:17
+msgid "Androidbox: now with 100% more green robot."
+msgstr "Androidbox : maintenant avec 100 % de robot vert en plus."
+
+#: androidbox/ui/fun.py:18
+msgid "You found the logo. It does nothing. It's very proud of that."
+msgstr "Vous avez trouvé le logo. Il ne fait rien. Il en est très fier."
+
+#: androidbox/ui/fun.py:19
+msgid "Fun fact: this is a phone pretending to be a window pretending to be a phone."
+msgstr "Info inutile : c'est un téléphone qui se prend pour une fenêtre qui se prend pour un téléphone."
+
+#: androidbox/ui/fun.py:20
+msgid "Seven clicks. Your mouse is fine. Your commitment is noted."
+msgstr "Sept clics. Votre souris va bien. Votre détermination est notée."
+
+#: androidbox/ui/fun.py:21
+msgid "No ads were harmed in the making of this app."
+msgstr "Aucune pub n'a été maltraitée durant la création de cette appli."
+
+#: androidbox/ui/fun.py:26
+msgid "Nothing happens."
+msgstr "Rien ne se passe."
+
+#: androidbox/ui/fun.py:27
+msgid "Nice try. You're already root, in a way that matters to nobody."
+msgstr "Bien essayé. Vous êtes déjà root, mais d'une façon qui n'impressionne personne."
+
+#: androidbox/ui/fun.py:28
+msgid "The answer. Now, what was the question?"
+msgstr "La réponse. Maintenant, c'était quoi la question ?"
+
+#: androidbox/ui/fun.py:29
+msgid "General Kenobi. Shall we start Android?"
+msgstr "Général Kenobi. On démarre Android ?"
+
+#: androidbox/ui/fun.py:30
+msgid "There is no spoon, only an emulator."
+msgstr "Il n'y a pas de cuillère, juste un émulateur."
+
+#: androidbox/ui/fun.py:31
+msgid "Boop."
+msgstr "Bip."
+
+#: androidbox/ui/fun.py:32
+msgid "Never gonna give you up. Never gonna let your instance down."
+msgstr "Never gonna give you up. Jamais on ne laissera tomber votre instance."
+
+#: androidbox/ui/fun.py:33
+msgid "Hold on."
+msgstr "Un instant."
+
+#: androidbox/ui/fun.py:34
+msgid "+30 lives. Cheat codes work here, never in your games."
+msgstr "+30 vies. Les codes de triche marchent ici, jamais dans vos jeux."
+
+#: androidbox/ui/fun.py:35
+msgid "Congratulations on nothing in particular."
+msgstr "Félicitations pour rien en particulier."
+
+#: androidbox/ui/host.py:100
+msgid "Shaking the device"
+msgstr "Secousse de l'appareil"
+
+#: androidbox/ui/host.py:118
+#: androidbox/ui/host.py:156
+#: androidbox/ui/window.py:703
+#: androidbox/ui/window.py:1479
+#: androidbox/ui/window.py:1505
+msgid "Start Android first"
+msgstr "Démarrez d'abord Android"
+
+#: androidbox/ui/host.py:12
+msgid "New York"
+msgstr "New York"
+
+#: androidbox/ui/host.py:129
+msgid "Eco mode on: fewer frames, lower CPU use"
+msgstr "Mode éco activé : moins d'images, moins de CPU"
+
+#: androidbox/ui/host.py:13
+msgid "San Francisco"
+msgstr "San Francisco"
+
+#: androidbox/ui/host.py:130
+msgid "Eco mode off"
+msgstr "Mode éco désactivé"
+
+#: androidbox/ui/host.py:135
+msgid "Input now goes to every running instance"
+msgstr "Les entrées vont maintenant vers toutes les instances actives"
+
+#: androidbox/ui/host.py:136
+msgid "Input sync off"
+msgstr "Synchronisation des entrées désactivée"
+
+#: androidbox/ui/host.py:14
+msgid "Toronto"
+msgstr "Toronto"
+
+#: androidbox/ui/host.py:142
+#, python-brace-format
+msgid "{name} is muted"
+msgstr "{name} est en sourdine"
+
+#: androidbox/ui/host.py:143
+msgid "Sound is back on"
+msgstr "Le son est rétabli"
+
+#: androidbox/ui/host.py:148
+msgid "Androidbox stays on top"
+msgstr "Androidbox reste au premier plan"
+
+#: androidbox/ui/host.py:149
+msgid "Androidbox no longer stays on top"
+msgstr "Androidbox ne reste plus au premier plan"
+
+#: androidbox/ui/host.py:15
+msgid "London"
+msgstr "Londres"
+
+#: androidbox/ui/host.py:16
+msgid "Paris"
+msgstr "Paris"
+
+#: androidbox/ui/host.py:163
+msgid "Game controls off"
+msgstr "Commandes de jeu désactivées"
+
+#: androidbox/ui/host.py:163
+msgid "Game controls on"
+msgstr "Commandes de jeu activées"
+
+#: androidbox/ui/host.py:17
+msgid "Berlin"
+msgstr "Berlin"
+
+#: androidbox/ui/host.py:175
+#: androidbox/ui/window.py:2183
+#: androidbox/ui/window.py:1418
+msgid "Install apps"
+msgstr "Installer des applis"
+
+#: androidbox/ui/host.py:176
+msgid "Android apps (*.apk *.apks *.xapk *.apkm);;All files (*.*)"
+msgstr "Applis Android (*.apk *.apks *.xapk *.apkm);;Tous les fichiers (*.*)"
+
+#: androidbox/ui/host.py:18
+msgid "Tokyo"
+msgstr "Tokyo"
+
+#: androidbox/ui/host.py:181
+#: androidbox/ui/window.py:1419
+msgid "Add files to Downloads"
+msgstr "Ajouter des fichiers à Téléchargements"
+
+#: androidbox/ui/host.py:182
+msgid "All files (*.*)"
+msgstr "Tous les fichiers (*.*)"
+
+#: androidbox/ui/host.py:19
+msgid "Seoul"
+msgstr "Séoul"
+
+#: androidbox/ui/host.py:192
+msgid "Choose an instance first, then add the files again"
+msgstr "Choisissez d'abord une instance, puis rajoutez les fichiers"
+
+#: androidbox/ui/host.py:199
+msgid "Your phone uses its own GPS, so Androidbox can't set its location"
+msgstr "Votre téléphone utilise son propre GPS ; Androidbox ne peut pas changer sa position"
+
+#: androidbox/ui/host.py:20
+msgid "Sydney"
+msgstr "Sydney"
+
+#: androidbox/ui/host.py:201
+msgid "Apps will see this as the device's GPS position."
+msgstr "Les applis verront ceci comme la position GPS de l'appareil."
+
+#: androidbox/ui/host.py:201
+#: androidbox/ui/host.py:232
+#: androidbox/ui/window.py:1421
+msgid "Set location"
+msgstr "Définir la position"
+
+#: androidbox/ui/host.py:203
+msgid "Custom"
+msgstr "Personnalisé"
+
+#: androidbox/ui/host.py:21
+msgid "São Paulo"
+msgstr "São Paulo"
+
+#: androidbox/ui/host.py:219
+msgid "Enter numbers like 40.7128 and -74.0060"
+msgstr "Saisissez des nombres comme 40.7128 et -74.0060"
+
+#: androidbox/ui/host.py:222
+msgid "That spot is off the map"
+msgstr "Cet endroit est hors de la carte"
+
+#: androidbox/ui/host.py:227
+msgid "Place"
+msgstr "Lieu"
+
+#: androidbox/ui/host.py:229
+msgid "Latitude and longitude"
+msgstr "Latitude et longitude"
+
+#: androidbox/ui/host.py:97
+msgid "Androidbox can't shake a real phone"
+msgstr "Androidbox ne peut pas secouer un vrai téléphone"
+
+#: androidbox/ui/inspector.py:100
+msgid "Start and stop every day"
+msgstr "Démarrer et arrêter chaque jour"
+
+#: androidbox/ui/inspector.py:106
+msgid "Network"
+msgstr "Réseau"
+
+#: androidbox/ui/inspector.py:110
+#: androidbox/ui/pages.py:516
+msgid "Play"
+msgstr "Lire"
+
+#: androidbox/ui/inspector.py:112
+#: androidbox/ui/inspector.py:114
+#: androidbox/ui/pages.py:473
+#: androidbox/ui/window.py:38
+msgid "Macros"
+msgstr "Macros"
+
+#: androidbox/ui/inspector.py:115
+msgid "Record one with Ctrl+Shift+M and it shows up here."
+msgstr "Enregistrez-en une avec Ctrl+Maj+M et elle apparaîtra ici."
+
+#: androidbox/ui/inspector.py:73
+#: androidbox/ui/pages.py:859
+msgid "None saved yet"
+msgstr "Aucun état enregistré"
+
+#: androidbox/ui/inspector.py:76
+#: androidbox/ui/pages.py:861
+msgid "Load"
+msgstr "Charger"
+
+#: androidbox/ui/inspector.py:78
+#: androidbox/ui/pages.py:574
+#: androidbox/ui/pages.py:863
+#: androidbox/ui/pages.py:528
+#: androidbox/ui/pages.py:1122
+#: androidbox/ui/pages.py:1335
+#: androidbox/ui/pages.py:1377
+#: androidbox/ui/window.py:1320
+#: androidbox/ui/window.py:1530
+#: androidbox/ui/window.py:1786
+msgid "Delete"
+msgstr "Supprimer"
+
+#: androidbox/ui/inspector.py:81
+#: androidbox/ui/pages.py:590
+#: androidbox/ui/pages.py:866
+msgid "Saved states"
+msgstr "États sauvegardés"
+
+#: androidbox/ui/inspector.py:82
+msgid "Save current state"
+msgstr "Sauvegarder l'état"
+
+#: androidbox/ui/inspector.py:89
+msgid "the game"
+msgstr "le jeu"
+
+#: androidbox/ui/inspector.py:91
+#: androidbox/ui/pages.py:1112
+#: androidbox/ui/widgets.py:282
+#: androidbox/ui/window.py:395
+msgid "Start"
+msgstr "Démarrer"
+
+#: androidbox/ui/inspector.py:91
+#: androidbox/ui/pages.py:514
+#: androidbox/ui/pages.py:1114
+#: androidbox/ui/pages.py:1897
+#: androidbox/ui/widgets.py:282
+#: androidbox/ui/window.py:395
+msgid "Stop"
+msgstr "Arrêter"
+
+#: androidbox/ui/inspector.py:98
+#: androidbox/ui/pages.py:845
+#: androidbox/ui/pages.py:1010
+msgid "Automation"
+msgstr "Automatisation"
+
+#: androidbox/ui/inspector.py:99
+#, python-brace-format
+msgid "Keep {game} running"
+msgstr "Garder {game} ouvert"
+
+#: androidbox/ui/pages.py:1003
+msgid "Screenshots, recordings and keymaps follow the separate screen. Claude Code's Androidbox tools still see the phone's own screen."
+msgstr "Les captures, enregistrements et commandes suivent l'écran séparé. Les outils Androidbox de Claude Code voient toujours l'écran du téléphone."
+
+#: androidbox/ui/pages.py:1011
+msgid "Opens this game again on the phone whenever it closes or crashes. Use its package name, shown on the Apps page. Blank means off."
+msgstr "Rouvre ce jeu sur le téléphone dès qu'il se ferme ou plante. Utilisez son nom de paquet, visible sur la page Applis. Vide = désactivé."
+
+#: androidbox/ui/pages.py:1016
+msgid "If the screen stays black, unlock the phone and check that it still allows USB debugging for this PC."
+msgstr "Si l'écran reste noir, déverrouillez le téléphone et vérifiez qu'il autorise toujours le débogage USB pour ce PC."
+
+#: androidbox/ui/pages.py:1019
+msgid "Saves the phone's log and a plain summary to one zip. Useful to attach to a bug report."
+msgstr "Enregistre le journal du téléphone et un résumé clair dans une archive zip. Utile pour un rapport de bug."
+
+#: androidbox/ui/pages.py:1021
+msgid "Remove phone"
+msgstr "Retirer le téléphone"
+
+#: androidbox/ui/pages.py:1023
+msgid "Remove this phone"
+msgstr "Retirer ce téléphone"
+
+#: androidbox/ui/pages.py:1023
+msgid "Takes it off Androidbox's list. Nothing on the phone is touched."
+msgstr "Le retire de la liste d'Androidbox. Rien n'est touché sur le téléphone."
+
+#: androidbox/ui/pages.py:1045
+#: androidbox/ui/window.py:502
+#, python-brace-format
+msgid "{cpu:.0f}% CPU  ·  {ram:.1f} GB"
+msgstr "{cpu:.0f} % CPU  ·  {ram:.1f} Go"
+
+#: androidbox/ui/pages.py:1062
+#: androidbox/ui/window.py:221
+msgid "Instances"
+msgstr "Instances"
+
+#: androidbox/ui/pages.py:1062
+msgid "Run several Androids side by side. Each has its own apps, accounts and settings."
+msgstr "Lancez plusieurs Android côte à côte. Chacun a ses applis, ses comptes et ses paramètres."
+
+#: androidbox/ui/pages.py:1064
+#: androidbox/ui/pages.py:1853
+msgid "Stop all"
+msgstr "Tout arrêter"
+
+#: androidbox/ui/pages.py:1066
+msgid "Start all"
+msgstr "Tout démarrer"
+
+#: androidbox/ui/pages.py:1068
+msgid "Side by side"
+msgstr "Côte à côte"
+
+#: androidbox/ui/pages.py:1072
+msgid "Groups"
+msgstr "Groupes"
+
+#: androidbox/ui/pages.py:1077
+#, python-brace-format
+msgid "Start {group}"
+msgstr "Démarrer {group}"
+
+#: androidbox/ui/pages.py:1078
+#, python-brace-format
+msgid "Stop {group}"
+msgstr "Arrêter {group}"
+
+#: androidbox/ui/pages.py:1080
+#: androidbox/ui/pages.py:1142
+#: androidbox/ui/window.py:1040
+msgid "New instance"
+msgstr "Nouvelle instance"
+
+#: androidbox/ui/pages.py:1081
+msgctxt "button"
+msgid "Connect your phone"
+msgstr "Connecter un tél."
+
+#: androidbox/ui/pages.py:1082
+msgctxt "button"
+msgid "Restore a backup"
+msgstr "Restaurer"
+
+#: androidbox/ui/pages.py:1096
+#: androidbox/ui/remote.py:314
+#: androidbox/ui/widgets.py:369
+#: androidbox/ui/window.py:441
+#: androidbox/ui/window.py:492
+msgid "Off"
+msgstr "Arrêtée"
+
+#: androidbox/ui/pages.py:1099
+#, python-brace-format
+msgid "Over Wi-Fi  ·  {device}"
+msgstr "En Wi-Fi  ·  {device}"
+
+#: androidbox/ui/pages.py:1100
+#, python-brace-format
+msgid "Over USB  ·  {device}"
+msgstr "En USB  ·  {device}"
+
+#: androidbox/ui/pages.py:1103
+#, python-brace-format
+msgid "{cores} core  ·  {ram} GB  ·  {fps} FPS"
+msgid_plural "{cores} cores  ·  {ram} GB  ·  {fps} FPS"
+msgstr[0] "{cores} cœur  ·  {ram} Go  ·  {fps} FPS"
+msgstr[1] "{cores} cœurs  ·  {ram} Go  ·  {fps} FPS"
+
+#: androidbox/ui/pages.py:1118
+#: androidbox/ui/pages.py:1888
+msgid "Create desktop shortcut"
+msgstr "Créer un raccourci bureau"
+
+#: androidbox/ui/pages.py:1119
+#: androidbox/ui/window.py:400
+msgid "Clone"
+msgstr "Cloner"
+
+#: androidbox/ui/pages.py:1124
+#: androidbox/ui/pages.py:1900
+#: androidbox/ui/pages.py:2156
+msgid "Open"
+msgstr "Ouvrir"
+
+#: androidbox/ui/pages.py:1136
+#, python-brace-format
+msgid "Your instances · {count}"
+msgstr "Vos instances · {count}"
+
+#: androidbox/ui/pages.py:1139
+msgid "Start your first instance"
+msgstr "Lancez votre première instance"
+
+#: androidbox/ui/pages.py:1140
+msgid "An instance is a separate Android with its own apps, accounts and settings."
+msgstr "Une instance est un Android distinct avec ses applis, ses comptes et ses paramètres."
+
+#: androidbox/ui/pages.py:1159
+#: androidbox/ui/pages.py:2041
+#: androidbox/ui/pages.py:1435
+msgid "Check now"
+msgstr "Vérifier"
+
+#: androidbox/ui/pages.py:1168
+#, python-brace-format
+msgid "You're on Androidbox {version}. Androidbox asks GitHub when it starts, and every few hours while it runs, whether a newer version is out."
+msgstr "Vous utilisez Androidbox {version}. Androidbox vérifie sur GitHub au démarrage, puis toutes les quelques heures, si une version plus récente est disponible."
+
+#: androidbox/ui/pages.py:1171
+msgid "Fetches a new version in the background and checks it against GitHub's checksum. Androidbox then asks before restarting to install it, so it never restarts on its own."
+msgstr "Télécharge la nouvelle version en arrière-plan et vérifie sa somme de contrôle GitHub. Androidbox demande ensuite avant de redémarrer pour l'installer, jamais tout seul."
+
+#: androidbox/ui/pages.py:1176
+#, python-brace-format
+msgid "You're on Androidbox {version}. Androidbox asks GitHub when it starts, and every few hours while it runs, whether a newer version is out. It only tells you: this copy can't replace itself. Flatpak installs new versions."
+msgstr "Vous utilisez Androidbox {version}. Androidbox vérifie sur GitHub au démarrage, puis toutes les quelques heures, si une version plus récente est disponible. Il vous prévient seulement : cette copie ne peut pas se remplacer elle-même. Flatpak installe les nouvelles versions."
+
+#: androidbox/ui/pages.py:1180
+msgid "Fetches a new version in the background and checks it against GitHub's checksum. Androidbox then asks before restarting to install it, so it never restarts on its own. Flatpak does this for this copy."
+msgstr "Télécharge la nouvelle version en arrière-plan et vérifie sa somme de contrôle GitHub. Androidbox demande ensuite avant de redémarrer pour l'installer, jamais tout seul. Flatpak s'en charge pour cette copie."
+
+#: androidbox/ui/pages.py:1185
+#: androidbox/ui/pages.py:1195
+#, python-brace-format
+msgid "You're on Androidbox {version}. Androidbox asks GitHub when it starts, and every few hours while it runs, whether a newer version is out. It only tells you: this copy can't replace itself. On SparkOS a new version arrives with the system's own updates."
+msgstr "Vous utilisez Androidbox {version}. Androidbox vérifie sur GitHub au démarrage, puis toutes les quelques heures, si une version plus récente est disponible. Il vous prévient seulement : cette copie ne peut pas se remplacer elle-même. Sur SparkOS, les mises à jour arrivent avec le système."
+
+#: androidbox/ui/pages.py:1190
+msgid "Fetches a new version in the background and checks it against GitHub's checksum. Androidbox then asks before restarting to install it, so it never restarts on its own. Only the installed app can do this."
+msgstr "Télécharge la nouvelle version en arrière-plan et vérifie sa somme de contrôle GitHub. Androidbox demande ensuite avant de redémarrer pour l'installer, jamais tout seul. Seule l'appli installée peut le faire."
+
+#: androidbox/ui/pages.py:1200
+msgid "Fetches a new version in the background and checks it against GitHub's checksum. Androidbox then asks before restarting to install it, so it never restarts on its own. Only a copy installed with install.sh, outside a read-only system folder, can do this."
+msgstr "Télécharge la nouvelle version en arrière-plan et vérifie sa somme de contrôle GitHub. Androidbox demande ensuite avant de redémarrer pour l'installer, jamais tout seul. Seule une copie installée avec install.sh, hors d'un dossier système en lecture seule, peut le faire."
+
+#: androidbox/ui/pages.py:1205
+msgid "Everywhere"
+msgstr "Partout"
+
+#: androidbox/ui/pages.py:1206
+msgid "Mirror taps and keys from the instance you're using to every other running instance. Best when they use the same display setting."
+msgstr "Reproduit les appuis et les touches de l'instance active sur toutes les autres instances en cours. Idéal quand elles ont le même affichage."
+
+#: androidbox/ui/pages.py:1206
+msgid "Sync input"
+msgstr "Synchroniser les entrées"
+
+#: androidbox/ui/pages.py:1209
+msgid "Show FPS and system use"
+msgstr "Afficher les FPS et la charge système"
+
+#: androidbox/ui/pages.py:1209
+msgid "Show frames per second in the corner of the screen, with how much processor and memory the emulator is using."
+msgstr "Affiche les images par seconde dans un coin de l'écran, avec le processeur et la mémoire utilisés par l'émulateur."
+
+#: androidbox/ui/pages.py:1212
+msgid "Compact toolbar"
+msgstr "Barre d'outils compacte"
+
+#: androidbox/ui/pages.py:1212
+msgid "Make the row of tool buttons under the screen smaller."
+msgstr "Réduit la taille des boutons sous l'écran."
+
+#: androidbox/ui/pages.py:1214
+msgid "Classic is the default. Glitch matches wolklaw.dev: indigo, mint, sharp corners and a magenta and cyan split that tears now and then. It changes straight away."
+msgstr "Classique est le thème par défaut. Glitch reprend wolklaw.dev : indigo, menthe, coins vifs et séparation magenta/cyan qui décroche de temps en temps. Changement immédiat."
+
+#: androidbox/ui/pages.py:1214
+msgid "Theme"
+msgstr "Thème"
+
+#: androidbox/ui/pages.py:1217
+msgid "Interface language"
+msgstr "Langue de l'interface"
+
+#: androidbox/ui/pages.py:1217
+msgid "System follows your PC's language when available. Applies the next time Androidbox opens."
+msgstr "Système suit la langue de votre PC si disponible. S'applique au prochain lancement d'Androidbox."
+
+#: androidbox/ui/pages.py:1219
+msgid "Check for updates"
+msgstr "Rechercher les mises à jour"
+
+#: androidbox/ui/pages.py:1220
+msgid "Download updates automatically"
+msgstr "Télécharger les mises à jour automatiquement"
+
+#: androidbox/ui/pages.py:1221
+msgid "Checks GitHub right away."
+msgstr "Interroge GitHub immédiatement."
+
+#: androidbox/ui/pages.py:1221
+msgid "Look for an update now"
+msgstr "Rechercher une mise à jour maintenant"
+
+#: androidbox/ui/pages.py:1222
+msgid "Reads the shared list of how well games run from GitHub once a day, shows it on the Apps page and offers a game's setup the first time you open it. Nothing is sent."
+msgstr "Lit une fois par jour sur GitHub la liste partagée des jeux compatibles, l'affiche sur la page Applis et propose la config d'un jeu à sa première ouverture. Rien n'est envoyé."
+
+#: androidbox/ui/pages.py:1225
+msgid "Draft game list entries as I play"
+msgstr "Préparer des fiches de jeux en jouant"
+
+#: androidbox/ui/pages.py:1225
+msgid "Off unless you turn it on. Notes how long each game you installed is in front and whether Android closes it with a crash, on this PC only. Once you've played a game the list doesn't cover for about 10 minutes, Androidbox offers its entry, filled in, for you to check and send on GitHub. Nothing is sent unless you send it."
+msgstr "Désactivé par défaut. Note uniquement sur ce PC le temps passé sur chaque jeu installé et s'il a planté. Après environ 10 minutes sur un jeu absent de la liste, Androidbox propose une fiche préremplie à vérifier et envoyer sur GitHub. Rien n'est envoyé sans votre action."
+
+#: androidbox/ui/pages.py:1233
+msgid "Let Claude Code control Android"
+msgstr "Autoriser Claude Code à contrôler Android"
+
+#: androidbox/ui/pages.py:1233
+msgid "Lets Claude Code on this PC tap, type, take screenshots and install apps on your running instances to test them, as an MCP server or through a helper script in your Androidbox folder."
+msgstr "Permet à Claude Code sur ce PC d'appuyer, saisir du texte, prendre des captures et installer des applis sur vos instances actives pour les tester, via MCP ou un script dans votre dossier Androidbox."
+
+#: androidbox/ui/pages.py:1238
+#: androidbox/ui/remote.py:343
+#: androidbox/ui/window.py:1404
+msgid "Remote play"
+msgstr "Jeu à distance"
+
+#: androidbox/ui/pages.py:1238
+msgid "Shows your running instances in a browser on another device on your network, with taps, keys and typing. It has no sound yet. It uses plain HTTP, so anyone on your network with the link can control your instances. Turn it off when you're done."
+msgstr "Affiche vos instances actives dans un navigateur sur un autre appareil de votre réseau, avec appuis, touches et saisie. Pas encore de son. Utilise HTTP en clair : quiconque sur le réseau avec le lien peut contrôler vos instances. Désactivez-le après usage."
+
+#: androidbox/ui/pages.py:1252
+msgid "Move…"
+msgstr "Déplacer…"
+
+#: androidbox/ui/pages.py:1254
+#: androidbox/ui/window.py:1228
+msgid "Choose…"
+msgstr "Choisir…"
+
+#: androidbox/ui/pages.py:1255
+#: androidbox/ui/window.py:1229
+msgid "Default"
+msgstr "Par défaut"
+
+#: androidbox/ui/pages.py:1256
+#, python-brace-format
+msgid "A shortcut that works in any program. It hides every Androidbox window and mutes Android, and brings them back when you press it again. It needs Ctrl, Alt, Shift or {modifier} with a key."
+msgstr "Un raccourci actif dans tout programme. Il masque toutes les fenêtres Androidbox et coupe le son d'Android, puis les rétablit au second appui. Utilisez Ctrl, Alt, Maj ou {modifier} avec une touche."
+
+#: androidbox/ui/pages.py:1260
+#, python-brace-format
+msgid "{text} Your desktop may ask you to allow it first. On desktops without a way for programs to listen for shortcuts, it needs you in the input group."
+msgstr "{text} Votre bureau peut vous demander de l'autoriser d'abord. Sur les bureaux qui ne laissent pas écouter les raccourcis globaux, vous devez être dans le groupe input."
+
+#: androidbox/ui/pages.py:1262
+#, python-brace-format
+msgid ""
+"{path}\n"
+"Where a new instance's files go unless you pick somewhere else while creating it. Good for keeping big games off a small system drive."
+msgstr ""
+"{path}\n"
+"Dossier où vont les fichiers d'une nouvelle instance sauf choix contraire à la création. Pratique pour éviter de remplir un petit disque système."
+
+#: androidbox/ui/pages.py:1264
+#: androidbox/ui/window.py:1220
+msgid "The same folder as Androidbox itself"
+msgstr "Le même dossier qu'Androidbox"
+
+#: androidbox/ui/pages.py:1266
+#, python-brace-format
+msgid ""
+"{count} added\n"
+"Other sources for Android images and tools when Google's servers are slow or blocked. Downloads are still verified against their checksums."
+msgid_plural ""
+"{count} added\n"
+"Other sources for Android images and tools when Google's servers are slow or blocked. Downloads are still verified against their checksums."
+msgstr[0] ""
+"{count} ajouté\n"
+"Autres sources pour les images et outils Android quand les serveurs Google sont lents ou bloqués. Les téléchargements restent vérifiés par somme de contrôle."
+msgstr[1] ""
+"{count} ajoutés\n"
+"Autres sources pour les images et outils Android quand les serveurs Google sont lents ou bloqués. Les téléchargements restent vérifiés par somme de contrôle."
+
+#: androidbox/ui/pages.py:1272
+msgid ""
+"Google only\n"
+"Other sources for Android images and tools when Google's servers are slow or blocked. Downloads are still verified against their checksums."
+msgstr ""
+"Google uniquement\n"
+"Autres sources pour les images et outils Android quand les serveurs Google sont lents ou bloqués. Les téléchargements restent vérifiés par somme de contrôle."
+
+#: androidbox/ui/pages.py:1274
+msgid "This PC"
+msgstr "Ce PC"
+
+#: androidbox/ui/pages.py:1275
+msgid "Closing the window hides Androidbox and leaves Android running, so idle games keep going. Quit from the tray icon."
+msgstr "Fermer la fenêtre masque Androidbox et laisse Android tourner pour les jeux inactifs. Quittez depuis la zone de notification."
+
+#: androidbox/ui/pages.py:1275
+msgid "Keep running in the tray"
+msgstr "Rester actif dans la barre"
+
+#: androidbox/ui/pages.py:1278
+msgid "Start when you sign in"
+msgstr "Lancer à l'ouverture de session"
+
+#: androidbox/ui/pages.py:1278
+msgid "Start with Windows"
+msgstr "Lancer avec Windows"
+
+#: androidbox/ui/pages.py:1279
+msgid "Opens Androidbox in the tray when you sign in, and starts the instances set to start with Androidbox."
+msgstr "Ouvre Androidbox dans la zone de notification à la connexion et démarre les instances configurées pour s'ouvrir avec lui."
+
+#: androidbox/ui/pages.py:1281
+msgid "Boss key"
+msgstr "Touche patron"
+
+#: androidbox/ui/pages.py:1283
+msgid "Where Androidbox keeps its files"
+msgstr "Emplacement des fichiers d'Androidbox"
+
+#: androidbox/ui/pages.py:1284
+#, python-brace-format
+msgid ""
+"{home}\n"
+"Android images, instances and profiles. Move them to another drive if this one is running out of space."
+msgstr ""
+"{home}\n"
+"Images Android, instances et profils. Déplacez-les vers un autre disque si celui-ci manque de place."
+
+#: androidbox/ui/pages.py:1286
+#: androidbox/ui/window.py:1205
+msgid "Default location for new instances"
+msgstr "Emplacement par défaut des nouvelles instances"
+
+#: androidbox/ui/pages.py:1288
+#: androidbox/ui/window.py:1648
+msgid "Download mirrors"
+msgstr "Miroirs de téléchargement"
+
+#: androidbox/ui/pages.py:1289
+msgid "Edit…"
+msgstr "Modifier…"
+
+#: androidbox/ui/pages.py:1291
+#: androidbox/ui/window.py:1417
+msgid "Full screen"
+msgstr "Plein écran"
+
+#: androidbox/ui/pages.py:1291
+msgid "Screenshot"
+msgstr "Capture d'écran"
+
+#: androidbox/ui/pages.py:1292
+#: androidbox/ui/window.py:1416
+msgid "Record the screen"
+msgstr "Enregistrer l'écran"
+
+#: androidbox/ui/pages.py:1293
+#: androidbox/ui/window.py:1423
+msgid "Edit game controls"
+msgstr "Modifier les commandes"
+
+#: androidbox/ui/pages.py:1293
+#: androidbox/ui/window.py:1422
+msgid "Game controls on or off"
+msgstr "Activer/désactiver les commandes"
+
+#: androidbox/ui/pages.py:1294
+msgid "Rotate"
+msgstr "Pivoter"
+
+#: androidbox/ui/pages.py:1295
+#: androidbox/ui/palette.py:15
+msgid "Search everything"
+msgstr "Tout rechercher"
+
+#: androidbox/ui/pages.py:1296
+msgid "Back in Android"
+msgstr "Retour dans Android"
+
+#: androidbox/ui/pages.py:1296
+#: androidbox/ui/window.py:1426
+msgid "Show or hide the inspector"
+msgstr "Afficher/masquer l'inspecteur"
+
+#: androidbox/ui/pages.py:1300
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+#: androidbox/ui/pages.py:1311
+msgid "A profile keeps your game controls, macros, presets and preferences together. Switch profiles to swap all of them at once, or sync one between PCs."
+msgstr "Un profil regroupe vos commandes de jeu, macros, préréglages et préférences. Changez de profil pour tout permuter d'un coup, ou synchronisez-en un entre PC."
+
+#: androidbox/ui/pages.py:1311
+#: androidbox/ui/window.py:42
+msgid "Profile"
+msgstr "Profil"
+
+#: androidbox/ui/pages.py:1313
+#: androidbox/ui/window.py:1735
+msgid "New profile"
+msgstr "Nouveau profil"
+
+#: androidbox/ui/pages.py:1314
+#: androidbox/ui/window.py:1798
+msgid "Import a profile"
+msgstr "Importer un profil"
+
+#: androidbox/ui/pages.py:1319
+#, python-brace-format
+msgid "{count} game layout"
+msgid_plural "{count} game layouts"
+msgstr[0] "{count} config de jeu"
+msgstr[1] "{count} configs de jeu"
+
+#: androidbox/ui/pages.py:1320
+#, python-brace-format
+msgid "{count} macro"
+msgid_plural "{count} macros"
+msgstr[0] "{count} macro"
+msgstr[1] "{count} macros"
+
+#: androidbox/ui/pages.py:1321
+#, python-brace-format
+msgid "{count} preset"
+msgid_plural "{count} presets"
+msgstr[0] "{count} préréglage"
+msgstr[1] "{count} préréglages"
+
+#: androidbox/ui/pages.py:1322
+#, python-brace-format
+msgid "{layouts}  ·  {macros}  ·  {presets}"
+msgstr "{layouts}  ·  {macros}  ·  {presets}"
+
+#: androidbox/ui/pages.py:1326
+msgid "Active"
+msgstr "Actif"
+
+#: androidbox/ui/pages.py:1329
+msgid "Switch"
+msgstr "Activer"
+
+#: androidbox/ui/pages.py:1331
+#: androidbox/ui/window.py:1747
+msgid "Rename"
+msgstr "Renommer"
+
+#: androidbox/ui/pages.py:1332
+#: androidbox/ui/window.py:1760
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: androidbox/ui/pages.py:1333
+msgid "Export"
+msgstr "Exporter"
+
+#: androidbox/ui/pages.py:1339
+#, python-brace-format
+msgid "Your profiles · {count}"
+msgstr "Vos profils · {count}"
+
+#: androidbox/ui/pages.py:1346
+msgid "Pick a folder that OneDrive, Dropbox, Google Drive or Syncthing keeps up to date. Androidbox stores your profiles there, so every PC using the same folder shares them. Androidbox never uploads anything itself, and your instances and their apps stay on each PC."
+msgstr "Choisissez un dossier synchronisé par OneDrive, Dropbox, Google Drive ou Syncthing. Androidbox y range vos profils pour que chaque PC utilisant ce dossier les partage. Androidbox n'envoie rien lui-même, et vos instances et applis restent sur chaque PC."
+
+#: androidbox/ui/pages.py:1351
+msgid "Choose a folder"
+msgstr "Choisir un dossier"
+
+#: androidbox/ui/pages.py:1352
+msgid "Folder"
+msgstr "Dossier"
+
+#: androidbox/ui/pages.py:1352
+#: androidbox/ui/pages.py:1350
+msgid "Sync between PCs"
+msgstr "Synchroniser entre PC"
+
+#: androidbox/ui/pages.py:1354
+msgid "That folder isn't available right now, so Androidbox is using this PC's copy until it comes back."
+msgstr "Ce dossier est indisponible pour l'instant ; Androidbox utilise la copie locale en attendant son retour."
+
+#: androidbox/ui/pages.py:1358
+msgid "Change folder"
+msgstr "Changer de dossier"
+
+#: androidbox/ui/pages.py:1359
+msgid "Stop syncing"
+msgstr "Arrêter la synchro"
+
+#: androidbox/ui/pages.py:1364
+#, python-brace-format
+msgid "Presets in {name}"
+msgstr "Préréglages de {name}"
+
+#: androidbox/ui/pages.py:1366
+msgid "No presets yet. Open an instance's Settings and choose Save as a preset. They show up when you create a new instance."
+msgstr "Aucun préréglage pour l'instant. Ouvrez les Paramètres d'une instance et choisissez Enregistrer comme préréglage. Ils apparaîtront à la création d'une instance."
+
+#: androidbox/ui/pages.py:1372
+#, python-brace-format
+msgid "{android}  ·  {resolution}  ·  {cores} core  ·  {ram} GB  ·  {fps} FPS"
+msgid_plural "{android}  ·  {resolution}  ·  {cores} cores  ·  {ram} GB  ·  {fps} FPS"
+msgstr[0] "{android}  ·  {resolution}  ·  {cores} cœur  ·  {ram} Go  ·  {fps} FPS"
+msgstr[1] "{android}  ·  {resolution}  ·  {cores} cœurs  ·  {ram} Go  ·  {fps} FPS"
+
+#: androidbox/ui/pages.py:1386
+#, python-brace-format
+msgid "Edit {name}"
+msgstr "Modifier {name}"
+
+#: androidbox/ui/pages.py:1387
+msgid "Each step is a tap, swipe, hold, key press or smart step. Change how long it waits, or remove it. Smart steps wait for the screen, or choose what to do by what is on it."
+msgstr "Chaque étape est un appui, un balayage, un maintien, une touche ou une étape intelligente. Modifiez son délai ou supprimez-la. Les étapes intelligentes attendent l'écran ou décident selon ce qui s'y trouve."
+
+#: androidbox/ui/pages.py:1393
+msgid "Add a smart step at the start"
+msgstr "Ajouter une étape intelligente au début"
+
+#: androidbox/ui/pages.py:1407
+#: androidbox/ui/phone.py:251
+#: androidbox/ui/remote.py:362
+msgid "Done"
+msgstr "Terminé"
+
+#: androidbox/ui/pages.py:1418
+msgid "This macro has no steps left."
+msgstr "Cette macro n'a plus aucune étape."
+
+#: androidbox/ui/pages.py:1424
+msgid " s"
+msgstr " s"
+
+#: androidbox/ui/pages.py:1441
+msgid "Add after"
+msgstr "Ajouter après"
+
+#: androidbox/ui/pages.py:1442
+msgid "Waits"
+msgstr "Attentes"
+
+#: androidbox/ui/pages.py:1467
+msgid "Start Android to add or check wait steps"
+msgstr "Démarrez Android pour ajouter ou tester les étapes d'attente"
+
+#: androidbox/ui/pages.py:1470
+msgid "This macro was recorded on a different display size than this instance"
+msgstr "Cette macro a été enregistrée sur une taille d'écran différente de celle de cette instance"
+
+#: androidbox/ui/pages.py:1499
+msgid "Couldn't read the screen"
+msgstr "Impossible de lire l'écran"
+
+#: androidbox/ui/pages.py:1509
+msgid "Found it"
+msgstr "Trouvé"
+
+#: androidbox/ui/pages.py:1510
+msgid "Not on the screen right now"
+msgstr "Absent de l'écran pour l'instant"
+
+#: androidbox/ui/pages.py:1514
+msgid "Can't read the screen"
+msgstr "Lecture de l'écran impossible"
+
+#: androidbox/ui/pages.py:1516
+msgid "Matches now"
+msgstr "Correspond"
+
+#: androidbox/ui/pages.py:1518
+#, python-brace-format
+msgid "Doesn't match ({percent:.0f}% different)"
+msgstr "Ne correspond pas ({percent:.0f} % d'écart)"
+
+#: androidbox/ui/pages.py:1525
+msgid "Step settings"
+msgstr "Réglages de l'étape"
+
+#: androidbox/ui/pages.py:1549
+#: androidbox/ui/window.py:1495
+#: androidbox/ui/window.py:1671
+#: androidbox/ui/window.py:1863
+msgid "Save"
+msgstr "Enregistrer"
+
+#: androidbox/ui/pages.py:1561
+#, python-brace-format
+msgid "{description}. To look at something else, remove the step and add it again."
+msgstr "{description}. Pour surveiller autre chose, supprimez l'étape et rajoutez-la."
+
+#: androidbox/ui/pages.py:1621
+msgid "Drag a box over something that only appears at the right moment, like a button or a title. This is the screen as it is right now."
+msgstr "Tracez un cadre sur un élément qui n'apparaît qu'au bon moment, comme un bouton ou un titre. Voici l'écran actuel."
+
+#: androidbox/ui/pages.py:1625
+msgid "Add a smart step"
+msgstr "Ajouter une étape intelligente"
+
+#: androidbox/ui/pages.py:1625
+msgid "Make the macro wait for the game, or choose what to do by what is on the screen."
+msgstr "Faites attendre la macro ou choisissez quoi faire selon ce qui apparaît à l'écran."
+
+#: androidbox/ui/pages.py:1630
+msgid "Wait until the marked area looks the way it does now"
+msgstr "Attendre que la zone marquée ressemble à maintenant"
+
+#: androidbox/ui/pages.py:1631
+msgid "Wait until the screen stops changing (loading screens)"
+msgstr "Attendre que l'écran ne bouge plus (écrans de chargement)"
+
+#: androidbox/ui/pages.py:1632
+msgid "If the marked area looks the way it does now, do the next steps"
+msgstr "Si la zone marquée ressemble à maintenant, faire les étapes suivantes"
+
+#: androidbox/ui/pages.py:1633
+msgid "Repeat the next steps until the marked area looks the way it does now"
+msgstr "Répéter les étapes suivantes jusqu'à ce que la zone marquée ressemble à maintenant"
+
+#: androidbox/ui/pages.py:1634
+msgid "Tap the marked picture wherever it shows up"
+msgstr "Appuyer sur l'image marquée dès qu'elle apparaît"
+
+#: androidbox/ui/pages.py:1638
+#: androidbox/ui/pages.py:1531
+#, python-brace-format
+msgid "{level} match"
+msgstr "Correspondance {level}"
+
+#: androidbox/ui/pages.py:1640
+#: androidbox/ui/pages.py:1535
+#, python-brace-format
+msgid "Still for {value:g} s"
+msgstr "Immobile {value:g} s"
+
+#: androidbox/ui/pages.py:1642
+#: androidbox/ui/pages.py:1541
+#, python-brace-format
+msgid "At most {value} times"
+msgstr "Au plus {value} fois"
+
+#: androidbox/ui/pages.py:1643
+#, python-brace-format
+msgid "The next {value} step"
+msgid_plural "The next {value} steps"
+msgstr[0] "L'étape suivante ({value})"
+msgstr[1] "Les {value} étapes suivantes"
+
+#: androidbox/ui/pages.py:1645
+#: androidbox/ui/pages.py:1544
+msgid "Carry on anyway"
+msgstr "Continuer quand même"
+
+#: androidbox/ui/pages.py:1645
+#: androidbox/ui/pages.py:1544
+msgid "Stop the macro"
+msgstr "Arrêter la macro"
+
+#: androidbox/ui/pages.py:1646
+msgid "Give up after"
+msgstr "Abandonner après"
+
+#: androidbox/ui/pages.py:1647
+msgid "Covers"
+msgstr "Couvre"
+
+#: androidbox/ui/pages.py:1651
+msgid "Match"
+msgstr "Correspondance"
+
+#: androidbox/ui/pages.py:1652
+msgid "Then"
+msgstr "Puis"
+
+#: androidbox/ui/pages.py:1654
+msgid "Add step"
+msgstr "Ajouter"
+
+#: androidbox/ui/pages.py:1662
+msgid "Drag a small box around a button or icon. The macro looks for it anywhere on the screen and taps its middle."
+msgstr "Tracez un petit cadre autour d'un bouton ou d'une icône. La macro le cherchera partout sur l'écran et appuiera au milieu."
+
+#: androidbox/ui/pages.py:1680
+msgid "Drag a box over the part of the screen to look at first."
+msgstr "Tracez d'abord un cadre sur la partie de l'écran à surveiller."
+
+#: androidbox/ui/pages.py:1689
+msgid "That box is too big to search for. Drag a smaller one around just the button or icon."
+msgstr "Ce cadre est trop grand pour une recherche. Tracez-en un plus petit autour du bouton ou de l'icône."
+
+#: androidbox/ui/pages.py:1693
+msgid "That part of the screen is nearly one colour, so it would match almost anywhere. Include some of the icon's edge or its drawing."
+msgstr "Cette zone est presque d'une seule couleur ; elle correspondrait partout. Incluez un bord de l'icône ou du dessin."
+
+#: androidbox/ui/pages.py:1701
+#: androidbox/ui/pages.py:1686
+msgid "Couldn't read the screen. Try again."
+msgstr "Impossible de lire l'écran. Réessayez."
+
+#: androidbox/ui/pages.py:1728
+#: androidbox/ui/pages.py:709
+#, python-brace-format
+msgid "{size:.1f} GB"
+msgstr "{size:.1f} Go"
+
+#: androidbox/ui/pages.py:1729
+#, python-brace-format
+msgid "{size:.0f} MB"
+msgstr "{size:.0f} Mo"
+
+#: androidbox/ui/pages.py:1828
+msgid "Apps and games"
+msgstr "Applis et jeux"
+
+#: androidbox/ui/pages.py:1828
+#, python-brace-format
+msgid "What's installed on {name}. Open one, give a game its own frame rate, or put a shortcut to it on your desktop."
+msgstr "Ce qui est installé sur {name}. Ouvrez une appli, réglez la fréquence d'images d'un jeu ou créez un raccourci sur le bureau."
+
+#: androidbox/ui/pages.py:1832
+msgid "Start Android to see what's installed."
+msgstr "Démarrez Android pour voir ce qui est installé."
+
+#: androidbox/ui/pages.py:1836
+msgid "Looking at what's installed…"
+msgstr "Lecture des applis installées…"
+
+#: androidbox/ui/pages.py:1846
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: androidbox/ui/pages.py:1847
+#: androidbox/ui/pages.py:2025
+#: androidbox/ui/pages.py:1222
+#: androidbox/ui/window.py:43
+#: androidbox/ui/window.py:235
+msgid "Game list"
+msgstr "Liste de jeux"
+
+#: androidbox/ui/pages.py:1850
+msgid "Search apps"
+msgstr "Rechercher des applis"
+
+#: androidbox/ui/pages.py:1855
+msgid "Install APK…"
+msgstr "Installer APK…"
+
+#: androidbox/ui/pages.py:1865
+msgid "Frame rate: same as instance"
+msgstr "FPS : comme l'instance"
+
+#: androidbox/ui/pages.py:1872
+msgid "  ·  controls set up"
+msgstr "  ·  commandes réglées"
+
+#: androidbox/ui/pages.py:1875
+msgid "  ·  running"
+msgstr "  ·  en cours"
+
+#: androidbox/ui/pages.py:1882
+msgid "Use the game list setup"
+msgstr "Appliquer la config de la liste"
+
+#: androidbox/ui/pages.py:1884
+msgid "Game list notes"
+msgstr "Notes de la liste"
+
+#: androidbox/ui/pages.py:1887
+msgid "Force stop"
+msgstr "Forcer l'arrêt"
+
+#: androidbox/ui/pages.py:1891
+msgid "Share to the game list…"
+msgstr "Partager dans la liste…"
+
+#: androidbox/ui/pages.py:1894
+#: androidbox/ui/window.py:2215
+msgid "Clear data"
+msgstr "Effacer les données"
+
+#: androidbox/ui/pages.py:1895
+#: androidbox/ui/window.py:2230
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: androidbox/ui/pages.py:1906
+msgid "No apps match that search."
+msgstr "Aucune appli ne correspond à cette recherche."
+
+#: androidbox/ui/pages.py:1926
+#, python-brace-format
+msgid "Installed · {total}"
+msgstr "Installées · {total}"
+
+#: androidbox/ui/pages.py:1927
+#, python-brace-format
+msgid "Installed · {shown} of {total}"
+msgstr "Installées · {shown} sur {total}"
+
+#: androidbox/ui/pages.py:1944
+msgid "Nothing installed yet. Get apps from Google Play, or drop an APK file on the screen."
+msgstr "Rien d'installé pour l'instant. Récupérez des applis sur Google Play ou déposez un fichier APK sur l'écran."
+
+#: androidbox/ui/pages.py:1948
+#, python-brace-format
+msgid "Game list: {summary}"
+msgstr "Liste de jeux : {summary}"
+
+#: androidbox/ui/pages.py:1954
+#, python-brace-format
+msgid "Suggested instance: {summary}. Make one on the Game list page."
+msgstr "Instance conseillée : {summary}. Créez-en une sur la page Liste de jeux."
+
+#: androidbox/ui/pages.py:1994
+msgid "Every game"
+msgstr "Tous les jeux"
+
+#: androidbox/ui/pages.py:1995
+msgid "Has a setup"
+msgstr "Avec config"
+
+#: androidbox/ui/pages.py:1995
+msgid "Installed here"
+msgstr "Installés ici"
+
+#: androidbox/ui/pages.py:2000
+msgid "just now"
+msgstr "à l'instant"
+
+#: androidbox/ui/pages.py:2003
+#, python-brace-format
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "il y a {count} minute"
+msgstr[1] "il y a {count} minutes"
+
+#: androidbox/ui/pages.py:2006
+#, python-brace-format
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "il y a {count} heure"
+msgstr[1] "il y a {count} heures"
+
+#: androidbox/ui/pages.py:2008
+#, python-brace-format
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "il y a {count} jour"
+msgstr[1] "il y a {count} jours"
+
+#: androidbox/ui/pages.py:2025
+msgid "How well games run on Androidbox, from people who checked them. Use a game's setup to start with its frame rate and controls, or add a game you've checked."
+msgstr "Comment les jeux tournent sur Androidbox, d'après ceux qui les ont testés. Appliquez la config d'un jeu pour récupérer ses FPS et commandes, ou ajoutez un jeu testé."
+
+#: androidbox/ui/pages.py:2028
+msgid "The game list is off, so Androidbox doesn't read it from GitHub."
+msgstr "La liste de jeux est désactivée ; Androidbox ne la lit pas sur GitHub."
+
+#: androidbox/ui/pages.py:2030
+msgid "Turn it on"
+msgstr "Activer"
+
+#: androidbox/ui/pages.py:2035
+msgid "Reading the list from GitHub…"
+msgstr "Lecture de la liste sur GitHub…"
+
+#: androidbox/ui/pages.py:2037
+#, python-brace-format
+msgid "{count} game"
+msgid_plural "{count} games"
+msgstr[0] "{count} jeu"
+msgstr[1] "{count} jeux"
+
+#: androidbox/ui/pages.py:2038
+#, python-brace-format
+msgid "{games}  ·  updated {when}"
+msgstr "{games}  ·  mise à jour {when}"
+
+#: androidbox/ui/pages.py:2040
+msgid "Not read from GitHub yet."
+msgstr "Pas encore lue sur GitHub."
+
+#: androidbox/ui/pages.py:2043
+msgid "Add a game"
+msgstr "Ajouter un jeu"
+
+#: androidbox/ui/pages.py:2048
+msgid "Nothing to show yet. The list downloads from GitHub the first time you open it, and is kept for when you're offline."
+msgstr "Rien à afficher pour l'instant. La liste est téléchargée depuis GitHub à la première ouverture et conservée hors ligne."
+
+#: androidbox/ui/pages.py:2057
+msgid "Search games"
+msgstr "Rechercher des jeux"
+
+#: androidbox/ui/pages.py:2065
+msgid "No games match."
+msgstr "Aucun jeu ne correspond."
+
+#: androidbox/ui/pages.py:2083
+#, python-brace-format
+msgid "Games · {total}"
+msgstr "Jeux · {total}"
+
+#: androidbox/ui/pages.py:2084
+#, python-brace-format
+msgid "Games · {shown} of {total}"
+msgstr "Jeux · {shown} sur {total}"
+
+#: androidbox/ui/pages.py:2114
+#, python-brace-format
+msgid "Played {duration} on {android}  ·  no crashes seen"
+msgstr "Joué {duration} sur {android}  ·  aucun plantage"
+
+#: androidbox/ui/pages.py:2117
+#, python-brace-format
+msgid "Played {duration} on {android}  ·  {count} crash"
+msgid_plural "Played {duration} on {android}  ·  {count} crashes"
+msgstr[0] "Joué {duration} sur {android}  ·  {count} plantage"
+msgstr[1] "Joué {duration} sur {android}  ·  {count} plantages"
+
+#: androidbox/ui/pages.py:2121
+msgid "Dismiss"
+msgstr "Ignorer"
+
+#: androidbox/ui/pages.py:2122
+msgid "Draft it…"
+msgstr "Préparer…"
+
+#: androidbox/ui/pages.py:2127
+#, python-brace-format
+msgid "Played here, not on the list · {count}"
+msgstr "Joués ici, absents de la liste · {count}"
+
+#: androidbox/ui/pages.py:2128
+msgid "Androidbox drafts an entry from what it saw while you played. Check it before you send it."
+msgstr "Androidbox prépare une fiche à partir de ce qu'il a vu pendant votre partie. Vérifiez-la avant de l'envoyer."
+
+#: androidbox/ui/pages.py:2143
+#, python-brace-format
+msgid "{package}  ·  installed"
+msgstr "{package}  ·  installé"
+
+#: androidbox/ui/pages.py:2148
+#, python-brace-format
+msgid "Suggested instance: {summary}"
+msgstr "Instance conseillée : {summary}"
+
+#: androidbox/ui/pages.py:2152
+msgid "New instance for it"
+msgstr "Nouvelle instance pour ce jeu"
+
+#: androidbox/ui/pages.py:2154
+msgid "Use setup"
+msgstr "Utiliser la config"
+
+#: androidbox/ui/pages.py:2159
+msgid "Google Play"
+msgstr "Google Play"
+
+#: androidbox/ui/pages.py:2181
+msgid "Couldn't read the game list from GitHub. The copy you have is kept"
+msgstr "Impossible de lire la liste de jeux sur GitHub. La copie locale est conservée"
+
+#: androidbox/ui/pages.py:2209
+#: androidbox/ui/pages.py:2302
+msgid "Welcome to Androidbox"
+msgstr "Bienvenue dans Androidbox"
+
+#: androidbox/ui/pages.py:2211
+#, python-brace-format
+msgid "Androidbox downloads the official Android emulator and {image} with Google Play, straight from Google."
+msgstr "Androidbox télécharge l'émulateur Android officiel et {image} avec Google Play, directement depuis Google."
+
+#: androidbox/ui/pages.py:2215
+#: androidbox/ui/pages.py:2236
+msgid "Checking download size…"
+msgstr "Vérification de la taille…"
+
+#: androidbox/ui/pages.py:2219
+#: androidbox/ui/pages.py:2234
+msgid "Download and install"
+msgstr "Télécharger et installer"
+
+#: androidbox/ui/pages.py:2221
+#: androidbox/ui/pages.py:2264
+msgid "Android SDK License"
+msgstr "Licence Android SDK"
+
+#: androidbox/ui/pages.py:2223
+msgid "Slow or blocked? Use a mirror"
+msgstr "Lent ou bloqué ? Utiliser un miroir"
+
+#: androidbox/ui/pages.py:2245
+#, python-brace-format
+msgid "{size:.1f} GB, one-time download. By continuing you accept the license below."
+msgstr "{size:.1f} Go, téléchargement unique. En continuant, vous acceptez la licence ci-dessous."
+
+#: androidbox/ui/pages.py:2251
+msgid "Couldn't reach Google. Check your internet connection."
+msgstr "Impossible de joindre Google. Vérifiez votre connexion Internet."
+
+#: androidbox/ui/pages.py:2253
+msgid "Try again"
+msgstr "Réessayer"
+
+#: androidbox/ui/pages.py:2268
+msgid "Installing Android"
+msgstr "Installation d'Android"
+
+#: androidbox/ui/pages.py:2287
+#, python-brace-format
+msgid "Downloading {name}…"
+msgstr "Téléchargement de {name}…"
+
+#: androidbox/ui/pages.py:2288
+#, python-brace-format
+msgid "Step {step} of {count}  ·  {done:,.0f} of {total:,.0f} MB"
+msgstr "Étape {step} sur {count}  ·  {done:,.0f} sur {total:,.0f} Mo"
+
+#: androidbox/ui/pages.py:2291
+#, python-brace-format
+msgid "Verifying {name}…"
+msgstr "Vérification de {name}…"
+
+#: androidbox/ui/pages.py:2292
+#: androidbox/ui/pages.py:2295
+#, python-brace-format
+msgid "Step {step} of {count}"
+msgstr "Étape {step} sur {count}"
+
+#: androidbox/ui/pages.py:2294
+#, python-brace-format
+msgid "Unpacking {name}…"
+msgstr "Extraction de {name}…"
+
+#: androidbox/ui/pages.py:2305
+#, python-brace-format
+msgid "Setup stopped: {error}"
+msgstr "Installation interrompue : {error}"
+
+#: androidbox/ui/pages.py:2316
+msgid "Turn on virtualization"
+msgstr "Activez la virtualisation"
+
+#: androidbox/ui/pages.py:2317
+msgid "Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart your PC, then open Androidbox again."
+msgstr "Android a besoin de la plateforme d'hyperviseur Windows. Activez-la dans les Fonctionnalités Windows, redémarrez votre PC, puis rouvrez Androidbox."
+
+#: androidbox/ui/pages.py:2319
+msgid "Android needs KVM. Turn on virtualization (SVM or VT-x) in the BIOS, and make sure your user can open /dev/kvm: add yourself to the kvm group, sign in again, then open Androidbox again."
+msgstr "Android a besoin de KVM. Activez la virtualisation (SVM ou VT-x) dans le BIOS et assurez-vous que votre utilisateur peut ouvrir /dev/kvm : ajoutez-vous au groupe kvm, reconnectez-vous, puis rouvrez Androidbox."
+
+#: androidbox/ui/pages.py:2322
+msgid "Open Windows Features"
+msgstr "Ouvrir les Fonctionnalités Windows"
+
+#: androidbox/ui/pages.py:2324
+msgid "Check again"
+msgstr "Vérifier à nouveau"
+
+#: androidbox/ui/pages.py:260
+#: androidbox/ui/pages.py:1295
+#: androidbox/ui/pages.py:1117
+#: androidbox/ui/window.py:397
+#: androidbox/ui/window.py:1418
+msgid "Open in its own window"
+msgstr "Ouvrir dans sa propre fenêtre"
+
+#: androidbox/ui/pages.py:261
+#, python-brace-format
+msgid "{name} is showing in a separate window."
+msgstr "{name} s'affiche dans une fenêtre séparée."
+
+#: androidbox/ui/pages.py:263
+msgid "Starting Android…"
+msgstr "Démarrage d'Android…"
+
+#: androidbox/ui/pages.py:264
+msgid "This takes a few seconds, or up to a minute on the very first start."
+msgstr "Cela prend quelques secondes, ou jusqu'à une minute au tout premier lancement."
+
+#: androidbox/ui/pages.py:267
+msgid "Android is saving its state so it resumes quickly next time."
+msgstr "Android sauvegarde son état pour repartir vite la prochaine fois."
+
+#: androidbox/ui/pages.py:269
+msgid "Android didn't finish starting"
+msgstr "Android n'a pas fini de démarrer"
+
+#: androidbox/ui/pages.py:27
+msgid " Your desktop may ask you to allow it first. On desktops without a way for programs to listen for shortcuts, it needs you in the input group."
+msgstr " Votre bureau peut vous demander de l'autoriser d'abord. Sur les bureaux qui ne laissent pas écouter les raccourcis globaux, vous devez être dans le groupe input."
+
+#: androidbox/ui/pages.py:270
+msgid "It was still starting after several minutes, so Androidbox stopped it. Save diagnostics and attach them to an issue on GitHub so it can be looked into."
+msgstr "Il démarrait encore après plusieurs minutes, alors Androidbox l'a arrêté. Enregistrez un diagnostic et joignez-le à un ticket sur GitHub pour qu'on puisse regarder."
+
+#: androidbox/ui/pages.py:274
+#: androidbox/ui/pages.py:280
+#, python-brace-format
+msgid "{title}. {advice}"
+msgstr "{title}. {advice}"
+
+#: androidbox/ui/pages.py:276
+msgid "Android stopped unexpectedly"
+msgstr "Android s'est arrêté de façon inattendue"
+
+#: androidbox/ui/pages.py:277
+msgid "The log may say why. Starting again usually fixes it."
+msgstr "Le journal peut indiquer pourquoi. Un nouveau démarrage suffit généralement."
+
+#: androidbox/ui/pages.py:282
+#: androidbox/ui/window.py:1158
+msgid "Connecting…"
+msgstr "Connexion…"
+
+#: androidbox/ui/pages.py:283
+msgid "Android is running. Connecting to its screen."
+msgstr "Android est lancé. Connexion à son écran."
+
+#: androidbox/ui/pages.py:285
+msgid "Android is off"
+msgstr "Android est arrêté"
+
+#: androidbox/ui/pages.py:286
+msgid "Start it to use your apps and games. Drop APK files here to install them."
+msgstr "Démarrez-le pour utiliser vos applis et jeux. Déposez des fichiers APK ici pour les installer."
+
+#: androidbox/ui/pages.py:290
+#, python-brace-format
+msgid "Tip: {tip}"
+msgstr "Astuce : {tip}"
+
+#: androidbox/ui/pages.py:30
+#: androidbox/ui/widgets.py:255
+#: androidbox/ui/window.py:62
+msgid "Running"
+msgstr "En cours"
+
+#: androidbox/ui/pages.py:30
+#: androidbox/ui/pages.py:266
+#: androidbox/ui/window.py:62
+msgid "Shutting down…"
+msgstr "Arrêt en cours…"
+
+#: androidbox/ui/pages.py:30
+#: androidbox/ui/window.py:62
+msgid "Starting…"
+msgstr "Démarrage…"
+
+#: androidbox/ui/pages.py:300
+msgid "Bring it back"
+msgstr "Ramener ici"
+
+#: androidbox/ui/pages.py:302
+#: androidbox/ui/pages.py:1833
+#: androidbox/ui/window.py:244
+#: androidbox/ui/window.py:444
+msgid "Start Android"
+msgstr "Démarrer Android"
+
+#: androidbox/ui/pages.py:304
+msgid "Open log"
+msgstr "Ouvrir le journal"
+
+#: androidbox/ui/pages.py:305
+#: androidbox/ui/window.py:1536
+msgid "Save diagnostics"
+msgstr "Enregistrer un diagnostic"
+
+#: androidbox/ui/pages.py:31
+#: androidbox/ui/window.py:63
+msgid "Stopped unexpectedly"
+msgstr "Arrêt inattendu"
+
+#: androidbox/ui/pages.py:386
+#: androidbox/ui/window.py:37
+msgid "Game controls"
+msgstr "Commandes de jeu"
+
+#: androidbox/ui/pages.py:386
+msgid "Play with a keyboard, mouse or controller. Place controls on the screen and Androidbox touches there for you. Every game keeps its own layout."
+msgstr "Jouez au clavier, à la souris ou à la manette. Placez des commandes sur l'écran et Androidbox appuie là pour vous. Chaque jeu garde sa propre config."
+
+#: androidbox/ui/pages.py:390
+msgid "Start Android and open a game to set up its controls."
+msgstr "Démarrez Android et ouvrez un jeu pour configurer ses commandes."
+
+#: androidbox/ui/pages.py:392
+msgid "Edit on screen"
+msgstr "Modifier à l'écran"
+
+#: androidbox/ui/pages.py:394
+#: androidbox/ui/pages.py:463
+#: androidbox/ui/phone.py:250
+msgid "Clear"
+msgstr "Effacer"
+
+#: androidbox/ui/pages.py:396
+msgid "Import…"
+msgstr "Importer…"
+
+#: androidbox/ui/pages.py:398
+msgid "Export…"
+msgstr "Exporter…"
+
+#: androidbox/ui/pages.py:400
+msgid "Starter layouts"
+msgstr "Configs de départ"
+
+#: androidbox/ui/pages.py:406
+#, python-brace-format
+msgid "From the game list  ·  {count} control"
+msgid_plural "From the game list  ·  {count} controls"
+msgstr[0] "De la liste de jeux  ·  {count} commande"
+msgstr[1] "De la liste de jeux  ·  {count} commandes"
+
+#: androidbox/ui/pages.py:411
+#, python-brace-format
+msgid "{name}  ·  {description}"
+msgstr "{name}  ·  {description}"
+
+#: androidbox/ui/pages.py:414
+#, python-brace-format
+msgid "The game list has a layout for {name}. Use it from Starter layouts."
+msgstr "La liste de jeux propose une config pour {name}. Utilisez-la depuis Configs de départ."
+
+#: androidbox/ui/pages.py:416
+msgid "Current app"
+msgstr "Appli active"
+
+#: androidbox/ui/pages.py:422
+msgid "Turn this off to type normally in games that have controls."
+msgstr "Désactivez ceci pour taper normalement dans les jeux qui ont des commandes."
+
+#: androidbox/ui/pages.py:422
+msgid "Use game controls"
+msgstr "Utiliser les commandes de jeu"
+
+#: androidbox/ui/pages.py:424
+msgid "Draw your controls on top of the game."
+msgstr "Affiche vos commandes par-dessus le jeu."
+
+#: androidbox/ui/pages.py:424
+msgid "Show key hints"
+msgstr "Afficher les repères"
+
+#: androidbox/ui/pages.py:427
+msgid "This game"
+msgstr "Ce jeu"
+
+#: androidbox/ui/pages.py:431
+msgid "Click the screen while editing, then press a key or controller button"
+msgstr "Cliquez sur l'écran en mode édition, puis appuyez sur une touche ou un bouton de manette"
+
+#: androidbox/ui/pages.py:431
+msgid "Tap"
+msgstr "Appui"
+
+#: androidbox/ui/pages.py:432
+#: androidbox/ui/phone.py:240
+msgid "Joystick"
+msgstr "Joystick"
+
+#: androidbox/ui/pages.py:432
+msgid "Moves with WASD, the D-pad or the left stick. Select it and press four keys to rebind"
+msgstr "Déplacement avec ZQSD/WASD, la croix ou le stick gauche. Sélectionnez-le et appuyez sur quatre touches pour réassigner"
+
+#: androidbox/ui/pages.py:434
+msgid "Aim"
+msgstr "Visée"
+
+#: androidbox/ui/pages.py:434
+msgid "Shooter mode: its key locks the mouse, and moving the mouse turns the camera"
+msgstr "Mode tir : sa touche verrouille la souris et la bouger tourne la caméra"
+
+#: androidbox/ui/pages.py:435
+msgid "Like Aim, but only while you hold its key"
+msgstr "Comme Visée, mais seulement tant que vous maintenez sa touche"
+
+#: androidbox/ui/pages.py:435
+msgid "Look"
+msgstr "Regard"
+
+#: androidbox/ui/pages.py:436
+msgid "Fire and Scope"
+msgstr "Tir et visée"
+
+#: androidbox/ui/pages.py:436
+msgid "Taps for the left and right mouse buttons while aiming"
+msgstr "Appuis pour les clics gauche et droit pendant la visée"
+
+#: androidbox/ui/pages.py:437
+msgid "MOBA casting: hold the key, point with the mouse, release to cast"
+msgstr "Lancer de MOBA : maintenez la touche, pointez à la souris, relâchez pour lancer"
+
+#: androidbox/ui/pages.py:437
+msgid "Skill"
+msgstr "Compétence"
+
+#: androidbox/ui/pages.py:438
+msgid "Hold the key to tap the same spot rapidly"
+msgstr "Maintenez la touche pour appuyer rapidement au même endroit"
+
+#: androidbox/ui/pages.py:438
+msgid "Turbo"
+msgstr "Turbo"
+
+#: androidbox/ui/pages.py:439
+msgid "Hold"
+msgstr "Maintien"
+
+#: androidbox/ui/pages.py:439
+msgid "Press once to hold a spot down, again to let go. For sprint and auto-run"
+msgstr "Appuyez une fois pour maintenir un point, encore une fois pour relâcher. Pratique pour le sprint"
+
+#: androidbox/ui/pages.py:440
+msgid "One key performs a drag along an arrow you place"
+msgstr "Une touche glisse le long d'une flèche que vous placez"
+
+#: androidbox/ui/pages.py:440
+#: androidbox/ui/phone.py:244
+msgid "Swipe"
+msgstr "Balayage"
+
+#: androidbox/ui/pages.py:441
+msgid "Keys tip the device, like steering a wheel. For racing games. The left stick tilts too"
+msgstr "Les touches inclinent l'appareil comme un volant. Pour les jeux de course. Le stick gauche incline aussi"
+
+#: androidbox/ui/pages.py:441
+msgid "Tilt"
+msgstr "Inclinaison"
+
+#: androidbox/ui/pages.py:442
+#: androidbox/ui/window.py:1439
+msgid "Macro"
+msgstr "Macro"
+
+#: androidbox/ui/pages.py:442
+msgid "One key plays a macro you recorded, and stops it if you press it again"
+msgstr "Une touche lance une macro enregistrée et l'arrête à un nouvel appui"
+
+#: androidbox/ui/pages.py:443
+msgid "Hold Ctrl and scroll to pinch in and out, no setup needed"
+msgstr "Maintenez Ctrl et faites défiler pour pincer/zoomer, sans réglage"
+
+#: androidbox/ui/pages.py:443
+msgid "Zoom"
+msgstr "Zoom"
+
+#: androidbox/ui/pages.py:444
+msgid "Controls you can add"
+msgstr "Commandes disponibles"
+
+#: androidbox/ui/pages.py:448
+msgid "Left-click taps, drag swipes, the scroll wheel scrolls"
+msgstr "Clic gauche pour appuyer, glisser pour balayer, molette pour défiler"
+
+#: androidbox/ui/pages.py:449
+msgid "Right-click goes Back, middle-click goes Home"
+msgstr "Clic droit pour Retour, clic molette pour Accueil"
+
+#: androidbox/ui/pages.py:450
+msgid "Controllers navigate Android too: A is Enter, B is Back, Start is Home"
+msgstr "Les manettes pilotent aussi Android : A = Entrée, B = Retour, Start = Accueil"
+
+#: androidbox/ui/pages.py:451
+msgid "Drop APK or XAPK files on the screen to install them"
+msgstr "Déposez des fichiers APK ou XAPK sur l'écran pour les installer"
+
+#: androidbox/ui/pages.py:452
+msgid "Mouse, keyboard and controller"
+msgstr "Souris, clavier et manette"
+
+#: androidbox/ui/pages.py:460
+msgid "Clear game controls?"
+msgstr "Effacer les commandes de jeu ?"
+
+#: androidbox/ui/pages.py:461
+#, python-brace-format
+msgid "This removes every control placed for {package}. Export them first if you might want them back."
+msgstr "Toutes les commandes placées pour {package} seront supprimées. Exportez-les d'abord si vous voulez les garder."
+
+#: androidbox/ui/pages.py:473
+msgid "Record taps, swipes and key presses once, then replay them as often as you like. Macros belong to your profile, so they follow it to every instance and PC."
+msgstr "Enregistrez des appuis, balayages et touches une fois, puis rejouez-les autant que vous voulez. Les macros appartiennent à votre profil et suivent vos instances et PC."
+
+#: androidbox/ui/pages.py:476
+msgid "Stop recording"
+msgstr "Arrêter l'enregistrement"
+
+#: androidbox/ui/pages.py:478
+#: androidbox/ui/pages.py:1294
+#: androidbox/ui/window.py:1423
+msgid "Record a macro"
+msgstr "Enregistrer une macro"
+
+#: androidbox/ui/pages.py:482
+msgid "No macros yet. Record one, and it shows up here."
+msgstr "Aucune macro pour l'instant. Enregistrez-en une et elle apparaîtra ici."
+
+#: androidbox/ui/pages.py:484
+#: androidbox/ui/window.py:2153
+msgid "Saved"
+msgstr "Enregistrées"
+
+#: androidbox/ui/pages.py:505
+#, python-brace-format
+msgid "{duration:.1f} seconds · {count} action · {width}×{height}"
+msgid_plural "{duration:.1f} seconds · {count} actions · {width}×{height}"
+msgstr[0] "{duration:.1f} s · {count} action · {width}×{height}"
+msgstr[1] "{duration:.1f} s · {count} actions · {width}×{height}"
+
+#: androidbox/ui/pages.py:510
+#, python-brace-format
+msgid "{duration:.1f} seconds · {count} action"
+msgid_plural "{duration:.1f} seconds · {count} actions"
+msgstr[0] "{duration:.1f} s · {count} action"
+msgstr[1] "{duration:.1f} s · {count} actions"
+
+#: androidbox/ui/pages.py:521
+#, python-brace-format
+msgid "Stop on {group}"
+msgstr "Arrêter sur {group}"
+
+#: androidbox/ui/pages.py:524
+#, python-brace-format
+msgid "Play on {group}"
+msgstr "Lire sur {group}"
+
+#: androidbox/ui/pages.py:526
+msgid "Edit steps"
+msgstr "Modifier les étapes"
+
+#: androidbox/ui/pages.py:535
+msgid "No wait"
+msgstr "Sans délai"
+
+#: androidbox/ui/pages.py:535
+#, python-brace-format
+msgid "{gap:g} s"
+msgstr "{gap:g} s"
+
+#: androidbox/ui/pages.py:546
+msgid "Repeat"
+msgstr "Répéter"
+
+#: androidbox/ui/pages.py:546
+msgid "Speed"
+msgstr "Vitesse"
+
+#: androidbox/ui/pages.py:547
+msgid "Wait between"
+msgstr "Pause entre"
+
+#: androidbox/ui/pages.py:548
+msgid "Hotkey"
+msgstr "Raccourci"
+
+#: androidbox/ui/pages.py:548
+msgid "Works in any program"
+msgstr "Actif dans tout programme"
+
+#: androidbox/ui/pages.py:550
+#, python-brace-format
+msgid "Press the hotkey on the screen to play or stop. To use it from any program, turn on Works in any program and include Ctrl, Alt, Shift or {modifier}, like Ctrl+1."
+msgstr "Appuyez sur le raccourci à l'écran pour lire ou arrêter. Pour l'utiliser depuis n'importe quel programme, activez Actif dans tout programme et incluez Ctrl, Alt, Maj ou {modifier}, comme Ctrl+1."
+
+#: androidbox/ui/pages.py:572
+#: androidbox/ui/window.py:1318
+#: androidbox/ui/window.py:1529
+#: androidbox/ui/window.py:1786
+#, python-brace-format
+msgid "Delete {name}?"
+msgstr "Supprimer {name} ?"
+
+#: androidbox/ui/pages.py:573
+msgid "The macro and its steps are removed. This can't be undone."
+msgstr "La macro et ses étapes sont supprimées. Cette action est irréversible."
+
+#: androidbox/ui/pages.py:578
+msgid "Press Ctrl+K to search every page, setting, action and saved state."
+msgstr "Appuyez sur Ctrl+K pour rechercher chaque page, paramètre, action et état sauvegardé."
+
+#: androidbox/ui/pages.py:579
+msgid "Save the state of an instance before a risky level, and come back to it in a few seconds."
+msgstr "Sauvegardez l'état d'une instance avant un niveau risqué et revenez-y en quelques secondes."
+
+#: androidbox/ui/pages.py:580
+msgid "Keep a game running: Androidbox opens it again if it closes or crashes."
+msgstr "Garder un jeu ouvert : Androidbox le rouvre s'il se ferme ou plante."
+
+#: androidbox/ui/pages.py:581
+msgid "Drop an APK, XAPK or APKS file on this window to install it."
+msgstr "Déposez un fichier APK, XAPK ou APKS sur cette fenêtre pour l'installer."
+
+#: androidbox/ui/pages.py:582
+msgid "Open an instance in its own window, or tile several side by side from All instances."
+msgstr "Ouvrez une instance dans sa propre fenêtre, ou disposez-en plusieurs côte à côte depuis Toutes les instances."
+
+#: androidbox/ui/pages.py:583
+msgid "Record a macro with Ctrl+Shift+M and give it a hotkey that works in any program."
+msgstr "Enregistrez une macro avec Ctrl+Maj+M et attribuez-lui un raccourci global."
+
+#: androidbox/ui/pages.py:584
+msgid "Slow an instance's network to 3G or EDGE to see how an app copes with a bad signal."
+msgstr "Ralentissez le réseau d'une instance en 3G ou EDGE pour voir comment une appli réagit à un faible signal."
+
+#: androidbox/ui/pages.py:585
+msgid "Each game keeps its own controls, and its own frame rate if you give it one."
+msgstr "Chaque jeu garde ses propres commandes et sa propre fréquence d'images si vous en choisissez une."
+
+#: androidbox/ui/pages.py:590
+msgid "States"
+msgstr "États"
+
+#: androidbox/ui/pages.py:591
+#: androidbox/ui/pages.py:964
+#: androidbox/ui/pages.py:917
+msgid "Androidbox helper"
+msgstr "Assistant Androidbox"
+
+#: androidbox/ui/pages.py:591
+msgid "Helper"
+msgstr "Assistant"
+
+#: androidbox/ui/pages.py:592
+msgid "Fixes"
+msgstr "Dépannage"
+
+#: androidbox/ui/pages.py:592
+#: androidbox/ui/pages.py:886
+#: androidbox/ui/pages.py:1015
+msgid "Troubleshooting"
+msgstr "Dépannage"
+
+#: androidbox/ui/pages.py:593
+msgid "Danger"
+msgstr "Danger"
+
+#: androidbox/ui/pages.py:593
+#: androidbox/ui/pages.py:904
+msgid "Danger zone"
+msgstr "Zone sensible"
+
+#: androidbox/ui/pages.py:617
+msgid "Search settings"
+msgstr "Rechercher un paramètre"
+
+#: androidbox/ui/pages.py:686
+#, python-brace-format
+msgid "{name}  ·  not found"
+msgstr "{name}  ·  introuvable"
+
+#: androidbox/ui/pages.py:694
+#: androidbox/ui/pages.py:1438
+#: androidbox/ui/window.py:40
+#: androidbox/ui/window.py:398
+msgid "Settings"
+msgstr "Paramètres"
+
+#: androidbox/ui/pages.py:694
+#, python-brace-format
+msgid "Settings for {name}, which runs {android}. Hardware changes apply the next time it starts."
+msgstr "Paramètres de {name}, sous {android}. Les changements matériels s'appliquent au prochain démarrage."
+
+#: androidbox/ui/pages.py:701
+#: androidbox/ui/window.py:1057
+#: androidbox/ui/window.py:2107
+msgid "Name"
+msgstr "Nom"
+
+#: androidbox/ui/pages.py:714
+#, python-brace-format
+msgid "Custom  ·  {width}×{height}  ·  {density} dpi"
+msgstr "Personnalisé  ·  {width}×{height}  ·  {density} ppp"
+
+#: androidbox/ui/pages.py:716
+msgid "Custom…"
+msgstr "Personnalisé…"
+
+#: androidbox/ui/pages.py:717
+#: androidbox/ui/pages.py:1866
+#: androidbox/ui/phone.py:475
+#, python-brace-format
+msgid "{fps} FPS"
+msgstr "{fps} FPS"
+
+#: androidbox/ui/pages.py:719
+#: androidbox/ui/pages.py:708
+#: androidbox/ui/window.py:1055
+#, python-brace-format
+msgid "{size} GB"
+msgstr "{size} Go"
+
+#: androidbox/ui/pages.py:722
+#, python-brace-format
+msgid "{percent}% of this PC"
+msgstr "{percent} % de ce PC"
+
+#: androidbox/ui/pages.py:733
+msgid "Restart Android to use new hardware settings."
+msgstr "Redémarrez Android pour appliquer les nouveaux réglages matériels."
+
+#: androidbox/ui/pages.py:737
+msgid "Performance"
+msgstr "Performances"
+
+#: androidbox/ui/pages.py:738
+msgid "More cores help heavy games."
+msgstr "Plus de cœurs aident les jeux lourds."
+
+#: androidbox/ui/pages.py:738
+msgid "Processor"
+msgstr "Processeur"
+
+#: androidbox/ui/pages.py:739
+msgid "Processor limit"
+msgstr "Limite processeur"
+
+#: androidbox/ui/pages.py:739
+msgid "The most of your PC's processor this instance may use, so several running together leave room for everything else. Applies right away."
+msgstr "Part maximale du processeur de ce PC utilisable par cette instance, afin d'en laisser pour le reste. S'applique immédiatement."
+
+#: androidbox/ui/pages.py:742
+msgid "4 GB suits most apps and games."
+msgstr "4 Go conviennent à la plupart des applis et jeux."
+
+#: androidbox/ui/pages.py:742
+msgid "Memory"
+msgstr "Mémoire"
+
+#: androidbox/ui/pages.py:743
+#: androidbox/ui/window.py:1064
+msgid "Display"
+msgstr "Affichage"
+
+#: androidbox/ui/pages.py:743
+msgid "Tablet runs in landscape, which most games prefer."
+msgstr "Le format Tablette est en paysage, préféré par la plupart des jeux."
+
+#: androidbox/ui/pages.py:744
+msgid "Frame rate"
+msgstr "Fréquence d'images"
+
+#: androidbox/ui/pages.py:744
+msgid "Higher is smoother in games that support it, and uses more power."
+msgstr "Plus élevée = plus fluide dans les jeux compatibles, mais consomme plus."
+
+#: androidbox/ui/pages.py:746
+msgid "Graphics"
+msgstr "Graphismes"
+
+#: androidbox/ui/pages.py:746
+msgid "Your graphics card is fastest. If Android crashes while starting, try Automatic, then Software."
+msgstr "Votre carte graphique est la plus rapide. Si Android plante au démarrage, essayez Automatique, puis Logiciel."
+
+#: androidbox/ui/pages.py:748
+msgid "Room for apps and games. Big games need 64 GB or more. Changing it erases this instance's apps and data."
+msgstr "Espace pour les applis et jeux. Les gros jeux demandent 64 Go ou plus. Le modifier efface les applis et données de cette instance."
+
+#: androidbox/ui/pages.py:748
+#: androidbox/ui/window.py:1065
+msgid "Storage"
+msgstr "Stockage"
+
+#: androidbox/ui/pages.py:768
+msgid "Set up"
+msgstr "Configurer"
+
+#: androidbox/ui/pages.py:770
+msgid "host:port or socks5://host:port"
+msgstr "host:port ou socks5://host:port"
+
+#: androidbox/ui/pages.py:773
+msgid "Test"
+msgstr "Tester"
+
+#: androidbox/ui/pages.py:782
+#, python-brace-format
+msgid "Silences this instance's media and notification sounds, so a game in the background stays quiet. {volume}."
+msgstr "Coupe les sons multimédias et notifications de cette instance pour qu'un jeu en arrière-plan reste silencieux. {volume}."
+
+#: androidbox/ui/pages.py:785
+msgid "Silences this instance's media and notification sounds, so a game in the background stays quiet."
+msgstr "Coupe les sons multimédias et notifications de cette instance pour qu'un jeu en arrière-plan reste silencieux."
+
+#: androidbox/ui/pages.py:787
+msgid "Starts this instance whenever Androidbox opens, including when Windows starts it."
+msgstr "Démarre cette instance dès qu'Androidbox s'ouvre, y compris au lancement avec Windows."
+
+#: androidbox/ui/pages.py:789
+msgid "Starts this instance whenever Androidbox opens, including when your desktop starts it."
+msgstr "Démarre cette instance dès qu'Androidbox s'ouvre, y compris au lancement avec votre bureau."
+
+#: androidbox/ui/pages.py:790
+msgid "Extras"
+msgstr "Options"
+
+#: androidbox/ui/pages.py:791
+msgid "Draws fewer frames and lowers Android's CPU priority. Good for idle games running in the background."
+msgstr "Affiche moins d'images et baisse la priorité CPU d'Android. Pratique pour les jeux inactifs en arrière-plan."
+
+#: androidbox/ui/pages.py:791
+msgid "Eco mode"
+msgstr "Mode éco"
+
+#: androidbox/ui/pages.py:793
+msgid "Mute"
+msgstr "Sourdine"
+
+#: androidbox/ui/pages.py:794
+#: androidbox/ui/pages.py:992
+msgid "Start with Androidbox"
+msgstr "Démarrer avec Androidbox"
+
+#: androidbox/ui/pages.py:795
+msgid "Quick Boot"
+msgstr "Démarrage rapide"
+
+#: androidbox/ui/pages.py:795
+msgid "Saves Android's state when it stops and carries on from there next time, which starts in seconds. Off means every start is a full boot and nothing is saved on close: slower to start, but nothing piles up from the last session. Applies the next time Android starts."
+msgstr "Sauvegarde l'état d'Android à l'arrêt et reprend au même point en quelques secondes. Désactivé, chaque lancement est un démarrage complet et rien n'est sauvegardé : plus lent, mais rien ne s'accumule d'une session à l'autre. S'applique au prochain démarrage."
+
+#: androidbox/ui/pages.py:800
+msgid "Lets Android apps use your PC's webcam as their camera. Applies the next time Android starts."
+msgstr "Permet aux applis Android d'utiliser la webcam du PC comme caméra. S'applique au prochain démarrage."
+
+#: androidbox/ui/pages.py:800
+msgid "Webcam"
+msgstr "Webcam"
+
+#: androidbox/ui/pages.py:802
+msgid "Front camera"
+msgstr "Caméra avant"
+
+#: androidbox/ui/pages.py:802
+msgid "Which of your PC's cameras Android sees in front."
+msgstr "Caméra du PC vue à l'avant par Android."
+
+#: androidbox/ui/pages.py:803
+msgid "Back camera"
+msgstr "Caméra arrière"
+
+#: androidbox/ui/pages.py:803
+msgid "The one most apps open. If the one you pick has no picture, such as OBS's before you start its virtual camera, Android shows a test picture or plain grey, never another camera."
+msgstr "Celle que la plupart des applis ouvrent. Si elle n'a pas d'image (comme OBS avant d'activer sa caméra virtuelle), Android affiche une mire ou du gris, jamais une autre caméra."
+
+#: androidbox/ui/pages.py:806
+msgid "Block ads"
+msgstr "Bloquer les pubs"
+
+#: androidbox/ui/pages.py:806
+msgid "Blocks ad networks inside apps and games. It can't remove ads that come from the same servers as the content, like YouTube's."
+msgstr "Bloque les régies publicitaires dans les applis et jeux. Ne bloque pas les pubs servies par le même serveur que le contenu, comme sur YouTube."
+
+#: androidbox/ui/pages.py:809
+#: androidbox/ui/window.py:705
+msgid "Ad-free browser"
+msgstr "Navigateur sans pub"
+
+#: androidbox/ui/pages.py:809
+msgid "Installs Firefox and uBlock Origin, which blocks ads on every website, YouTube included."
+msgstr "Installe Firefox et uBlock Origin, qui bloque les pubs sur tous les sites, YouTube compris."
+
+#: androidbox/ui/pages.py:811
+msgid "Network proxy"
+msgstr "Proxy réseau"
+
+#: androidbox/ui/pages.py:811
+msgid "Routes all of this instance's traffic through a proxy: host:port or user:pass@host:port for HTTP, or socks5://user:pass@host:port for SOCKS5. Good for giving each instance its own IP. Blank means none. Applies the next time Android starts."
+msgstr "Fait passer tout le trafic de cette instance par un proxy : host:port ou user:pass@host:port pour HTTP, ou socks5://user:pass@host:port pour SOCKS5. Pratique pour donner sa propre IP à chaque instance. Vide = aucun. S'applique au prochain démarrage."
+
+#: androidbox/ui/pages.py:817
+msgid "Phone number"
+msgstr "Numéro de téléphone"
+
+#: androidbox/ui/pages.py:817
+msgid "The number this instance's SIM reports, for apps that ask for a real-looking one. Digits, with or without a +. The SIM's country and carrier follow the number's country code, for the countries Androidbox knows; +1 keeps the American one. Blank uses the emulator's own. Applies the next time Android starts."
+msgstr "Numéro signalé par la SIM de cette instance pour les applis qui en demandent un. Chiffres avec ou sans +. Le pays et l'opérateur suivent l'indicatif pour les pays connus d'Androidbox ; +1 garde les États-Unis. Vide = celui de l'émulateur. S'applique au prochain démarrage."
+
+#: androidbox/ui/pages.py:824
+msgid "Network conditions"
+msgstr "Conditions réseau"
+
+#: androidbox/ui/pages.py:824
+msgid "Slows this instance's connection to what a phone would get, to see how an app or game copes. Applies right away."
+msgstr "Ralentit la connexion de cette instance comme sur un téléphone, pour tester le comportement d'une appli ou d'un jeu. S'applique immédiatement."
+
+#: androidbox/ui/pages.py:841
+msgid "Farm"
+msgstr "Ferme"
+
+#: androidbox/ui/pages.py:846
+msgid "Group"
+msgstr "Groupe"
+
+#: androidbox/ui/pages.py:846
+msgid "Instances with the same group start and stop together, from All instances or with androidbox start --group. Blank means none."
+msgstr "Les instances du même groupe démarrent et s'arrêtent ensemble, depuis Toutes les instances ou via androidbox start --group. Vide = aucun."
+
+#: androidbox/ui/pages.py:849
+#: androidbox/ui/pages.py:1011
+msgid "Keep a game running"
+msgstr "Garder un jeu ouvert"
+
+#: androidbox/ui/pages.py:849
+msgid "Opens this game again whenever it closes or crashes, which suits idle and farming games. Use its package name, shown on the Apps page. Blank means off."
+msgstr "Rouvre ce jeu dès qu'il se ferme ou plante, idéal pour les jeux inactifs ou de farm. Utilisez son nom de paquet, visible sur la page Applis. Vide = désactivé."
+
+#: androidbox/ui/pages.py:852
+msgid "Androidbox starts this instance at this time, 24-hour like 08:30. It has to be open, in the tray is fine. Blank means never."
+msgstr "Androidbox démarre cette instance à cette heure, format 24 h comme 08:30. Androidbox doit être ouvert (dans la barre suffit). Vide = jamais."
+
+#: androidbox/ui/pages.py:852
+msgid "Start every day at"
+msgstr "Démarrer chaque jour à"
+
+#: androidbox/ui/pages.py:855
+msgid "Shuts this instance down at this time. Blank means never."
+msgstr "Arrête cette instance à cette heure. Vide = jamais."
+
+#: androidbox/ui/pages.py:855
+msgid "Stop every day at"
+msgstr "Arrêter chaque jour à"
+
+#: androidbox/ui/pages.py:865
+#: androidbox/ui/pages.py:873
+#: androidbox/ui/pages.py:883
+#: androidbox/ui/pages.py:1014
+msgid "Save…"
+msgstr "Sauvegarder…"
+
+#: androidbox/ui/pages.py:867
+msgid "Keeps this instance exactly as it is, apps, data and screen, so you can come back to this moment. Android has to be running."
+msgstr "Garde cette instance exactement telle qu'elle est (applis, données et écran) pour revenir à ce moment. Android doit être lancé."
+
+#: androidbox/ui/pages.py:867
+#: androidbox/ui/window.py:1492
+msgid "Save the current state"
+msgstr "Sauvegarder l'état actuel"
+
+#: androidbox/ui/pages.py:870
+msgid "Go back to a saved state"
+msgstr "Revenir à un état sauvegardé"
+
+#: androidbox/ui/pages.py:870
+msgid "Loads one you saved earlier. Anything done since is lost."
+msgstr "Charge un état sauvegardé. Tout ce qui a été fait depuis est perdu."
+
+#: androidbox/ui/pages.py:874
+#: androidbox/ui/pages.py:1120
+msgid "Back up"
+msgstr "Sauvegarder"
+
+#: androidbox/ui/pages.py:875
+msgid "Keep"
+msgstr "Conserver"
+
+#: androidbox/ui/pages.py:876
+msgid "Keeps this instance's processor, memory, display, frame rate and extras in your profile, so a new instance can start the same way on any PC that uses it."
+msgstr "Enregistre processeur, mémoire, affichage, FPS et options dans votre profil pour recréer une instance identique sur n'importe quel PC."
+
+#: androidbox/ui/pages.py:876
+#: androidbox/ui/window.py:1862
+msgid "Save as a preset"
+msgstr "Enregistrer comme préréglage"
+
+#: androidbox/ui/pages.py:879
+msgid "Back up this instance"
+msgstr "Sauvegarder cette instance"
+
+#: androidbox/ui/pages.py:879
+msgid "Saves its apps, data and settings to one file you can restore from All instances."
+msgstr "Enregistre ses applis, données et paramètres dans un fichier à restaurer depuis Toutes les instances."
+
+#: androidbox/ui/pages.py:882
+#: androidbox/ui/window.py:941
+msgid "Redownload"
+msgstr "Retélécharger"
+
+#: androidbox/ui/pages.py:884
+#: androidbox/ui/pages.py:734
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: androidbox/ui/pages.py:887
+msgid "A full restart, like turning a phone off and on. It skips Quick Boot, so Android starts clean instead of where it left off. Android has to be running."
+msgstr "Un redémarrage complet, comme éteindre et rallumer un téléphone. Ignore le démarrage rapide pour repartir proprement. Android doit être lancé."
+
+#: androidbox/ui/pages.py:887
+msgid "Restart Android"
+msgstr "Redémarrer Android"
+
+#: androidbox/ui/pages.py:890
+#: androidbox/ui/pages.py:1019
+msgid "Diagnostics"
+msgstr "Diagnostic"
+
+#: androidbox/ui/pages.py:890
+msgid "Saves Android's log, this instance's settings and a plain summary of anything that looks wrong, such as an ARM translator crash, to one zip. Useful to attach to a bug report."
+msgstr "Enregistre le journal d'Android, les réglages de cette instance et un résumé clair des problèmes éventuels (comme un plantage du traducteur ARM) dans une archive zip. Utile pour un rapport de bug."
+
+#: androidbox/ui/pages.py:893
+#, python-brace-format
+msgid "{android} image"
+msgstr "Image {android}"
+
+#: androidbox/ui/pages.py:894
+msgid "Gets this instance's Android system image from Google again. Worth trying if Android reports it isn't Play Protect certified, or otherwise seems broken."
+msgstr "Retélécharge l'image système Android depuis Google. Utile si Android se dit non certifié Play Protect ou semble endommagé."
+
+#: androidbox/ui/pages.py:899
+#: androidbox/ui/pages.py:900
+#: androidbox/ui/pages.py:905
+msgid "Factory reset"
+msgstr "Réinitialisation d'usine"
+
+#: androidbox/ui/pages.py:901
+#, python-brace-format
+msgid "Erase every app and all data on {name}? This can't be undone."
+msgstr "Effacer toutes les applis et données de {name} ? Cette action est irréversible."
+
+#: androidbox/ui/pages.py:902
+msgid "Erase everything"
+msgstr "Tout effacer"
+
+#: androidbox/ui/pages.py:903
+#: androidbox/ui/pages.py:906
+msgid "Delete instance"
+msgstr "Supprimer l'instance"
+
+#: androidbox/ui/pages.py:905
+msgid "Erase all apps and data, like a new phone."
+msgstr "Efface toutes les applis et données, comme un téléphone neuf."
+
+#: androidbox/ui/pages.py:906
+msgid "Remove this instance and everything in it."
+msgstr "Supprime cette instance et tout son contenu."
+
+#: androidbox/ui/pages.py:914
+msgid "A small app that lets Androidbox type Persian, emoji and other non-Latin text, and show this instance's Android notifications on this PC. It has no internet access."
+msgstr "Une petite appli qui permet à Androidbox de saisir du persan, des émojis et d'autres écritures non latines, et d'afficher les notifications Android sur ce PC. Sans accès Internet."
+
+#: androidbox/ui/pages.py:918
+#, python-brace-format
+msgid "{intro} It needs Android 4.3 or newer, so it isn't offered for {android}."
+msgstr "{intro} Nécessite Android 4.3 ou plus récent ; non proposé pour {android}."
+
+#: androidbox/ui/pages.py:922
+msgid "Start Android to install or remove the helper."
+msgstr "Démarrez Android pour installer ou retirer l'assistant."
+
+#: androidbox/ui/pages.py:924
+msgid "Checking…"
+msgstr "Vérification…"
+
+#: androidbox/ui/pages.py:926
+msgid "Installed."
+msgstr "Installé."
+
+#: androidbox/ui/pages.py:926
+msgid "Not installed."
+msgstr "Non installé."
+
+#: androidbox/ui/pages.py:928
+msgid "Install"
+msgstr "Installer"
+
+#: androidbox/ui/pages.py:928
+#: androidbox/ui/pages.py:1022
+#: androidbox/ui/pages.py:1444
+#: androidbox/ui/window.py:403
+#: androidbox/ui/window.py:1316
+msgid "Remove"
+msgstr "Retirer"
+
+#: androidbox/ui/pages.py:93
+#: androidbox/ui/remote.py:282
+#: androidbox/ui/window.py:308
+msgid "OK"
+msgstr "OK"
+
+#: androidbox/ui/pages.py:940
+msgid "Androidbox helper installed"
+msgstr "Assistant Androidbox installé"
+
+#: androidbox/ui/pages.py:940
+msgid "The helper didn't install"
+msgstr "L'assistant ne s'est pas installé"
+
+#: androidbox/ui/pages.py:943
+msgid "Androidbox helper removed"
+msgstr "Assistant Androidbox retiré"
+
+#: androidbox/ui/pages.py:943
+msgid "The helper couldn't be removed"
+msgstr "Impossible de retirer l'assistant"
+
+#: androidbox/ui/pages.py:956
+msgid "Working…"
+msgstr "En cours…"
+
+#: androidbox/ui/pages.py:965
+msgid "Helper app"
+msgstr "Appli assistant"
+
+#: androidbox/ui/pages.py:965
+msgid "Installs or removes the helper on this instance."
+msgstr "Installe ou retire l'assistant sur cette instance."
+
+#: androidbox/ui/pages.py:967
+msgid "Android's own notifications appear as desktop notifications while this instance is on. Silent and ongoing ones are skipped."
+msgstr "Les notifications d'Android s'affichent sur le bureau tant que cette instance est lancée. Les notifications silencieuses et permanentes sont ignorées."
+
+#: androidbox/ui/pages.py:967
+msgid "Show Android notifications on this PC"
+msgstr "Afficher les notifications Android sur ce PC"
+
+#: androidbox/ui/pages.py:980
+#, python-brace-format
+msgid "Connected over Wi-Fi as {device}. Its screen is {width}×{height}. Start this instance to show the phone here; stopping it only stops showing it, the phone stays on."
+msgstr "Connecté en Wi-Fi sous {device}. Écran {width}×{height}. Démarrez cette instance pour l'afficher ici ; l'arrêter coupe seulement l'affichage, le téléphone reste allumé."
+
+#: androidbox/ui/pages.py:985
+#, python-brace-format
+msgid "Connected over USB as {device}. Its screen is {width}×{height}. Start this instance to show the phone here; stopping it only stops showing it, the phone stays on."
+msgstr "Connecté en USB sous {device}. Écran {width}×{height}. Démarrez cette instance pour l'afficher ici ; l'arrêter coupe seulement l'affichage, le téléphone reste allumé."
+
+#: androidbox/ui/pages.py:989
+msgid "Your phone"
+msgstr "Votre téléphone"
+
+#: androidbox/ui/pages.py:992
+msgid "Shows the phone whenever Androidbox opens, if it's connected."
+msgstr "Affiche le téléphone à l'ouverture d'Androidbox s'il est connecté."
+
+#: androidbox/ui/pages.py:996
+msgid "Separate screen"
+msgstr "Écran séparé"
+
+#: androidbox/ui/pages.py:997
+msgid "Androidbox shows the game on a second screen of its own, so you can use your phone for other things while you play. The app that's open when you turn this on moves over. Open other apps from the taskbar at the bottom. Sound plays on both."
+msgstr "Androidbox affiche le jeu sur un second écran dédié, pour vous laisser utiliser le téléphone ailleurs en jouant. L'appli ouverte bascule dessus. Ouvrez d'autres applis depuis la barre des tâches en bas. Le son passe sur les deux."
+
+#: androidbox/ui/pages.py:997
+msgid "Run games on a separate screen"
+msgstr "Lancer les jeux sur un écran séparé"
+
+#: androidbox/ui/palette.py:20
+msgid "Try: screenshot, proxy, start, saved state"
+msgstr "Essayez : capture, proxy, démarrer, état sauvegardé"
+
+#: androidbox/ui/palette.py:47
+#, python-brace-format
+msgid "{text}    ·    Easter egg"
+msgstr "{text}    ·    Surprise"
+
+#: androidbox/ui/phone.py:1019
+#, python-brace-format
+msgid "Tilt sensitivity {speed:.1f}"
+msgstr "Sensibilité inclinaison {speed:.1f}"
+
+#: androidbox/ui/phone.py:1020
+#, python-brace-format
+msgid "Aim sensitivity {speed:.1f}"
+msgstr "Sensibilité visée {speed:.1f}"
+
+#: androidbox/ui/phone.py:238
+msgid "Add control"
+msgstr "Ajouter une commande"
+
+#: androidbox/ui/phone.py:240
+msgid "Aim (shooter mode)"
+msgstr "Visée (mode tir)"
+
+#: androidbox/ui/phone.py:241
+msgid "Fire"
+msgstr "Tir"
+
+#: androidbox/ui/phone.py:241
+msgid "Look (hold to aim)"
+msgstr "Regard (maintenir pour viser)"
+
+#: androidbox/ui/phone.py:242
+msgid "Scope"
+msgstr "Zoom"
+
+#: androidbox/ui/phone.py:242
+msgid "Skill (MOBA cast)"
+msgstr "Compétence (lancer MOBA)"
+
+#: androidbox/ui/phone.py:243
+msgid "Hold (sprint, auto-run)"
+msgstr "Maintien (sprint, course auto)"
+
+#: androidbox/ui/phone.py:243
+msgid "Turbo tap"
+msgstr "Appui turbo"
+
+#: androidbox/ui/phone.py:244
+msgid "Tilt (steer the device)"
+msgstr "Inclinaison (volant)"
+
+#: androidbox/ui/phone.py:246
+msgid "Run a macro"
+msgstr "Lancer une macro"
+
+#: androidbox/ui/phone.py:260
+msgid "No macros yet. Record one first"
+msgstr "Aucune macro. Enregistrez-en une d'abord"
+
+#: androidbox/ui/phone.py:30
+msgid "down"
+msgstr "bas"
+
+#: androidbox/ui/phone.py:30
+msgid "left"
+msgstr "gauche"
+
+#: androidbox/ui/phone.py:30
+msgid "right"
+msgstr "droite"
+
+#: androidbox/ui/phone.py:30
+msgid "up"
+msgstr "haut"
+
+#: androidbox/ui/phone.py:37
+msgid "Click to place a key. Drag to move, right-click to remove, scroll to resize."
+msgstr "Cliquez pour placer une touche. Glissez pour déplacer, clic droit pour retirer, molette pour redimensionner."
+
+#: androidbox/ui/phone.py:38
+msgid "Press the key that turns shooting mode on and off. Scroll to change sensitivity."
+msgstr "Appuyez sur la touche qui active/désactive le mode tir. Molette pour régler la sensibilité."
+
+#: androidbox/ui/phone.py:39
+msgid "Press the key to hold while looking around. Scroll to change sensitivity."
+msgstr "Appuyez sur la touche à maintenir pour regarder autour. Molette pour régler la sensibilité."
+
+#: androidbox/ui/phone.py:40
+msgid "Press the key to hold for rapid taps"
+msgstr "Appuyez sur la touche à maintenir pour des appuis rapides"
+
+#: androidbox/ui/phone.py:41
+msgid "Press the key that holds this spot down until you press it again"
+msgstr "Appuyez sur la touche qui maintient ce point jusqu'à un nouvel appui"
+
+#: androidbox/ui/phone.py:42
+msgid "Press the key that plays the macro, and move the chip where you want it"
+msgstr "Appuyez sur la touche qui lance la macro, puis placez la pastille où vous voulez"
+
+#: androidbox/ui/phone.py:43
+msgid "Press the key for this swipe, and drag the arrow's tip to aim it"
+msgstr "Appuyez sur la touche de ce balayage et déplacez la pointe de la flèche"
+
+#: androidbox/ui/phone.py:474
+#, python-brace-format
+msgid "{fps} FPS  ·  CPU {cpu:.0f}%  ·  RAM {ram:.1f} GB"
+msgstr "{fps} FPS  ·  CPU {cpu:.0f} %  ·  RAM {ram:.1f} Go"
+
+#: androidbox/ui/phone.py:656
+#, python-brace-format
+msgid "Shooting mode: move the mouse to aim. Press {key} to get your cursor back"
+msgstr "Mode tir : bougez la souris pour viser. Appuyez sur {key} pour retrouver le curseur"
+
+#: androidbox/ui/phone.py:901
+msgid "Start Android and open a game first"
+msgstr "Démarrez Android et ouvrez d'abord un jeu"
+
+#: androidbox/ui/phone.py:904
+msgid "Open the game you want to set up first"
+msgstr "Ouvrez d'abord le jeu à configurer"
+
+#: androidbox/ui/phone.py:934
+#: androidbox/ui/phone.py:1009
+#, python-brace-format
+msgid "Press the key for {direction}. Drag the edge or scroll to resize"
+msgstr "Appuyez sur la touche pour {direction}. Glissez le bord ou utilisez la molette pour redimensionner"
+
+#: androidbox/ui/phone.py:937
+msgid "Press a key or controller button for this spot"
+msgstr "Appuyez sur une touche ou un bouton de manette pour ce point"
+
+#: androidbox/ui/popout.py:104
+#: androidbox/ui/window.py:2525
+msgid "Press F11 to leave full screen"
+msgstr "Appuyez sur F11 pour quitter le plein écran"
+
+#: androidbox/ui/remote.py:20
+msgid "Anyone on your network with this link can control your instances. Turn it off when you're done."
+msgstr "Toute personne sur votre réseau avec ce lien peut contrôler vos instances. Désactivez-le après usage."
+
+#: androidbox/ui/remote.py:259
+#, python-brace-format
+msgid "Port {port} is already in use, or Androidbox isn't allowed to use it. Choose another port in the link window and turn Remote play on again."
+msgstr "Le port {port} est déjà utilisé ou Androidbox n'est pas autorisé à l'ouvrir. Choisissez un autre port dans la fenêtre du lien et réactivez le jeu à distance."
+
+#: androidbox/ui/remote.py:262
+msgid "Remote play didn't start"
+msgstr "Le jeu à distance n'a pas démarré"
+
+#: androidbox/ui/remote.py:302
+#, python-brace-format
+msgid "Remote play: {address} connected"
+msgstr "Jeu à distance : {address} connecté"
+
+#: androidbox/ui/remote.py:316
+#, python-brace-format
+msgid "Watching: {count} browser"
+msgid_plural "Watching: {count} browsers"
+msgstr[0] "Spectateur : {count} navigateur"
+msgstr[1] "Spectateurs : {count} navigateurs"
+
+#: androidbox/ui/remote.py:317
+msgid "On, no one watching"
+msgstr "Actif, personne ne regarde"
+
+#: androidbox/ui/remote.py:345
+msgid "Open this on a phone or computer on the same network. It shows the instances that are running, takes taps, drags, keys and typed text, and has no sound yet."
+msgstr "Ouvrez ce lien sur un téléphone ou un ordinateur du même réseau. Il affiche les instances actives, gère appuis, glissements, touches et saisie, sans son pour l'instant."
+
+#: androidbox/ui/remote.py:356
+msgid "Copy link"
+msgstr "Copier le lien"
+
+#: androidbox/ui/remote.py:356
+msgid "New link"
+msgstr "Nouveau lien"
+
+#: androidbox/ui/remote.py:361
+msgid "Port"
+msgstr "Port"
+
+#: androidbox/ui/remote.py:366
+msgid "Link copied"
+msgstr "Lien copié"
+
+#: androidbox/ui/remote.py:371
+msgid "New link made. The old one no longer works."
+msgstr "Nouveau lien créé. L'ancien ne fonctionne plus."
+
+#: androidbox/ui/remote.py:378
+msgid "Turn on Remote play first"
+msgstr "Activez d'abord le jeu à distance"
+
+#: androidbox/ui/remote.py:388
+msgid "Link…"
+msgstr "Lien…"
+
+#: androidbox/ui/theme.py:59
+msgid "Classic"
+msgstr "Classique"
+
+#: androidbox/ui/theme.py:59
+msgid "Glitch (wolklaw.dev)"
+msgstr "Glitch (wolklaw.dev)"
+
+#: androidbox/ui/tools.py:119
+msgid "Put back in the main window  (Ctrl+Shift+W)"
+msgstr "Ramener dans la fenêtre principale  (Ctrl+Maj+W)"
+
+#: androidbox/ui/tools.py:120
+#: androidbox/ui/tools.py:43
+msgid "Open in its own window  (Ctrl+Shift+W)"
+msgstr "Ouvrir dans sa propre fenêtre  (Ctrl+Maj+W)"
+
+#: androidbox/ui/tools.py:13
+msgid "Volume down"
+msgstr "Baisser le volume"
+
+#: androidbox/ui/tools.py:13
+msgid "Volume up"
+msgstr "Monter le volume"
+
+#: androidbox/ui/tools.py:14
+msgid "Install apps…"
+msgstr "Installer des applis…"
+
+#: androidbox/ui/tools.py:15
+msgid "Add files to Downloads…"
+msgstr "Ajouter des fichiers à Téléchargements…"
+
+#: androidbox/ui/tools.py:16
+msgid "Save files from Android to your PC…"
+msgstr "Récupérer des fichiers d'Android…"
+
+#: androidbox/ui/tools.py:17
+msgid "Set location…"
+msgstr "Définir la position…"
+
+#: androidbox/ui/tools.py:17
+msgid "Shake"
+msgstr "Secouer"
+
+#: androidbox/ui/tools.py:18
+msgid "Eco mode: lower FPS and CPU use"
+msgstr "Mode éco : moins d'images et de CPU"
+
+#: androidbox/ui/tools.py:19
+msgid "Sync input to every running instance"
+msgstr "Synchroniser les entrées vers toutes les instances"
+
+#: androidbox/ui/tools.py:20
+msgid "Mute this instance: media and notifications"
+msgstr "Couper le son de cette instance"
+
+#: androidbox/ui/tools.py:21
+msgid "Keep Androidbox on top of other windows"
+msgstr "Garder Androidbox au premier plan"
+
+#: androidbox/ui/tools.py:22
+msgid "Search everything…    Ctrl+K"
+msgstr "Tout rechercher…    Ctrl+K"
+
+#: androidbox/ui/tools.py:38
+msgid "Back"
+msgstr "Retour"
+
+#: androidbox/ui/tools.py:39
+msgid "Home"
+msgstr "Accueil"
+
+#: androidbox/ui/tools.py:40
+msgid "Recent apps"
+msgstr "Applis récentes"
+
+#: androidbox/ui/tools.py:41
+msgid "Rotate  (Ctrl+Shift+O)"
+msgstr "Pivoter  (Ctrl+Maj+O)"
+
+#: androidbox/ui/tools.py:42
+msgid "Full screen  (F11)"
+msgstr "Plein écran  (F11)"
+
+#: androidbox/ui/tools.py:44
+msgid "Game controls on/off  (Ctrl+Shift+K)"
+msgstr "Commandes de jeu oui/non  (Ctrl+Maj+K)"
+
+#: androidbox/ui/tools.py:45
+msgid "Edit game controls  (Ctrl+Shift+E)"
+msgstr "Modifier les commandes  (Ctrl+Maj+E)"
+
+#: androidbox/ui/tools.py:46
+msgid "Record a macro  (Ctrl+Shift+M)"
+msgstr "Enregistrer une macro  (Ctrl+Maj+M)"
+
+#: androidbox/ui/tools.py:47
+msgid "Screenshot  (Ctrl+Shift+S)"
+msgstr "Capture d'écran  (Ctrl+Maj+S)"
+
+#: androidbox/ui/tools.py:48
+msgid "Record the screen  (Ctrl+Shift+R)"
+msgstr "Enregistrer l'écran  (Ctrl+Maj+R)"
+
+#: androidbox/ui/tools.py:49
+msgid "Inspector: saved states, automation, network  (Ctrl+I)"
+msgstr "Inspecteur : états, automatisation, réseau  (Ctrl+I)"
+
+#: androidbox/ui/tools.py:50
+msgid "More tools"
+msgstr "Plus d'outils"
+
+#: androidbox/ui/widgets.py:255
+msgid "Starting"
+msgstr "Démarrage"
+
+#: androidbox/ui/widgets.py:255
+msgid "Stopped"
+msgstr "Arrêtée"
+
+#: androidbox/ui/widgets.py:255
+msgid "Stopping"
+msgstr "Arrêt"
+
+#: androidbox/ui/widgets.py:557
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: androidbox/ui/widgets.py:654
+msgid "Cancel"
+msgstr "Annuler"
+
+#: androidbox/ui/window.py:1008
+msgid "Restoring"
+msgstr "Restauration"
+
+#: androidbox/ui/window.py:1009
+#, python-brace-format
+msgid "Unpacking {file}."
+msgstr "Extraction de {file}."
+
+#: androidbox/ui/window.py:1013
+#, python-brace-format
+msgid "{name} (restored)"
+msgstr "{name} (restaurée)"
+
+#: androidbox/ui/window.py:1016
+msgid "Restored"
+msgstr "Restaurée"
+
+#: androidbox/ui/window.py:1016
+#, python-brace-format
+msgid "{name} is back, with its apps and data."
+msgstr "{name} est de retour, avec ses applis et données."
+
+#: androidbox/ui/window.py:1020
+msgid "Restore failed"
+msgstr "Échec de la restauration"
+
+#: androidbox/ui/window.py:1030
+#, python-brace-format
+msgid "{done:.1f} of {total:.1f} GB"
+msgstr "{done:.1f} sur {total:.1f} Go"
+
+#: androidbox/ui/window.py:1041
+msgid "A separate Android with its own apps, accounts and settings."
+msgstr "Un Android distinct avec ses applis, ses comptes et ses paramètres."
+
+#: androidbox/ui/window.py:1042
+#, python-brace-format
+msgid "Android {number}"
+msgstr "Android {number}"
+
+#: androidbox/ui/window.py:1048
+msgid "Android 16 (recommended)"
+msgstr "Android 16 (recommandé)"
+
+#: androidbox/ui/window.py:1049
+msgid "Android 11 (runs older 32-bit games)"
+msgstr "Android 11 (jeux 32 bits plus anciens)"
+
+#: androidbox/ui/window.py:1050
+msgid "Android 4.1 — for OUYA/GameStick games (experimental, slow, no Play Store)"
+msgstr "Android 4.1 — jeux OUYA/GameStick (expérimental, lent, sans Play Store)"
+
+#: androidbox/ui/window.py:1054
+#, python-brace-format
+msgid "{size} GB  (big games need more)"
+msgstr "{size} Go  (les gros jeux demandent plus)"
+
+#: androidbox/ui/window.py:1061
+msgid "Standard settings"
+msgstr "Réglages standard"
+
+#: androidbox/ui/window.py:1064
+msgid "Android version"
+msgstr "Version d'Android"
+
+#: androidbox/ui/window.py:1065
+msgid "Keep its files in"
+msgstr "Conserver ses fichiers dans"
+
+#: androidbox/ui/window.py:1067
+msgid "Start from"
+msgstr "Partir de"
+
+#: androidbox/ui/window.py:1078
+#: androidbox/ui/window.py:1735
+msgid "Create"
+msgstr "Créer"
+
+#: androidbox/ui/window.py:1092
+msgid "Connect your phone"
+msgstr "Connecter votre téléphone"
+
+#: androidbox/ui/window.py:1093
+msgid "Shows your phone's screen here and lets you use it with your mouse, keyboard, keymaps, gamepad and macros. Turn on USB debugging in the phone's Developer options, plug it in, and allow this PC when the phone asks."
+msgstr "Affiche l'écran de votre téléphone ici et permet d'utiliser souris, clavier, configs, manette et macros. Activez le débogage USB dans les options développeur, branchez-le et autorisez ce PC quand il le demande."
+
+#: androidbox/ui/window.py:1097
+#: androidbox/ui/window.py:1102
+msgid "Looking for phones…"
+msgstr "Recherche de téléphones…"
+
+#: androidbox/ui/window.py:1110
+msgid "  (allow this PC on the phone, then look again)"
+msgstr "  (autorisez ce PC sur le téléphone, puis actualisez)"
+
+#: androidbox/ui/window.py:1111
+msgid "  (offline, unplug it and plug it back in)"
+msgstr "  (hors ligne, débranchez et rebranchez-le)"
+
+#: androidbox/ui/window.py:1114
+msgid "No phone found yet. Check the cable and that USB debugging is on, or connect over Wi-Fi below."
+msgstr "Aucun téléphone détecté. Vérifiez le câble et le débogage USB, ou connectez-vous en Wi-Fi ci-dessous."
+
+#: androidbox/ui/window.py:1117
+msgid "adb couldn't list phones"
+msgstr "adb n'a pas pu lister les téléphones"
+
+#: androidbox/ui/window.py:1119
+msgid "Over USB"
+msgstr "En USB"
+
+#: androidbox/ui/window.py:1120
+msgid "Look again"
+msgstr "Actualiser"
+
+#: androidbox/ui/window.py:1122
+msgid "Over Wi-Fi"
+msgstr "En Wi-Fi"
+
+#: androidbox/ui/window.py:1123
+msgid "On the phone, open Developer options, then Wireless debugging. Type the address it shows. The first time, tap Pair device with pairing code and type that address and code too."
+msgstr "Sur le téléphone, ouvrez Options développeur, puis Débogage sans fil. Saisissez l'adresse affichée. La première fois, touchez Associer l'appareil avec un code d'association et saisissez aussi cette adresse et ce code."
+
+#: androidbox/ui/window.py:1127
+msgid "Address, like 192.168.1.20:41235"
+msgstr "Adresse, ex. 192.168.1.20:41235"
+
+#: androidbox/ui/window.py:1129
+msgid "Pairing address (first time only)"
+msgstr "Adresse d'association (1re fois)"
+
+#: androidbox/ui/window.py:1131
+msgid "Code"
+msgstr "Code"
+
+#: androidbox/ui/window.py:1147
+msgid "Also type the address from the main Wireless debugging screen in the top box. Its port isn't the pairing one."
+msgstr "Saisissez aussi l'adresse principale de l'écran Débogage sans fil dans le champ du haut. Son port est différent de celui d'association."
+
+#: androidbox/ui/window.py:1152
+msgid "Pick a phone, or type its Wi-Fi address"
+msgstr "Choisissez un téléphone ou saisissez son adresse Wi-Fi"
+
+#: androidbox/ui/window.py:1155
+msgid "The phone hasn't allowed this PC yet. Tap Allow on the phone, then look again."
+msgstr "Le téléphone n'a pas encore autorisé ce PC. Touchez Autoriser sur le téléphone, puis actualisez."
+
+#: androidbox/ui/window.py:1165
+#, python-brace-format
+msgid "Pairing didn't work: {message}"
+msgstr "Échec de l'association : {message}"
+
+#: androidbox/ui/window.py:1168
+#, python-brace-format
+msgid "Couldn't connect: {message}"
+msgstr "Connexion impossible : {message}"
+
+#: androidbox/ui/window.py:1176
+msgid "The phone didn't say its screen size. Unlock it and try again."
+msgstr "Le téléphone n'a pas indiqué la taille de son écran. Déverrouillez-le et réessayez."
+
+#: androidbox/ui/window.py:1187
+#, python-brace-format
+msgid "Added {name}. Start it to see its screen."
+msgstr "{name} ajouté. Démarrez-le pour voir son écran."
+
+#: androidbox/ui/window.py:1200
+msgid "Add phone"
+msgstr "Ajouter le téléphone"
+
+#: androidbox/ui/window.py:1219
+msgid "The default location"
+msgstr "Emplacement par défaut"
+
+#: androidbox/ui/window.py:1223
+msgid "Keep this instance's files in"
+msgstr "Garder les fichiers de cette instance dans"
+
+#: androidbox/ui/window.py:1250
+#, python-brace-format
+msgid "Created {name}. Its first start takes a little longer."
+msgstr "{name} créée. Son premier démarrage prend un peu plus de temps."
+
+#: androidbox/ui/window.py:1258
+#, python-brace-format
+msgid "Stop {name} before cloning it"
+msgstr "Arrêtez {name} avant de la cloner"
+
+#: androidbox/ui/window.py:1265
+#, python-brace-format
+msgid "Cloning {name}…"
+msgstr "Clonage de {name}…"
+
+#: androidbox/ui/window.py:1271
+#: androidbox/ui/window.py:1757
+#, python-brace-format
+msgid "Created {name}"
+msgstr "{name} créée"
+
+#: androidbox/ui/window.py:1274
+msgid "the disk is full"
+msgstr "le disque est plein"
+
+#: androidbox/ui/window.py:1275
+#, python-brace-format
+msgid "Couldn't clone {name}: {reason}"
+msgstr "Impossible de cloner {name} : {reason}"
+
+#: androidbox/ui/window.py:1299
+#, python-brace-format
+msgid "Deleted {name}, but some of its files are still in {folder}. Delete that folder yourself once nothing is using it"
+msgstr "{name} supprimée, mais certains fichiers sont encore dans {folder}. Supprimez ce dossier quand rien ne l'utilise"
+
+#: androidbox/ui/window.py:1309
+#, python-brace-format
+msgid "Deleting {name}…"
+msgstr "Suppression de {name}…"
+
+#: androidbox/ui/window.py:1309
+#, python-brace-format
+msgid "Removing {name}…"
+msgstr "Retrait de {name}…"
+
+#: androidbox/ui/window.py:1314
+#, python-brace-format
+msgid "Remove {name}?"
+msgstr "Retirer {name} ?"
+
+#: androidbox/ui/window.py:1315
+msgid "Androidbox stops showing this phone and takes it off the list. Nothing on the phone is touched."
+msgstr "Androidbox n'affiche plus ce téléphone et le retire de la liste. Rien n'est touché sur le téléphone."
+
+#: androidbox/ui/window.py:1319
+msgid "This removes the instance with all of its apps and data. This can't be undone."
+msgstr "Cela supprime l'instance avec toutes ses applis et données. Cette action est irréversible."
+
+#: androidbox/ui/window.py:1342
+#, python-brace-format
+msgid "{cpu:.0f}%  ·  {ram:.1f} GB"
+msgstr "{cpu:.0f} %  ·  {ram:.1f} Go"
+
+#: androidbox/ui/window.py:1400
+#, python-brace-format
+msgid "Go to {page}"
+msgstr "Aller à {page}"
+
+#: androidbox/ui/window.py:1402
+msgid "Go to All instances"
+msgstr "Aller à Toutes les instances"
+
+#: androidbox/ui/window.py:1402
+#: androidbox/ui/window.py:1403
+#: androidbox/ui/window.py:1406
+#: androidbox/ui/window.py:1400
+msgid "Page"
+msgstr "Page"
+
+#: androidbox/ui/window.py:1403
+msgid "Go to Profile"
+msgstr "Aller au Profil"
+
+#: androidbox/ui/window.py:1404
+#: androidbox/ui/window.py:1433
+msgid "Setting"
+msgstr "Paramètre"
+
+#: androidbox/ui/window.py:1406
+msgid "Go to Game list"
+msgstr "Aller à la Liste de jeux"
+
+#: androidbox/ui/window.py:1409
+#: androidbox/ui/window.py:1411
+#: androidbox/ui/window.py:2114
+#: androidbox/ui/window.py:1413
+#: androidbox/ui/window.py:1414
+msgid "Instance"
+msgstr "Instance"
+
+#: androidbox/ui/window.py:1409
+#, python-brace-format
+msgid "Open {name}"
+msgstr "Ouvrir {name}"
+
+#: androidbox/ui/window.py:1414
+#, python-brace-format
+msgid "Restart {name}"
+msgstr "Redémarrer {name}"
+
+#: androidbox/ui/window.py:1416
+msgid "Take a screenshot"
+msgstr "Prendre une capture d'écran"
+
+#: androidbox/ui/window.py:1417
+msgid "Rotate the screen"
+msgstr "Pivoter l'écran"
+
+#: androidbox/ui/window.py:1421
+msgid "Shake the device"
+msgstr "Secouer l'appareil"
+
+#: androidbox/ui/window.py:1424
+msgid "Eco mode on or off"
+msgstr "Activer/désactiver le mode éco"
+
+#: androidbox/ui/window.py:1424
+msgid "Mute on or off"
+msgstr "Couper/rétablir le son"
+
+#: androidbox/ui/window.py:1425
+msgid "Keep Androidbox on top"
+msgstr "Garder Androidbox au premier plan"
+
+#: androidbox/ui/window.py:1425
+msgid "Sync input on or off"
+msgstr "Activer/désactiver la synchro des entrées"
+
+#: androidbox/ui/window.py:1428
+msgid "Action"
+msgstr "Action"
+
+#: androidbox/ui/window.py:1436
+#, python-brace-format
+msgid "Load the saved state {state}"
+msgstr "Charger l'état {state}"
+
+#: androidbox/ui/window.py:1436
+msgid "Saved state"
+msgstr "État sauvegardé"
+
+#: androidbox/ui/window.py:1439
+#, python-brace-format
+msgid "Play the macro {name}"
+msgstr "Lancer la macro {name}"
+
+#: androidbox/ui/window.py:1457
+#, python-brace-format
+msgid "Started {name} on schedule"
+msgstr "{name} démarrée comme prévu"
+
+#: androidbox/ui/window.py:1458
+#, python-brace-format
+msgid "Stopped {name} on schedule"
+msgstr "{name} arrêtée comme prévu"
+
+#: androidbox/ui/window.py:1469
+msgid "Use a time like 08:30, in 24-hour form"
+msgstr "Utilisez une heure comme 08:30, au format 24 h"
+
+#: androidbox/ui/window.py:1485
+#, python-brace-format
+msgid "There is already a state called {name}. Delete it first"
+msgstr "Un état appelé {name} existe déjà. Supprimez-le d'abord"
+
+#: androidbox/ui/window.py:1487
+#, python-brace-format
+msgid "Saving {name}…"
+msgstr "Sauvegarde de {name}…"
+
+#: androidbox/ui/window.py:1489
+#, python-brace-format
+msgid "Saved the state {name}"
+msgstr "État {name} sauvegardé"
+
+#: androidbox/ui/window.py:1490
+msgid "Couldn't save the state"
+msgstr "Impossible de sauvegarder l'état"
+
+#: androidbox/ui/window.py:1493
+msgid "Keeps this instance exactly as it is now: its apps, its data and what's on screen. Load it later to come back to this moment."
+msgstr "Conserve cette instance exactement telle qu'elle est : applis, données et affichage. Chargez-la plus tard pour revenir à ce moment."
+
+#: androidbox/ui/window.py:1495
+msgid "Before the next level"
+msgstr "Avant le prochain niveau"
+
+#: androidbox/ui/window.py:1509
+#, python-brace-format
+msgid "Loading {name}…"
+msgstr "Chargement de {name}…"
+
+#: androidbox/ui/window.py:1511
+#, python-brace-format
+msgid "Back to {name}"
+msgstr "Retour à {name}"
+
+#: androidbox/ui/window.py:1512
+msgid "Couldn't load that state"
+msgstr "Impossible de charger cet état"
+
+#: androidbox/ui/window.py:1514
+#, python-brace-format
+msgid "Go back to {name}?"
+msgstr "Revenir à {name} ?"
+
+#: androidbox/ui/window.py:1515
+msgid "Everything done in this instance since it was saved is lost, unless you save the current state first."
+msgstr "Tout ce qui a été fait dans cette instance depuis sa sauvegarde sera perdu, sauf si vous sauvegardez l'état actuel d'abord."
+
+#: androidbox/ui/window.py:1516
+msgid "Load it"
+msgstr "Charger"
+
+#: androidbox/ui/window.py:1530
+msgid "The saved state is removed for good."
+msgstr "L'état sauvegardé est supprimé définitivement."
+
+#: androidbox/ui/window.py:1532
+msgid "Couldn't delete that state"
+msgstr "Impossible de supprimer cet état"
+
+#: androidbox/ui/window.py:1538
+msgid "Zip files (*.zip)"
+msgstr "Fichiers zip (*.zip)"
+
+#: androidbox/ui/window.py:1542
+msgid "Collecting diagnostics…"
+msgstr "Collecte du diagnostic…"
+
+#: androidbox/ui/window.py:1546
+#, python-brace-format
+msgid "Saved {file}. Found {count} known problem: open summary.txt first"
+msgid_plural "Saved {file}. Found {count} known problems: open summary.txt first"
+msgstr[0] "{file} enregistré. {count} problème connu trouvé : ouvrez summary.txt d'abord"
+msgstr[1] "{file} enregistré. {count} problèmes connus trouvés : ouvrez summary.txt d'abord"
+
+#: androidbox/ui/window.py:1550
+#, python-brace-format
+msgid "Saved {file}. No known problems in the log"
+msgstr "{file} enregistré. Aucun problème connu dans le journal"
+
+#: androidbox/ui/window.py:1553
+#, python-brace-format
+msgid "Couldn't save diagnostics: {error}"
+msgstr "Impossible d'enregistrer le diagnostic : {error}"
+
+#: androidbox/ui/window.py:1563
+msgid "Saved. Restart Android to use it"
+msgstr "Enregistré. Redémarrez Android pour l'appliquer"
+
+#: androidbox/ui/window.py:1566
+msgid "Testing the proxy…"
+msgstr "Test du proxy…"
+
+#: androidbox/ui/window.py:1569
+#, python-brace-format
+msgid "Couldn't test the proxy: {error}"
+msgstr "Impossible de tester le proxy : {error}"
+
+#: androidbox/ui/window.py:1583
+msgid "Custom display"
+msgstr "Affichage personnalisé"
+
+#: androidbox/ui/window.py:1584
+msgid "Any size from 320 to 3840 pixels. Density is how large things look: 160 is small, 420 is a phone and 640 is huge."
+msgstr "Toute taille de 320 à 3840 pixels. La densité contrôle l'échelle : 160 est petit, 420 correspond à un téléphone et 640 est très grand."
+
+#: androidbox/ui/window.py:1587
+msgid "Width and height, in pixels"
+msgstr "Largeur et hauteur, en pixels"
+
+#: androidbox/ui/window.py:1589
+msgid "Density, in dpi"
+msgstr "Densité, en ppp"
+
+#: androidbox/ui/window.py:1596
+msgid "Use whole numbers"
+msgstr "Utilisez des nombres entiers"
+
+#: androidbox/ui/window.py:1600
+msgid "Density"
+msgstr "Densité"
+
+#: androidbox/ui/window.py:1600
+msgid "Height"
+msgstr "Hauteur"
+
+#: androidbox/ui/window.py:1600
+msgid "Width"
+msgstr "Largeur"
+
+#: androidbox/ui/window.py:1601
+#, python-brace-format
+msgid "{field} has to be between {low} and {high}"
+msgstr "{field} doit être entre {low} et {high}"
+
+#: androidbox/ui/window.py:1607
+msgid "Use this display"
+msgstr "Utiliser cet affichage"
+
+#: androidbox/ui/window.py:1627
+#, python-brace-format
+msgid "{name} gets {size} GB the next time it starts"
+msgstr "{name} passera à {size} Go au prochain démarrage"
+
+#: androidbox/ui/window.py:1630
+msgid "Change storage?"
+msgstr "Changer le stockage ?"
+
+#: androidbox/ui/window.py:1631
+#, python-brace-format
+msgid "{name} gets {size} GB, which erases every app and all data on it. This can't be undone."
+msgstr "{name} passera à {size} Go, ce qui efface toutes ses applis et données. Cette action est irréversible."
+
+#: androidbox/ui/window.py:1633
+msgid "Erase and change"
+msgstr "Effacer et changer"
+
+#: androidbox/ui/window.py:1649
+msgid "Other places to get Android from when Google's servers are slow or blocked, one web address per line. They're tried in order after Google. Downloads are still checked against the checksums in the package list, whichever source they came from. Example: https://mirrors.cloud.tencent.com/AndroidSDK/"
+msgstr "Autres sources pour récupérer Android quand les serveurs Google sont lents ou bloqués, une adresse par ligne. Elles sont essayées dans l'ordre après Google. Les téléchargements restent vérifiés par somme de contrôle. Exemple : https://mirrors.cloud.tencent.com/AndroidSDK/"
+
+#: androidbox/ui/window.py:1663
+msgid "Skipped lines that aren't web addresses starting with http:// or https://"
+msgstr "Lignes ignorées car ce ne sont pas des adresses commençant par http:// ou https://"
+
+#: androidbox/ui/window.py:1665
+#, python-brace-format
+msgid "Using {count} mirror after Google"
+msgid_plural "Using {count} mirrors after Google"
+msgstr[0] "{count} miroir utilisé après Google"
+msgstr[1] "{count} miroirs utilisés après Google"
+
+#: androidbox/ui/window.py:1667
+msgid "Downloading from Google only"
+msgstr "Téléchargement depuis Google uniquement"
+
+#: androidbox/ui/window.py:1688
+msgid "Manage profiles…"
+msgstr "Gérer les profils…"
+
+#: androidbox/ui/window.py:1717
+msgid "Your profile was updated from another PC"
+msgstr "Votre profil a été mis à jour depuis un autre PC"
+
+#: androidbox/ui/window.py:1724
+#, python-brace-format
+msgid "Switched to {name}"
+msgstr "Basculé sur {name}"
+
+#: androidbox/ui/window.py:1735
+msgid "Start fresh with your own game controls, macros and presets."
+msgstr "Repartez à zéro avec vos propres commandes, macros et préréglages."
+
+#: androidbox/ui/window.py:1747
+#, python-brace-format
+msgid "A new name for {name}."
+msgstr "Un nouveau nom pour {name}."
+
+#: androidbox/ui/window.py:1747
+msgid "Rename profile"
+msgstr "Renommer le profil"
+
+#: androidbox/ui/window.py:1759
+#, python-brace-format
+msgid "Copy {name} with all of its layouts, macros and presets."
+msgstr "Copier {name} avec toutes ses configs, macros et préréglages."
+
+#: androidbox/ui/window.py:1759
+msgid "Duplicate profile"
+msgstr "Dupliquer le profil"
+
+#: androidbox/ui/window.py:1760
+#, python-brace-format
+msgid "{name} copy"
+msgstr "{name} copie"
+
+#: androidbox/ui/window.py:1778
+#: androidbox/ui/window.py:1303
+#: androidbox/ui/window.py:1531
+#, python-brace-format
+msgid "Deleted {name}"
+msgstr "{name} supprimé"
+
+#: androidbox/ui/window.py:1780
+#, python-brace-format
+msgid "This removes its {layouts} game layouts, {saved} macros and {presets} presets. This can't be undone. It is deleted on every PC that syncs it."
+msgstr "Cela supprime ses {layouts} configs de jeu, {saved} macros et {presets} préréglages. Irréversible. Il est supprimé sur chaque PC qui le synchronise."
+
+#: androidbox/ui/window.py:1783
+#, python-brace-format
+msgid "This removes its {layouts} game layouts, {saved} macros and {presets} presets. This can't be undone."
+msgstr "Cela supprime ses {layouts} configs de jeu, {saved} macros et {presets} préréglages. Irréversible."
+
+#: androidbox/ui/window.py:1789
+msgid "Export profile"
+msgstr "Exporter le profil"
+
+#: androidbox/ui/window.py:1795
+#, python-brace-format
+msgid "Saved {name} to {file}"
+msgstr "{name} enregistré dans {file}"
+
+#: androidbox/ui/window.py:1809
+#, python-brace-format
+msgid "Imported {name}. Switch to it whenever you like"
+msgstr "{name} importé. Activez-le quand vous voulez"
+
+#: androidbox/ui/window.py:1813
+msgid "Choose a sync folder"
+msgstr "Choisir un dossier de synchro"
+
+#: androidbox/ui/window.py:1819
+#, python-brace-format
+msgid "Couldn't use that folder: {error}"
+msgstr "Impossible d'utiliser ce dossier : {error}"
+
+#: androidbox/ui/window.py:1824
+#: androidbox/ui/window.py:1831
+#, python-brace-format
+msgid "added {count} profile from this PC"
+msgid_plural "added {count} profiles from this PC"
+msgstr[0] "{count} profil ajouté depuis ce PC"
+msgstr[1] "{count} profils ajoutés depuis ce PC"
+
+#: androidbox/ui/window.py:1826
+#: androidbox/ui/window.py:1835
+#, python-brace-format
+msgid "found {count} profile already there"
+msgid_plural "found {count} profiles already there"
+msgstr[0] "{count} profil déjà présent"
+msgstr[1] "{count} profils déjà présents"
+
+#: androidbox/ui/window.py:1828
+#, python-brace-format
+msgid "Syncing through {folder}: {first}, {second}"
+msgstr "Synchronisation via {folder} : {first}, {second}"
+
+#: androidbox/ui/window.py:1833
+#: androidbox/ui/window.py:1837
+#, python-brace-format
+msgid "Syncing through {folder}: {detail}"
+msgstr "Synchronisation via {folder} : {detail}"
+
+#: androidbox/ui/window.py:1839
+#, python-brace-format
+msgid "Syncing through {folder}"
+msgstr "Synchronisation via {folder}"
+
+#: androidbox/ui/window.py:1846
+#, python-brace-format
+msgid "Couldn't copy your profiles back: {error}"
+msgstr "Impossible de recopier vos profils : {error}"
+
+#: androidbox/ui/window.py:1849
+msgid "Sync is off. This PC keeps its own copy of your profiles"
+msgstr "Synchro désactivée. Ce PC garde sa propre copie de vos profils"
+
+#: androidbox/ui/window.py:1860
+#, python-brace-format
+msgid "Saved the preset {name} to {profile}"
+msgstr "Préréglage {name} enregistré dans {profile}"
+
+#: androidbox/ui/window.py:1862
+msgid "Name it, and it shows up when you create an instance."
+msgstr "Nommez-le : il apparaîtra à la création d'une instance."
+
+#: androidbox/ui/window.py:1896
+#, python-brace-format
+msgid "{name} ({reason})"
+msgstr "{name} ({reason})"
+
+#: androidbox/ui/window.py:1901
+#, python-brace-format
+msgid "{macro} didn't play: {skipped}"
+msgstr "{macro} ne s'est pas lancée : {skipped}"
+
+#: androidbox/ui/window.py:1905
+#, python-brace-format
+msgid "Playing {macro} on {count} instance in {group}. Skipped {skipped}"
+msgid_plural "Playing {macro} on {count} instances in {group}. Skipped {skipped}"
+msgstr[0] "Lecture de {macro} sur {count} instance de {group}. Ignorées : {skipped}"
+msgstr[1] "Lecture de {macro} sur {count} instances de {group}. Ignorées : {skipped}"
+
+#: androidbox/ui/window.py:1910
+#, python-brace-format
+msgid "Playing {macro} on {count} instance in {group}"
+msgid_plural "Playing {macro} on {count} instances in {group}"
+msgstr[0] "Lecture de {macro} sur {count} instance de {group}"
+msgstr[1] "Lecture de {macro} sur {count} instances de {group}"
+
+#: androidbox/ui/window.py:1937
+#, python-brace-format
+msgid "Started from the {name} layout. Move each control onto the game's button"
+msgstr "Config {name} appliquée. Déplacez chaque commande sur le bouton du jeu"
+
+#: androidbox/ui/window.py:1941
+#: androidbox/ui/window.py:2026
+msgid "Replace this game's controls?"
+msgstr "Remplacer les commandes de ce jeu ?"
+
+#: androidbox/ui/window.py:1942
+#, python-brace-format
+msgid "The {name} layout takes the place of the controls you set up for {package}."
+msgstr "La config {name} remplace les commandes que vous avez configurées pour {package}."
+
+#: androidbox/ui/window.py:1943
+#: androidbox/ui/window.py:2029
+msgid "Replace"
+msgstr "Remplacer"
+
+#: androidbox/ui/window.py:1960
+#, python-brace-format
+msgid "The game list has a frame rate and controls for {name}. Use them?"
+msgstr "La liste de jeux propose une fréquence d'images et des commandes pour {name}. Les utiliser ?"
+
+#: androidbox/ui/window.py:1962
+#, python-brace-format
+msgid "The game list has a frame rate for {name}. Use them?"
+msgstr "La liste de jeux propose une fréquence d'images pour {name}. L'utiliser ?"
+
+#: androidbox/ui/window.py:1964
+#, python-brace-format
+msgid "The game list has controls for {name}. Use them?"
+msgstr "La liste de jeux propose des commandes pour {name}. Les utiliser ?"
+
+#: androidbox/ui/window.py:1965
+msgid "Use them"
+msgstr "Utiliser"
+
+#: androidbox/ui/window.py:1974
+msgid "no answer"
+msgstr "aucune réponse"
+
+#: androidbox/ui/window.py:1975
+#: androidbox/ui/window.py:1980
+#, python-brace-format
+msgid "Google Play didn't open: {error}"
+msgstr "Google Play ne s'est pas ouvert : {error}"
+
+#: androidbox/ui/window.py:1997
+msgid " and "
+msgstr " et "
+
+#: androidbox/ui/window.py:1998
+#, python-brace-format
+msgid "Created {name} with {items}, as much as this PC can spare"
+msgstr "{name} créée avec {items}, au maximum de ce PC"
+
+#: androidbox/ui/window.py:2018
+#, python-brace-format
+msgid "Using the game list's frame rate and controls for {name}"
+msgstr "Fréquence d'images et commandes de la liste appliquées à {name}"
+
+#: androidbox/ui/window.py:2020
+#, python-brace-format
+msgid "Using the game list's frame rate for {name}"
+msgstr "Fréquence d'images de la liste appliquée à {name}"
+
+#: androidbox/ui/window.py:2022
+#, python-brace-format
+msgid "Using the game list's controls for {name}"
+msgstr "Commandes de la liste appliquées à {name}"
+
+#: androidbox/ui/window.py:2027
+#, python-brace-format
+msgid "The game list's layout takes the place of the controls you set up for {name}. Export yours first on the Controls page if you want to keep them."
+msgstr "La config de la liste remplace les commandes que vous avez configurées pour {name}. Exportez d'abord les vôtres depuis la page Commandes si vous voulez les garder."
+
+#: androidbox/ui/window.py:2073
+#, python-brace-format
+msgid "The game list doesn't say how {name} runs on {android} yet. Add what you saw?"
+msgstr "La liste de jeux n'indique pas encore comment {name} tourne sur {android}. Ajouter votre retour ?"
+
+#: androidbox/ui/window.py:2075
+msgid "Draft it"
+msgstr "Préparer"
+
+#: androidbox/ui/window.py:2080
+msgid "Makes an entry with how this game runs here, its frame rate and its controls, for the game list on GitHub. Only share what you have checked yourself. Androidbox filled in what it saw while you played; change anything that's wrong."
+msgstr "Crée une fiche avec le fonctionnement de ce jeu ici, sa fréquence d'images et ses commandes, pour la liste sur GitHub. Ne partagez que ce que vous avez vérifié vous-même. Androidbox a prérempli ce qu'il a vu pendant votre partie ; corrigez si besoin."
+
+#: androidbox/ui/window.py:2084
+msgid "Makes an entry with how this game runs here, its frame rate and its controls, for the game list on GitHub. Only share what you have checked yourself."
+msgstr "Crée une fiche avec le fonctionnement de ce jeu ici, sa fréquence d'images et ses commandes, pour la liste sur GitHub. Ne partagez que ce que vous avez vérifié vous-même."
+
+#: androidbox/ui/window.py:2086
+msgid "Share to the game list"
+msgstr "Partager dans la liste de jeux"
+
+#: androidbox/ui/window.py:2094
+msgid "Anything worth knowing: a setting to change, what doesn't work"
+msgstr "Tout détail utile : réglage à changer, ce qui ne marche pas"
+
+#: androidbox/ui/window.py:2102
+msgid "Don't suggest an instance"
+msgstr "Ne pas suggérer d'instance"
+
+#: androidbox/ui/window.py:2105
+#, python-brace-format
+msgid "Suggest {name}'s setup: {summary}"
+msgstr "Suggérer la config de {name} : {summary}"
+
+#: androidbox/ui/window.py:2109
+#, python-brace-format
+msgid "How it runs on {android}"
+msgstr "Fonctionnement sur {android}"
+
+#: androidbox/ui/window.py:2111
+msgid "Notes"
+msgstr "Notes"
+
+#: androidbox/ui/window.py:2139
+msgid "GitHub opened with the entry filled in. Commit it there to open the pull request"
+msgstr "GitHub s'est ouvert avec la fiche préremplie. Validez-la là-bas pour ouvrir la pull request"
+
+#: androidbox/ui/window.py:2145
+msgid "Save the game list entry"
+msgstr "Enregistrer la fiche de jeu"
+
+#: androidbox/ui/window.py:2154
+#, python-brace-format
+msgid "{file} is ready. Add it to the games folder on GitHub in a pull request, or upload it there with Add file, and it shows up for everyone once it is merged."
+msgstr "{file} est prêt. Ajoutez-le au dossier games sur GitHub dans une pull request, ou importez-le avec Add file, et il apparaîtra pour tous une fois fusionné."
+
+#: androidbox/ui/window.py:2158
+msgid "Open the games folder"
+msgstr "Ouvrir le dossier games"
+
+#: androidbox/ui/window.py:2161
+msgid "Save file…"
+msgstr "Enregistrer le fichier…"
+
+#: androidbox/ui/window.py:2162
+msgid "Send on GitHub"
+msgstr "Envoyer sur GitHub"
+
+#: androidbox/ui/window.py:2177
+#, python-brace-format
+msgid "Couldn't stop {name}"
+msgstr "Impossible d'arrêter {name}"
+
+#: androidbox/ui/window.py:2177
+#, python-brace-format
+msgid "Stopped {name}"
+msgstr "{name} arrêtée"
+
+#: androidbox/ui/window.py:2184
+msgid "Android apps (*.apk *.apkm *.xapk *.apks);;All files (*)"
+msgstr "Applis Android (*.apk *.apkm *.xapk *.apks);;Tous les fichiers (*)"
+
+#: androidbox/ui/window.py:219
+msgid "Create an instance"
+msgstr "Créer une instance"
+
+#: androidbox/ui/window.py:2199
+#, python-brace-format
+msgid "Stopped {count} app"
+msgid_plural "Stopped {count} apps"
+msgstr[0] "{count} appli arrêtée"
+msgstr[1] "{count} applis arrêtées"
+
+#: androidbox/ui/window.py:2208
+#, python-brace-format
+msgid "Cleared {name}'s data"
+msgstr "Données de {name} effacées"
+
+#: androidbox/ui/window.py:2208
+#, python-brace-format
+msgid "Couldn't clear {name}"
+msgstr "Impossible d'effacer {name}"
+
+#: androidbox/ui/window.py:2213
+#, python-brace-format
+msgid "Clear {name}'s data?"
+msgstr "Effacer les données de {name} ?"
+
+#: androidbox/ui/window.py:2214
+msgid "Its saved games, settings and sign-ins on this instance are erased. The app stays installed."
+msgstr "Ses sauvegardes, réglages et connexions sur cette instance seront effacés. L'appli reste installée."
+
+#: androidbox/ui/window.py:2223
+#: androidbox/ui/window.py:1303
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "{name} retirée"
+
+#: androidbox/ui/window.py:2224
+#, python-brace-format
+msgid "Couldn't remove {package}"
+msgstr "Impossible de retirer {package}"
+
+#: androidbox/ui/window.py:2229
+#, python-brace-format
+msgid "Uninstall {name}?"
+msgstr "Désinstaller {name} ?"
+
+#: androidbox/ui/window.py:2230
+msgid "Its data on this instance goes with it."
+msgstr "Ses données sur cette instance seront aussi supprimées."
+
+#: androidbox/ui/window.py:2236
+#, python-brace-format
+msgid "{name} on {instance}"
+msgstr "{name} sur {instance}"
+
+#: androidbox/ui/window.py:2240
+#, python-brace-format
+msgid "Opens {name} in Androidbox"
+msgstr "Ouvre {name} dans Androidbox"
+
+#: androidbox/ui/window.py:2241
+#, python-brace-format
+msgid "Starts {name} in Androidbox"
+msgstr "Démarre {name} dans Androidbox"
+
+#: androidbox/ui/window.py:2243
+#, python-brace-format
+msgid "Put {title} on your desktop"
+msgstr "{title} ajouté sur votre bureau"
+
+#: androidbox/ui/window.py:2244
+#, python-brace-format
+msgid "Couldn't make the shortcut: {error}"
+msgstr "Impossible de créer le raccourci : {error}"
+
+#: androidbox/ui/window.py:2268
+#, python-brace-format
+msgid "There's no instance called {name}"
+msgstr "Aucune instance appelée {name}"
+
+#: androidbox/ui/window.py:2287
+#, python-brace-format
+msgid "Couldn't create the instance: {error}"
+msgstr "Impossible de créer l'instance : {error}"
+
+#: androidbox/ui/window.py:2309
+#, python-brace-format
+msgid "{app} on {instance}"
+msgstr "{app} sur {instance}"
+
+#: androidbox/ui/window.py:2330
+msgid "Open Androidbox"
+msgstr "Ouvrir Androidbox"
+
+#: androidbox/ui/window.py:2333
+#: androidbox/ui/window.py:1411
+#, python-brace-format
+msgid "Start {name}"
+msgstr "Démarrer {name}"
+
+#: androidbox/ui/window.py:2333
+#: androidbox/ui/window.py:1413
+#, python-brace-format
+msgid "Stop {name}"
+msgstr "Arrêter {name}"
+
+#: androidbox/ui/window.py:2337
+msgid "Quit Androidbox"
+msgstr "Quitter Androidbox"
+
+#: androidbox/ui/window.py:2399
+msgid "Androidbox: hide everything (boss key)"
+msgstr "Androidbox : tout masquer (touche patron)"
+
+#: androidbox/ui/window.py:2403
+#, python-brace-format
+msgid "Androidbox macro: {name}"
+msgstr "Macro Androidbox : {name}"
+
+#: androidbox/ui/window.py:241
+msgid "Search everything  ·  Ctrl+K"
+msgstr "Tout rechercher  ·  Ctrl+K"
+
+#: androidbox/ui/window.py:2414
+msgid "This desktop doesn't let a program listen for shortcuts while another one is in front. Adding yourself to the input group makes it possible: sudo usermod -aG input $USER, then sign in again"
+msgstr "Ce bureau ne laisse pas un programme écouter les raccourcis lorsqu'un autre est au premier plan. Vous ajouter au groupe input rend cela possible : sudo usermod -aG input $USER, puis reconnectez-vous"
+
+#: androidbox/ui/window.py:2418
+#, python-brace-format
+msgid "The desktop didn't give Androidbox {keys}. You can allow it in the desktop's shortcut settings"
+msgstr "Le bureau n'a pas accordé {keys} à Androidbox. Vous pouvez l'autoriser dans les raccourcis du bureau"
+
+#: androidbox/ui/window.py:2421
+#, python-brace-format
+msgid "Windows won't give Androidbox {keys}. Use Ctrl, Alt, Shift or Win with a key, and one no other program has taken"
+msgstr "Windows n'a pas accordé {keys} à Androidbox. Utilisez Ctrl, Alt, Maj ou Win avec une touche inutilisée par d'autres programmes"
+
+#: androidbox/ui/window.py:2424
+#, python-brace-format
+msgid "Androidbox couldn't take {keys}. Use Ctrl, Alt, Shift or Super with a key, and one no other program has taken"
+msgstr "Androidbox n'a pas pu prendre {keys}. Utilisez Ctrl, Alt, Maj ou Super avec une touche inutilisée par d'autres programmes"
+
+#: androidbox/ui/window.py:2464
+#, python-brace-format
+msgid "{name} wouldn't allow that: {error}"
+msgstr "{name} ne l'a pas autorisé : {error}"
+
+#: androidbox/ui/window.py:2467
+msgid "Androidbox will open in the tray when you sign in"
+msgstr "Androidbox s'ouvrira dans la barre à l'ouverture de session"
+
+#: androidbox/ui/window.py:2468
+#, python-brace-format
+msgid "Androidbox no longer starts with {name}"
+msgstr "Androidbox ne démarre plus avec {name}"
+
+#: androidbox/ui/window.py:247
+msgid "Find my work"
+msgstr "Voir mon travail"
+
+#: androidbox/ui/window.py:2472
+msgid "Stop every Android first"
+msgstr "Arrêtez d'abord tous les Android"
+
+#: androidbox/ui/window.py:2474
+msgid "Choose where Androidbox keeps its files"
+msgstr "Choisir où Androidbox garde ses fichiers"
+
+#: androidbox/ui/window.py:2479
+msgid "Move Androidbox's files?"
+msgstr "Déplacer les fichiers d'Androidbox ?"
+
+#: androidbox/ui/window.py:248
+msgid "Opens wolklaw.dev"
+msgstr "Ouvre wolklaw.dev"
+
+#: androidbox/ui/window.py:2480
+#, python-brace-format
+msgid "Everything moves to {target}. That can take a few minutes, and Androidbox restarts when it's done. The old copy is deleted after the restart."
+msgstr "Tout est déplacé vers {target}. Cela peut prendre quelques minutes et Androidbox redémarre à la fin. L'ancienne copie est supprimée après le redémarrage."
+
+#: androidbox/ui/window.py:2482
+msgid "Move"
+msgstr "Déplacer"
+
+#: androidbox/ui/window.py:2485
+msgid "Copying Android's files to the new place."
+msgstr "Copie des fichiers d'Android vers le nouvel emplacement."
+
+#: androidbox/ui/window.py:2485
+msgid "Moving files"
+msgstr "Déplacement des fichiers"
+
+#: androidbox/ui/window.py:2489
+msgid "Files moved"
+msgstr "Fichiers déplacés"
+
+#: androidbox/ui/window.py:249
+msgid "Thank the dev"
+msgstr "Remercier le dev"
+
+#: androidbox/ui/window.py:2490
+#, python-brace-format
+msgid "Androidbox now keeps its files in {target}. It has to restart to use them."
+msgstr "Androidbox garde désormais ses fichiers dans {target}. Il doit redémarrer pour les utiliser."
+
+#: androidbox/ui/window.py:2492
+msgid "Restart Androidbox"
+msgstr "Redémarrer Androidbox"
+
+#: androidbox/ui/window.py:2496
+msgid "Couldn't move the files"
+msgstr "Impossible de déplacer les fichiers"
+
+#: androidbox/ui/window.py:251
+msgid "Opens PayPal"
+msgstr "Ouvre PayPal"
+
+#: androidbox/ui/window.py:2533
+msgid "Androidbox is still running"
+msgstr "Androidbox tourne toujours"
+
+#: androidbox/ui/window.py:2534
+msgid "Open it again from the tray icon. Quit from there to shut Android down."
+msgstr "Rouvrez-le depuis la zone de notification. Quittez depuis ce menu pour arrêter Android."
+
+#: androidbox/ui/window.py:286
+msgid "Your profile: game controls, macros, presets and preferences"
+msgstr "Votre profil : commandes, macros, préréglages et préférences"
+
+#: androidbox/ui/window.py:307
+msgid "Something went wrong"
+msgstr "Une erreur est survenue"
+
+#: androidbox/ui/window.py:333
+#, python-brace-format
+msgid "Androidbox updated to {version}. What's new is on the GitHub releases page"
+msgstr "Androidbox est passé à {version}. Les nouveautés sont sur la page des versions GitHub"
+
+#: androidbox/ui/window.py:338
+msgid "Welcome back to Androidbox. Your instances and settings were moved over from DroidCore"
+msgstr "Bon retour sur Androidbox. Vos instances et réglages ont été repris de DroidCore"
+
+#: androidbox/ui/window.py:341
+msgid "Your sync folder isn't available. Using this PC's copy of your profiles for now"
+msgstr "Votre dossier de synchro est indisponible. Utilisation de la copie locale pour l'instant"
+
+#: androidbox/ui/window.py:36
+msgid "Screen"
+msgstr "Écran"
+
+#: androidbox/ui/window.py:39
+msgid "Apps"
+msgstr "Applis"
+
+#: androidbox/ui/window.py:401
+msgid "Back up…"
+msgstr "Sauvegarder…"
+
+#: androidbox/ui/window.py:403
+msgid "Delete…"
+msgstr "Supprimer…"
+
+#: androidbox/ui/window.py:41
+#: androidbox/ui/window.py:232
+msgid "All instances"
+msgstr "Toutes les instances"
+
+#: androidbox/ui/window.py:444
+msgid "Stop Android"
+msgstr "Arrêter Android"
+
+#: androidbox/ui/window.py:487
+#, python-brace-format
+msgid "{running} of {total} running"
+msgstr "{running} sur {total} actives"
+
+#: androidbox/ui/window.py:55
+msgid "Windows may ask for permission first."
+msgstr "Windows peut vous demander l'autorisation d'abord."
+
+#: androidbox/ui/window.py:58
+msgid "Your password is asked for first, because it's installed for every user."
+msgstr "Votre mot de passe vous sera demandé, car il est installé pour tous les utilisateurs."
+
+#: androidbox/ui/window.py:64
+msgid "Androidbox backup (*.androidbox)"
+msgstr "Sauvegarde Androidbox (*.androidbox)"
+
+#: androidbox/ui/window.py:65
+msgid "Game controls (*.json)"
+msgstr "Commandes de jeu (*.json)"
+
+#: androidbox/ui/window.py:66
+#, python-brace-format
+msgid "Androidbox profile (*{ext})"
+msgstr "Profil Androidbox (*{ext})"
+
+#: androidbox/ui/window.py:706
+msgid "Getting Firefox from Mozilla, then opening uBlock Origin in it."
+msgstr "Téléchargement de Firefox depuis Mozilla, puis ouverture d'uBlock Origin."
+
+#: androidbox/ui/window.py:715
+#, python-brace-format
+msgid "Downloading Firefox · {done:,.0f} of {total:,.0f} MB"
+msgstr "Téléchargement de Firefox · {done:,.0f} sur {total:,.0f} Mo"
+
+#: androidbox/ui/window.py:719
+msgid "Installing Firefox…"
+msgstr "Installation de Firefox…"
+
+#: androidbox/ui/window.py:723
+msgid "One more tap"
+msgstr "Encore un appui"
+
+#: androidbox/ui/window.py:724
+msgid "Firefox is now your browser and it's open on uBlock Origin. Tap Add to Firefox, then Add. After that, ads are blocked on every website, YouTube included."
+msgstr "Firefox est désormais votre navigateur et uBlock Origin est ouvert. Touchez Ajouter à Firefox, puis Ajouter. Les pubs seront ensuite bloquées partout, YouTube inclus."
+
+#: androidbox/ui/window.py:730
+msgid "Couldn't set up Firefox"
+msgstr "Impossible de configurer Firefox"
+
+#: androidbox/ui/window.py:739
+#, python-brace-format
+msgid "Androidbox {version} is the newest version"
+msgstr "Androidbox {version} est la dernière version"
+
+#: androidbox/ui/window.py:756
+msgid "Couldn't reach GitHub. Check your internet connection"
+msgstr "Impossible de joindre GitHub. Vérifiez votre connexion Internet"
+
+#: androidbox/ui/window.py:761
+#, python-brace-format
+msgid ""
+"\n"
+"\n"
+"What's new:\n"
+"{notes}"
+msgstr ""
+"\n"
+"\n"
+"Nouveautés :\n"
+"{notes}"
+
+#: androidbox/ui/window.py:765
+#: androidbox/ui/window.py:775
+#: androidbox/ui/window.py:784
+#, python-brace-format
+msgid "Androidbox {version} is out"
+msgstr "Androidbox {version} est disponible"
+
+#: androidbox/ui/window.py:766
+#, python-brace-format
+msgid "You have {version}. The new version is on GitHub, ready to download.{notes}"
+msgstr "Vous avez {version}. La nouvelle version est prête à télécharger sur GitHub.{notes}"
+
+#: androidbox/ui/window.py:768
+#: androidbox/ui/window.py:779
+#: androidbox/ui/window.py:788
+msgid "Skip this version"
+msgstr "Ignorer cette version"
+
+#: androidbox/ui/window.py:769
+#: androidbox/ui/window.py:789
+msgid "Download"
+msgstr "Télécharger"
+
+#: androidbox/ui/window.py:776
+#, python-brace-format
+msgid "You have {version}. This copy updates through Flatpak: use your software center, or run {command} in a terminal. If nothing is offered yet, the Flatpak hasn't caught up with GitHub.{notes}"
+msgstr "Vous avez {version}. Cette copie se met à jour via Flatpak : utilisez votre logithèque ou lancez {command} dans un terminal. Si rien n'est proposé, le Flatpak n'a pas encore rattrapé GitHub.{notes}"
+
+#: androidbox/ui/window.py:780
+msgid "Copy command"
+msgstr "Copier la commande"
+
+#: androidbox/ui/window.py:785
+#, python-brace-format
+msgid "You have {version}. Androidbox can download the new version now, check it against GitHub's checksum, and then ask before restarting to install it.{notes}"
+msgstr "Vous avez {version}. Androidbox peut la télécharger maintenant, vérifier sa somme de contrôle GitHub, puis demander avant de redémarrer pour l'installer.{notes}"
+
+#: androidbox/ui/window.py:793
+#, python-brace-format
+msgid "Androidbox {version}"
+msgstr "Androidbox {version}"
+
+#: androidbox/ui/window.py:794
+msgid "Downloading the update from GitHub."
+msgstr "Téléchargement de la mise à jour depuis GitHub."
+
+#: androidbox/ui/window.py:802
+#, python-brace-format
+msgid "{done:,.0f} of {total:,.0f} MB"
+msgstr "{done:,.0f} sur {total:,.0f} Mo"
+
+#: androidbox/ui/window.py:813
+msgid "The update didn't download"
+msgstr "La mise à jour ne s'est pas téléchargée"
+
+#: androidbox/ui/window.py:814
+#, python-brace-format
+msgid "{error}. Try again later, or get it from GitHub."
+msgstr "{error}. Réessayez plus tard ou récupérez-la sur GitHub."
+
+#: androidbox/ui/window.py:827
+msgid "Open Androidbox to install it."
+msgstr "Ouvrez Androidbox pour l'installer."
+
+#: androidbox/ui/window.py:832
+#, python-brace-format
+msgid "Androidbox saves your Androids, installs the update and opens again. {permission}{notes}"
+msgstr "Androidbox sauvegarde vos Android, installe la mise à jour et se rouvre. {permission}{notes}"
+
+#: androidbox/ui/window.py:835
+#, python-brace-format
+msgid "Androidbox saves your Androids, installs the update and opens again.{notes}"
+msgstr "Androidbox sauvegarde vos Android, installe la mise à jour et se rouvre.{notes}"
+
+#: androidbox/ui/window.py:837
+#: androidbox/ui/window.py:826
+#, python-brace-format
+msgid "Androidbox {version} is ready"
+msgstr "Androidbox {version} est prête"
+
+#: androidbox/ui/window.py:838
+msgid "Later"
+msgstr "Plus tard"
+
+#: androidbox/ui/window.py:839
+msgid "Restart and update"
+msgstr "Redémarrer et mettre à jour"
+
+#: androidbox/ui/window.py:851
+#, python-brace-format
+msgid "Updating to Androidbox {version}"
+msgstr "Mise à jour vers Androidbox {version}"
+
+#: androidbox/ui/window.py:852
+msgid "Saving your Androids, then installing. Androidbox opens again by itself."
+msgstr "Sauvegarde de vos Android, puis installation. Androidbox se rouvrira tout seul."
+
+#: androidbox/ui/window.py:853
+msgid "Saving your Androids…"
+msgstr "Sauvegarde de vos Android…"
+
+#: androidbox/ui/window.py:858
+msgid "The update couldn't start"
+msgstr "La mise à jour n'a pas pu démarrer"
+
+#: androidbox/ui/window.py:859
+#, python-brace-format
+msgid "{error}. Get it from GitHub instead."
+msgstr "{error}. Récupérez-la sur GitHub à la place."
+
+#: androidbox/ui/window.py:864
+msgid "Export game controls"
+msgstr "Exporter les commandes de jeu"
+
+#: androidbox/ui/window.py:869
+#, python-brace-format
+msgid "Saved the layout to {name}"
+msgstr "Config enregistrée dans {name}"
+
+#: androidbox/ui/window.py:872
+msgid "Import game controls"
+msgstr "Importer des commandes de jeu"
+
+#: androidbox/ui/window.py:880
+msgid "That file isn't a game controls layout"
+msgstr "Ce fichier n'est pas une config de commandes de jeu"
+
+#: androidbox/ui/window.py:886
+#, python-brace-format
+msgid "Imported {count} control for {package}"
+msgid_plural "Imported {count} controls for {package}"
+msgstr[0] "{count} commande importée pour {package}"
+msgstr[1] "{count} commandes importées pour {package}"
+
+#: androidbox/ui/window.py:911
+#, python-brace-format
+msgid "Download {android}"
+msgstr "Télécharger {android}"
+
+#: androidbox/ui/window.py:912
+#, python-brace-format
+msgid "{name} runs {android}, which isn't on this PC yet. It's a {size:.1f} GB download from Google, and you only need it once."
+msgstr "{name} utilise {android}, absent de ce PC. Téléchargement unique de {size:.1f} Go depuis Google."
+
+#: androidbox/ui/window.py:916
+msgid "License"
+msgstr "Licence"
+
+#: androidbox/ui/window.py:916
+msgid "Read the license"
+msgstr "Lire la licence"
+
+#: androidbox/ui/window.py:919
+msgid "Agree and download"
+msgstr "Accepter et télécharger"
+
+#: androidbox/ui/window.py:923
+#: androidbox/ui/window.py:944
+msgid "Couldn't reach Google. Check your internet connection"
+msgstr "Impossible de joindre Google. Vérifiez votre connexion Internet"
+
+#: androidbox/ui/window.py:931
+#, python-brace-format
+msgid "Stop {names} first: they share this Android image"
+msgstr "Arrêtez {names} d'abord : elles partagent cette image Android"
+
+#: androidbox/ui/window.py:936
+#, python-brace-format
+msgid "Redownload {android}?"
+msgstr "Retélécharger {android} ?"
+
+#: androidbox/ui/window.py:937
+#, python-brace-format
+msgid "Gets the current version of {android} straight from Google again, replacing the copy on this PC. Worth trying if Android reports it isn't Play Protect certified, or otherwise seems broken: Google occasionally fixes problems like that in a newer image."
+msgstr "Récupère la dernière version de {android} depuis Google en remplaçant la copie locale. Utile si Android se dit non certifié Play Protect ou semble endommagé : Google corrige parfois ces soucis dans une image plus récente."
+
+#: androidbox/ui/window.py:948
+msgid "Straight from Google again."
+msgstr "Directement depuis Google."
+
+#: androidbox/ui/window.py:948
+msgid "Straight from Google. This happens once."
+msgstr "Directement depuis Google. Une seule fois."
+
+#: androidbox/ui/window.py:949
+#, python-brace-format
+msgid "Getting {name}"
+msgstr "Récupération de {name}"
+
+#: androidbox/ui/window.py:958
+#, python-brace-format
+msgid "Downloading {name} · {done:,.0f} of {total:,.0f} MB"
+msgstr "Téléchargement de {name} · {done:,.0f} sur {total:,.0f} Mo"
+
+#: androidbox/ui/window.py:961
+#, python-brace-format
+msgid "Verifying {name}"
+msgstr "Vérification de {name}"
+
+#: androidbox/ui/window.py:963
+#, python-brace-format
+msgid "Unpacking {name}"
+msgstr "Extraction de {name}"
+
+#: androidbox/ui/window.py:971
+msgid "Download stopped"
+msgstr "Téléchargement arrêté"
+
+#: androidbox/ui/window.py:972
+#, python-brace-format
+msgid "{error}. Start the instance again to resume."
+msgstr "{error}. Relancez l'instance pour reprendre."
+
+#: androidbox/ui/window.py:976
+#: androidbox/ui/window.py:1255
+msgid "That's for Androidbox's own instances, not a connected phone"
+msgstr "Réservé aux instances Androidbox, pas à un téléphone connecté"
+
+#: androidbox/ui/window.py:980
+#, python-brace-format
+msgid "Stop {name} before backing it up"
+msgstr "Arrêtez {name} avant de la sauvegarder"
+
+#: androidbox/ui/window.py:983
+msgid "Back up instance"
+msgstr "Sauvegarder l'instance"
+
+#: androidbox/ui/window.py:984
+#, python-brace-format
+msgid "{name} backup.androidbox"
+msgstr "{name} sauvegarde.androidbox"
+
+#: androidbox/ui/window.py:989
+msgid "Backing up"
+msgstr "Sauvegarde"
+
+#: androidbox/ui/window.py:990
+#, python-brace-format
+msgid "Saving {name} to {file}."
+msgstr "Enregistrement de {name} dans {file}."
+
+#: androidbox/ui/window.py:992
+msgid "Backup saved"
+msgstr "Sauvegarde terminée"
+
+#: androidbox/ui/window.py:993
+#, python-brace-format
+msgid "{name} is saved in {file}. Restore it any time from All instances."
+msgstr "{name} est sauvegardée dans {file}. Restaurez-la à tout moment depuis Toutes les instances."
+
+#: androidbox/ui/window.py:995
+msgid "Backup failed"
+msgstr "Échec de la sauvegarde"
+
+#: androidbox/ui/window.py:998
+msgid "Restore a backup"
+msgstr "Restaurer une sauvegarde"
+
+#: androidbox/updates.py:116
+msgid "The download didn't match what GitHub published, so it was thrown away"
+msgstr "Le téléchargement ne correspond pas à ce que GitHub a publié et a été supprimé"
+
+#: androidbox/vision.py:13
+msgid "Loose"
+msgstr "Souple"
+
+#: androidbox/vision.py:13
+msgid "Normal"
+msgstr "Normale"
+
+#: androidbox/vision.py:13
+msgid "Strict"
+msgstr "Stricte"

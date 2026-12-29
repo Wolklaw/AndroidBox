@@ -290,6 +290,9 @@ for yourself, one for streaming, one for the family PC, and switch from the menu
   [wolklaw.dev](https://wolklaw.dev): deep indigo and mint, sharp corners, and a magenta and cyan split
   that tears for a third of a second every few seconds. The scanlines stay off the Android screen, and
   nothing moves if Windows' animation effects are off. The theme changes straight away, with no restart.
+- **French interface**: the desktop GUI speaks English and French. **All instances → Everywhere → Interface
+  language** picks System (default), English or Français, and applies the next time Androidbox opens. The
+  command line, logs and Claude helper stay in English.
 
 ### Several Androids at once
 

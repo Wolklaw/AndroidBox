@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import native, paths
+from .i18n import _
 
 REPOSITORY = "https://dl.google.com/android/repository/"
 STABLE = "channel-0"
@@ -264,7 +265,8 @@ def newest(root, sdk_path, base_url, label, folder):
                     folder=folder,
                 )
     if best is None:
-        raise RuntimeError(f"Google's repository has no {HOST_OS.capitalize()} build of {sdk_path}")
+        raise RuntimeError(_("Google's repository has no {host} build of {path}").format(
+            host=HOST_OS.capitalize(), path=sdk_path))
     return best[1]
 
 
@@ -287,7 +289,7 @@ def fetch(address, partial, have, package, progress):
     if have < package.size:
         # A connection that closes early just reads as the end of the file. Said out loud, what arrived is
         # kept and carried on from, where the checksum would fail and throw all of it away
-        raise OSError(f"The connection dropped while downloading {package.label}")
+        raise OSError(_("The connection dropped while downloading {label}").format(label=package.label))
     return have
 
 
@@ -333,7 +335,7 @@ def download(package, progress):
     if not matches(partial, package):
         note(f"{package.label}: checksum doesn't match Google's, download thrown away")
         partial.unlink()
-        raise RuntimeError(f"The download of {package.label} was damaged. Try again.")
+        raise RuntimeError(_("The download of {label} was damaged. Try again.").format(label=package.label))
     note(f"{package.label}: checksum matches Google's")
     partial.rename(final)
     return final

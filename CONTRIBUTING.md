@@ -20,7 +20,12 @@ exists, for:**
 
 - New features, including the ones on the [roadmap](ROADMAP.md). Say which part you're taking, so two people don't
   build the same thing
-- Translations. The way they plug into the app isn't settled yet
+- Translations. The GUI uses standard-library `gettext` catalogs under `androidbox/locales/<lang>/LC_MESSAGES/`
+  (`androidbox.po` and compiled `androidbox.mo`, both committed), with the template at
+  `androidbox/locales/androidbox.pot`. Run `python tools/translations.py extract`, translate the `.po`, run
+  `compile`, then `check`. Languages are discovered from `androidbox/locales/` (add the display name in
+  `androidbox/i18n.py` if it isn't there yet). Community translations are kept on a trial basis: if one falls
+  behind the English strings for longer than 2 weeks, it is removed.
 - New pages, settings, sidebar entries, or changes to how the window is laid out
 - New dependencies, or a new download from somewhere other than Google, GitHub or Mozilla
 - New Claude helper tools

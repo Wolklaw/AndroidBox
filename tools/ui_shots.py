@@ -1,6 +1,6 @@
 """Renders Androidbox's pages to PNG files, for looking at a change to the UI without starting Android.
 
-    python tools/ui_shots.py OUTPUT_FOLDER [--size 1280x840] [--theme glitch]
+    python tools/ui_shots.py OUTPUT_FOLDER [--size 1280x840] [--theme glitch] [--language fr]
 
 It runs the real window against a throwaway Androidbox folder, parked off-screen so it never gets in the
 way, with the real Windows fonts. Nothing in your own Androidbox folder is read or changed.
@@ -17,21 +17,13 @@ os.environ["ANDROIDBOX_HOME"] = tempfile.mkdtemp(prefix="androidbox-shots-")
 from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from androidbox import emulator, installer, instances  # noqa: E402
+from androidbox import emulator, i18n, installer, instances  # noqa: E402
 
 # The throwaway folder has no Android tools in it, so pretend the PC is ready for them
 installer.is_installed = lambda: True
 emulator.hardware_acceleration = lambda: (True, "")
 
-from androidbox.ui import tasks  # noqa: E402
-from androidbox.ui.inspector import Inspector  # noqa: E402
-from androidbox.ui.palette import Palette  # noqa: E402
-from androidbox.ui.popout import PopoutWindow  # noqa: E402
-from androidbox.ui import theme, widgets  # noqa: E402
-from androidbox.ui.theme import Fonts, stylesheet  # noqa: E402
-from androidbox.ui.window import MainWindow  # noqa: E402
-
-PAGES = ("instances", "screen", "controls", "macros", "library", "settings", "profile")
+PAGES = ("instances", "screen", "controls", "macros", "library", "settings", "profile", "gamelist")
 
 
 def settle(app, window):  # window: any widget to lay out
@@ -56,6 +48,15 @@ def main():
     folder = Path(arguments[0])
     folder.mkdir(parents=True, exist_ok=True)
     app = QApplication([])
+    if "--language" in arguments:
+        i18n.use(arguments[arguments.index("--language") + 1])
+        i18n.install_qt_translator(app)
+    from androidbox.ui import tasks, theme, widgets
+    from androidbox.ui.inspector import Inspector
+    from androidbox.ui.palette import Palette
+    from androidbox.ui.popout import PopoutWindow
+    from androidbox.ui.theme import Fonts, stylesheet
+    from androidbox.ui.window import MainWindow
     if "--theme" in arguments:
         theme.use(arguments[arguments.index("--theme") + 1])
         widgets.refresh_colors()

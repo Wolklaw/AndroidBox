@@ -4,6 +4,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QWidget
 
+from ..i18n import N_
 from . import theme
 
 
@@ -13,25 +14,25 @@ KONAMI = [Qt.Key.Key_Up, Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Down, Qt.Key
 
 LOGO_CLICKS = 7
 LOGO_QUIPS = [
-    "Androidbox: now with 100% more green robot.",
-    "You found the logo. It does nothing. It's very proud of that.",
-    "Fun fact: this is a phone pretending to be a window pretending to be a phone.",
-    "Seven clicks. Your mouse is fine. Your commitment is noted.",
-    "No ads were harmed in the making of this app.",
+    N_("Androidbox: now with 100% more green robot."),
+    N_("You found the logo. It does nothing. It's very proud of that."),
+    N_("Fun fact: this is a phone pretending to be a window pretending to be a phone."),
+    N_("Seven clicks. Your mouse is fine. Your commitment is noted."),
+    N_("No ads were harmed in the making of this app."),
 ]
 
 # Typed into the Ctrl+K search: phrase, then what it says. A few of them do something as well, below
 SECRETS = {
-    "xyzzy": "Nothing happens.",
-    "sudo": "Nice try. You're already root, in a way that matters to nobody.",
-    "42": "The answer. Now, what was the question?",
-    "hello there": "General Kenobi. Shall we start Android?",
-    "matrix": "There is no spoon, only an emulator.",
-    "beep": "Boop.",
-    "rickroll": "Never gonna give you up. Never gonna let your instance down.",
-    "do a barrel roll": "Hold on.",
-    "konami": "+30 lives. Cheat codes work here, never in your games.",
-    "confetti": "Congratulations on nothing in particular.",
+    "xyzzy": N_("Nothing happens."),
+    "sudo": N_("Nice try. You're already root, in a way that matters to nobody."),
+    "42": N_("The answer. Now, what was the question?"),
+    "hello there": N_("General Kenobi. Shall we start Android?"),
+    "matrix": N_("There is no spoon, only an emulator."),
+    "beep": N_("Boop."),
+    "rickroll": N_("Never gonna give you up. Never gonna let your instance down."),
+    "do a barrel roll": N_("Hold on."),
+    "konami": N_("+30 lives. Cheat codes work here, never in your games."),
+    "confetti": N_("Congratulations on nothing in particular."),
 }
 CONFETTI = {"konami", "confetti"}
 

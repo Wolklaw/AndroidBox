@@ -1,6 +1,7 @@
 from PySide6.QtGui import QFontDatabase
 
 from .. import native, paths
+from ..i18n import N_
 
 CLASSIC = {
     "sidebar": "#10131a",
@@ -55,7 +56,7 @@ GLITCH = {
 }
 
 THEMES = {"classic": CLASSIC, "glitch": GLITCH}
-NAMES = [("Classic", "classic"), ("Glitch (wolklaw.dev)", "glitch")]
+NAMES = [(N_("Classic"), "classic"), (N_("Glitch (wolklaw.dev)"), "glitch")]
 CONFETTI = {"classic": ["#3ddc84", "#e8b64c", "#f2766f", "#6ea8fe", "#c792ea", "#5ae497", "#f5f6f7"],
             "glitch": ["#9be8b8", "#f4c95d", "#ff2e88", "#22d8ff", "#b9a6ff", "#ff9ebb", "#f1efff"]}
 

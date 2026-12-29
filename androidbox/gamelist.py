@@ -9,6 +9,7 @@ from dataclasses import asdict, fields
 from urllib.parse import urlencode
 
 from . import REPOSITORY, installer, instances, keymap, paths, profiles, system
+from .i18n import N_, _, ngettext
 
 FORMAT = 1
 FOLDER = "games"
@@ -17,7 +18,7 @@ URL = f"https://raw.githubusercontent.com/{REPOSITORY}/main/{FOLDER}/{INDEX}"
 CONTRIBUTE = f"https://github.com/{REPOSITORY}/tree/main/{FOLDER}#readme"
 CACHE = paths.DATA / "gamelist.json"
 FRESH_FOR = 24 * 60 * 60
-WORKS = {"yes": "Works", "partly": "Partly works", "no": "Doesn't work"}
+WORKS = {"yes": N_("Works"), "partly": N_("Partly works"), "no": N_("Doesn't work")}
 FRAME_RATES = (30, 60, 90, 120, 144, 240)
 NAME_LIMIT = 60
 NOTES_LIMIT = 300
@@ -99,15 +100,15 @@ def instance_summary(found):
     suggested = found.get("instance") or {}
     if not suggested:
         return ""
-    parts = [suggested.get("display", "")]
+    parts = [instances.preset_label(suggested.get("display", ""))]
     if found.get("android"):
         parts.append(android_name(found["android"]))
     if suggested.get("cores"):
-        parts.append("1 core" if suggested["cores"] == 1 else f"{suggested['cores']} cores")
+        parts.append(ngettext("1 core", "{count} cores", suggested["cores"]).format(count=suggested["cores"]))
     if suggested.get("ram"):
         parts.append(memory_words(suggested["ram"]))
     if suggested.get("gpu"):
-        parts.append(instances.GPU_MODES[suggested["gpu"]].lower())
+        parts.append(_(instances.GPU_MODES[suggested["gpu"]]).lower())
     return "  ·  ".join(part for part in parts if part)
 
 
@@ -126,7 +127,7 @@ def instance_settings(found, cores=None, memory=None):
     if suggested.get("cores"):
         settings["cores"] = min(suggested["cores"], cores)
         if settings["cores"] < suggested["cores"]:
-            less.append(f"{settings['cores']} cores")
+            less.append(ngettext("{count} core", "{count} cores", settings["cores"]).format(count=settings["cores"]))
     if suggested.get("ram"):
         limit = max(memory - system.RESERVED_MEMORY, 2048)
         # Cut down to the largest of the usual sizes that fits, as the memory menu would offer
@@ -249,14 +250,14 @@ def android_name(api):
 
 def summary(found, api=None):
     """One short line for the Apps page: how well it runs, where, and whether there is a setup to use"""
-    text = WORKS[found["works"]]
+    text = _(WORKS[found["works"]])
     wanted = found.get("android")
     if wanted:
-        text += f" on {android_name(wanted)}"
+        text = _("{status} on {android}").format(status=text, android=android_name(wanted))
     if wanted and api and wanted != api:
-        return f"{text}, this is {android_name(api)}"
+        return _("{status}, this is {android}").format(status=text, android=android_name(api))
     if found.get("fps") or found.get("controls"):
-        text += "  ·  has a setup"
+        return _("{status}  ·  has a setup").format(status=text)
     return text
 
 
@@ -371,11 +372,11 @@ def to_report(api=None):
 def duration(seconds):
     minutes = round(seconds / 60)
     if minutes < 1:
-        return "under a minute"
+        return _("under a minute")
     if minutes < 90:
-        return "1 minute" if minutes == 1 else f"{minutes} minutes"
+        return ngettext("1 minute", "{count} minutes", minutes).format(count=minutes)
     hours = round(seconds / 3600)
-    return f"{hours} hours"
+    return ngettext("{count} hour", "{count} hours", hours).format(count=hours)
 
 
 def guess_works(record):

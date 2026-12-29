@@ -24,6 +24,7 @@ import urllib.request
 import warnings
 
 from . import emulator, gamepad, native, paths
+from .i18n import _
 from .proto import emulator_controller_pb2 as pb
 
 class LoadedWhenUsed:
@@ -117,7 +118,7 @@ def fetch_server():
         shutil.copyfileobj(response, out)
     if partial.stat().st_size != SERVER_SIZE or checksum(partial) != SERVER_SHA256:
         partial.unlink(missing_ok=True)
-        raise OSError("The download of scrcpy's server didn't match its checksum")
+        raise OSError(_("The download of scrcpy's server didn't match its checksum"))
     partial.replace(file)
     return file
 
@@ -264,11 +265,13 @@ class Speaker:
         self.sdl = sdl2
         with Speaker.lock:
             if sdl2.SDL_InitSubSystem(sdl2.SDL_INIT_AUDIO) != 0:
-                raise OSError(f"SDL couldn't start its sound: {sdl2.SDL_GetError().decode(errors='replace')}")
+                raise OSError(_("SDL couldn't start its sound: {error}").format(
+                    error=sdl2.SDL_GetError().decode(errors="replace")))
             wanted = sdl2.SDL_AudioSpec(AUDIO_RATE, sdl2.AUDIO_S16LSB, 2, 1024)
             self.device = sdl2.SDL_OpenAudioDevice(None, 0, wanted, None, 0)
         if not self.device:
-            raise OSError(f"SDL couldn't open a sound device: {sdl2.SDL_GetError().decode(errors='replace')}")
+            raise OSError(_("SDL couldn't open a sound device: {error}").format(
+                error=sdl2.SDL_GetError().decode(errors="replace")))
         self.started = False
         self.level = VOLUME_STEPS
 
@@ -409,12 +412,14 @@ class Session:
         local = fetch_server()
         code, output = self.adb("push", str(local), REMOTE_SERVER, timeout=60)
         if code != 0:
-            raise OSError(f"Couldn't copy scrcpy's server to the phone: {emulator.last_line(output)}")
+            raise OSError(_("Couldn't copy scrcpy's server to the phone: {error}").format(
+                error=emulator.last_line(output)))
         self.port = free_port()
         name = f"localabstract:scrcpy_{self.scid:08x}"
         code, output = self.adb("forward", f"tcp:{self.port}", name, timeout=10)
         if code != 0:
-            raise OSError(f"adb couldn't forward a port to the phone: {emulator.last_line(output)}")
+            raise OSError(_("adb couldn't forward a port to the phone: {error}").format(
+                error=emulator.last_line(output)))
         options = server_options(self.scid, self.audio, self.screen)
         self.server = subprocess.Popen(
             adb_command(self.serial, "shell", f"CLASSPATH={REMOTE_SERVER}", "app_process", "/",
@@ -472,8 +477,12 @@ class Session:
                 connection.close()
             time.sleep(0.2)
         reason = " | ".join(self.tail)
-        raise OSError("scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is "
-                      "still allowed" + (f". The server said: {reason}" if reason else ""))
+        message = (_("scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is "
+                     "still allowed. The server said: {reason}").format(reason=reason)
+                   if reason else
+                   _("scrcpy's server didn't start on the phone. Unlock it and check that USB debugging is "
+                     "still allowed"))
+        raise OSError(message)
 
     def send(self, message):
         if self.closed or not self.control:
@@ -926,7 +935,7 @@ class PhoneBridge:
                                 capture_output=True, timeout=timeout, env=emulator.environment(),
                                 **native.quiet_options())
         if result.returncode != 0 or not result.stdout.startswith(b"\x89PNG"):
-            raise OSError("The phone didn't send a screenshot")
+            raise OSError(_("The phone didn't send a screenshot"))
         return result.stdout
 
     def screenshot(self):
@@ -946,7 +955,7 @@ class PhoneBridge:
         from PySide6.QtGui import QImage
         latest = self.latest
         if latest is None:
-            raise OSError("The phone hasn't sent a picture yet")
+            raise OSError(_("The phone hasn't sent a picture yet"))
         data, width, height = rgb_frame(latest)
         image = QImage(data, width, height, width * 3, QImage.Format.Format_RGB888)
         buffer = QBuffer()
