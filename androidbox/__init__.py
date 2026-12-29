@@ -1,6 +1,6 @@
 import sys
 
-VERSION = "1.25.1"
+VERSION = "1.26.0"
 REPOSITORY = "Wolklaw/Androidbox"
 
 if sys.platform == "win32":

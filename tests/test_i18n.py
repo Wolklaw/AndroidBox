@@ -27,15 +27,34 @@ class TestI18n(unittest.TestCase):
         self.assertEqual(i18n.ngettext("{count} app", "{count} apps", 1).format(count=1), "1 app")
         self.assertEqual(i18n.ngettext("{count} app", "{count} apps", 2).format(count=2), "2 apps")
 
+    def test_rows_wrap_instead_of_overflowing(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication, QPushButton
+        from androidbox.ui.widgets import row
+
+        app = QApplication.instance() or QApplication([])
+        first, second, third = (QPushButton("A rather long button name") for _ in range(3))
+        line = row(first, None, second, third)
+        width = first.sizeHint().width() * 2 + 20
+        line.resize(width, 200)
+        line.show()
+        app.processEvents()
+        # The third one goes onto a second line, and the row asks for the height of both
+        self.assertEqual(first.y(), second.y())
+        self.assertGreater(third.y(), second.y())
+        self.assertLessEqual(second.geometry().right(), width)
+        self.assertGreaterEqual(line.minimumHeight(), first.sizeHint().height() * 2)
+        line.close()
+
     def test_language_discovery_and_names(self):
         codes = i18n.available()
         self.assertIn("en", codes)
         self.assertIn("fr", codes)
-        self.assertEqual(i18n.LANGUAGE_NAMES["it"], "Italiano")
-        self.assertNotIn("it", codes)
+        self.assertIn("it", codes)
         labels = dict((value, label) for label, value in i18n.choices())
         self.assertEqual(labels["en"], "English")
         self.assertEqual(labels["fr"], "Français")
+        self.assertEqual(labels["it"], "Italiano")
         self.assertIn(i18n.SYSTEM, labels)
 
     def test_unknown_language_falls_back_to_english(self):

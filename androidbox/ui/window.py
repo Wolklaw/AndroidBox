@@ -30,7 +30,11 @@ from .remote import RemotePlay, show_link
 from . import theme
 from .theme import COLORS, ICONS, Fonts, stylesheet
 from .widgets import (STATE_WORDS, STATUS_COLORS, InstanceButton, Modal, NavButton, ProfileButton, TabButton, Toast,
-                      Offer, ToolButton, button, column, confirm, divider, glyph_css, label, retheme, row, style_title_bar)
+                      Offer, ToolButton, button, column, confirm, divider, glyph_css, label, retheme, row, style_title_bar,
+                      WrapLayout, fit_placeholder, wrap_button_text)
+
+# The width the sidebar leaves its buttons
+SIDEBAR_ROOM = 236
 
 PAGES = {
     "screen": ("screen", N_("Screen")),
@@ -204,7 +208,7 @@ class MainWindow(QMainWindow, ScreenActions):
         self.sidebar = QWidget()
         self.sidebar.setObjectName("Sidebar")
         self.sidebar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self.sidebar.setFixedWidth(264)
+        self.sidebar.setFixedWidth(SIDEBAR_ROOM + 28)
         layout = QVBoxLayout(self.sidebar)
         layout.setContentsMargins(14, 0, 14, 14)
         layout.setSpacing(6)
@@ -238,7 +242,10 @@ class MainWindow(QMainWindow, ScreenActions):
         layout.addWidget(self.game_list_nav)
         layout.addStretch(1)
 
-        layout.addWidget(button(_("Search everything  ·  Ctrl+K"), self.open_palette, kind="secondary"))
+        self.search_button = button("", self.open_palette, kind="secondary")
+        self.search_button.ensurePolished()
+        wrap_button_text(self.search_button, _("Search everything  ·  Ctrl+K"), SIDEBAR_ROOM)
+        layout.addWidget(self.search_button)
         self.status = label("", "Small")
         self.status.setContentsMargins(4, 6, 0, 4)
         self.power = button(_("Start Android"), self.toggle_power)
@@ -259,7 +266,14 @@ class MainWindow(QMainWindow, ScreenActions):
         # The header's width, not the window's, decides what fits in it
         self.header.installEventFilter(self)
         self.header.setFixedHeight(68)
-        layout = QHBoxLayout(self.header)
+        # The tabs go on a line of their own when their names don't fit beside the title
+        lines = QVBoxLayout(self.header)
+        lines.setContentsMargins(0, 0, 0, 0)
+        lines.setSpacing(0)
+        top = QWidget()
+        top.setFixedHeight(68)
+        lines.addWidget(top)
+        layout = self.header_line = QHBoxLayout(top)
         layout.setContentsMargins(28, 0, 24, 0)
         layout.setSpacing(24)
         self.header_title = label("", "HeaderTitle")
@@ -267,7 +281,7 @@ class MainWindow(QMainWindow, ScreenActions):
         layout.addWidget(column(self.header_title, self.header_detail, spacing=0))
         # The pages of an instance are tabs up here, so the sidebar is only about which instance
         self.tabs = QWidget()
-        tabs_layout = QHBoxLayout(self.tabs)
+        tabs_layout = WrapLayout(self.tabs)
         tabs_layout.setContentsMargins(0, 0, 0, 0)
         tabs_layout.setSpacing(6)
         self.nav_buttons = {}
@@ -441,7 +455,7 @@ class MainWindow(QMainWindow, ScreenActions):
         self.status.setText(f"<span style='color:{color}'>●</span>&nbsp; {_(STATES.get(state, N_('Off')))} · "
                             f"{controller.instance.android}")
         off = state in ("off", "crashed")
-        self.power.setText(_("Start Android") if off else _("Stop Android"))
+        wrap_button_text(self.power, _("Start Android") if off else _("Stop Android"), SIDEBAR_ROOM)
         # One green button per view: the Screen page already has its own Start Android in the middle
         self.power.setProperty("kind", None if off and self.page != "screen" else "secondary")
         self.power.setEnabled(state != "stopping")
@@ -506,21 +520,30 @@ class MainWindow(QMainWindow, ScreenActions):
     def fit_header(self):
         """Gives the title, the detail and the CPU chip only the room the tabs and the profile leave them. A long
         package name, a long instance name or a wider font (Linux has no Segoe UI) must never squeeze the tabs."""
-        layout = self.header.layout()
+        layout = self.header_line
         gap = layout.spacing()
         margins = layout.contentsMargins()
         room = self.header.width() - margins.left() - margins.right() - gap
         shortest, longest = HEADER_DETAIL_WIDTHS
         if not self.tabs.isHidden():
             tabs = self.nav_buttons.values()
-            spare = room - self.profile_chip.full_width() - shortest
+            # What is left beside the title and the profile, with the gaps either side of the tabs
+            words = max(self.header_title.fontMetrics().horizontalAdvance(self.header_text[0]),
+                        min(self.header_detail.fontMetrics().horizontalAdvance(self.header_text[1]), longest))
+            spare = room - self.profile_chip.full_width() - max(words, shortest) - 2 * gap
             for tab in tabs:
                 tab.set_tight(False)
             needed = self.tabs.sizeHint().width() + gap
             for tab in tabs:
                 tab.set_tight(spare < needed)
             self.tabs.layout().invalidate()
-            room -= self.tabs.sizeHint().width() + gap
+            needed = self.tabs.sizeHint().width()
+            below = needed > spare
+            self.place_tabs(below)
+            if not below:
+                room -= needed + gap
+        else:
+            self.place_tabs(False)
         # In a narrow window the profile shows just its badge; its name is in the menu it opens
         self.profile_chip.set_compact(room - self.profile_chip.full_width() < shortest)
         room -= self.profile_chip.width()
@@ -538,6 +561,32 @@ class MainWindow(QMainWindow, ScreenActions):
         self.header_title.setText(self.header_title.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, room))
         self.header_detail.setText(self.header_detail.fontMetrics().elidedText(
             detail, Qt.TextElideMode.ElideMiddle, min(room, longest)))
+
+    def place_tabs(self, below):
+        """Puts the tabs beside the title, or on a second line under it, and sizes the header to match."""
+        lines = self.header.layout()
+        height = 68
+        # Moving to another layout hides a widget until later, which must not read as "this page has no tabs"
+        hidden = self.tabs.isHidden()
+        if below:
+            if lines.indexOf(self.tabs) < 0:
+                self.header_line.removeWidget(self.tabs)
+                lines.addWidget(self.tabs)
+            self.tabs.setMinimumWidth(0)
+            self.tabs.layout().setContentsMargins(22, 0, 18, 8)
+            self.tabs.setFixedHeight(self.tabs.layout().heightForWidth(self.header.width()))
+            height += self.tabs.height()
+        else:
+            if lines.indexOf(self.tabs) >= 0:
+                lines.removeWidget(self.tabs)
+                self.header_line.insertWidget(1, self.tabs)
+            self.tabs.layout().setContentsMargins(0, 0, 0, 0)
+            self.tabs.setMinimumHeight(0)
+            self.tabs.setMaximumHeight(16777215)
+            # One line of tabs: they only wrap once they are under the title and wider than the window
+            self.tabs.setMinimumWidth(self.tabs.layout().sizeHint().width())
+        self.tabs.setVisible(not hidden)
+        self.header.setFixedHeight(height)
 
     def controller_changed(self, controller):
         if controller.state != "on":
@@ -1132,6 +1181,7 @@ class MainWindow(QMainWindow, ScreenActions):
         code.setMaxLength(6)
         code.setFixedWidth(90)
         modal.add(address)
+        fit_placeholder(pairing)
         modal.add(row(pairing, code))
         wifi_status = label("", "Small", wrap=True)
         wifi_status.hide()
@@ -1218,6 +1268,8 @@ class MainWindow(QMainWindow, ScreenActions):
         field.setReadOnly(True)
         field.setPlaceholderText(_("The default location") if default_path
                                  else _("The same folder as Androidbox itself"))
+
+        fit_placeholder(field)
 
         def browse():
             folder = QFileDialog.getExistingDirectory(self, _("Keep this instance's files in"), field.text() or

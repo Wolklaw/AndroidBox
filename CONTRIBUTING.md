@@ -26,6 +26,8 @@ exists, for:**
   `compile`, then `check`. Languages are discovered from `androidbox/locales/` (add the display name in
   `androidbox/i18n.py` if it isn't there yet). Community translations are kept on a trial basis: if one falls
   behind the English strings for longer than 2 weeks, it is removed.
+  Check that yours fits the window with `python tools/ui_shots.py FOLDER --language it --size 980x660`: it
+  saves a picture of each page and lists anything cut off.
 - New pages, settings, sidebar entries, or changes to how the window is laid out
 - New dependencies, or a new download from somewhere other than Google, GitHub or Mozilla
 - New Claude helper tools
