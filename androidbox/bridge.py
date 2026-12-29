@@ -40,6 +40,7 @@ class Bridge:
         self.outbox = queue.Queue()
         self.screen = None
         self.recording = None
+        self.sound = None
         self.mirrors = []
         self.closed = False
         # Older emulators (the one Android 4.1 runs on) have no input stream, only one call per event
@@ -266,8 +267,16 @@ class Bridge:
 
         threading.Thread(target=pump, daemon=True).start()
 
+    def play_sound(self):
+        """Plays what Android plays, for where the emulator can't itself (Linux)"""
+        # Only a window that plays sound needs SDL loaded
+        from . import sound
+        self.sound = sound.InstanceSound(self.stub, self.metadata)
+
     def close(self):
         self.closed = True
+        if self.sound:
+            self.sound.close()
         self.unwatch()
         self.outbox.put(None)
         self.channel.close()

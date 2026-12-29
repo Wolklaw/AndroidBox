@@ -153,6 +153,16 @@ androidbox
 **On Ubuntu**, install `python3-venv libsdl2-2.0-0 libxcb-cursor0 libxkbcommon-x11-0 libegl1 libnss3
 libpulse0` first, then run `bash packaging/linux/install.sh --user` in the downloaded folder.
 
+**As a Flatpak**, from [FlatPark](https://flatpark.org/apps/dev.wolklaw.Androidbox/), a repository run by others that
+packages the release files from here. I haven't tested it myself. Report problems to
+[FlatPark](https://github.com/flatpark/flatpark/issues) first; they pass on what turns out to be Androidbox's. It
+updates through Flatpak.
+
+```bash
+flatpak remote-add --if-not-exists --user flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak install --user flatpark dev.wolklaw.Androidbox
+```
+
 **To update**, let Androidbox do it: a copy installed with the script downloads new releases and installs them
 itself, the same as on Windows (see [Updates](#updates)). An install for every user under `/usr` asks for your
 password first. On SparkOS, where `/usr` is read-only, a copy installed there comes with the system and is updated
@@ -171,6 +181,9 @@ What is different from Windows:
   stays until the instance restarts.
 - **Desktop shortcuts** are `.desktop` files, and *Start when you sign in* adds one to `~/.config/autostart`.
 - Controllers work through SDL (install `SDL2` if it's missing).
+- Android's sound plays while the Androidbox window is running, also through SDL. Google's Linux emulator has no sound
+  of its own when it runs without its window, so Androidbox plays it. An instance started from the command line with
+  no window open is silent, and the microphone doesn't reach Android yet.
 
 ## Features
 
