@@ -1123,14 +1123,16 @@ class InstancesPage(Page):
                       setting("Check for updates", f"You're on Androidbox {VERSION}. Androidbox asks GitHub when it "
                                                    "starts, and every few hours while it runs, whether a newer "
                                                    "version is out." + ("" if system.can_update() else
-                                                   " It only tells you: this copy can't replace itself. On SparkOS "
-                                                   "a new version arrives with the system's own updates."),
+                                                   " It only tells you: this copy can't replace itself. " +
+                                                   ("Flatpak installs new versions." if system.flatpak() else
+                                                    "On SparkOS a new version arrives with the system's own updates.")),
                               updates), divider(),
                       setting("Download updates automatically", "Fetches a new version in the background and checks "
                                                                 "it against GitHub's checksum. Androidbox then asks "
                                                                 "before restarting to install it, so it never "
                                                                 "restarts on its own." + ("" if system.can_update() else
                                                                 (" Only the installed app can do this." if native.WINDOWS else
+                                                                 " Flatpak does this for this copy." if system.flatpak() else
                                                                  " Only a copy installed with install.sh, outside a "
                                                                  "read-only system folder, can do this.")),
                               automatic), divider(),

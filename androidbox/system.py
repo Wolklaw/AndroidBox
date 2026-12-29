@@ -195,6 +195,14 @@ def read_only(folder):
         return True
 
 
+# The id FlatPark publishes Androidbox under
+FLATPAK_ID = "dev.wolklaw.Androidbox"
+
+
+def flatpak():
+    return not native.WINDOWS and os.environ.get("FLATPAK_ID") == FLATPAK_ID
+
+
 def can_update():
     # The installed Windows app, and on Linux a copy that install.sh put somewhere it can be replaced: in the
     # user's own folder, or under /usr with pkexec to ask for the password. A system image such as SparkOS's has a

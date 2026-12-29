@@ -24,6 +24,7 @@
 </p>
 
 <p align="center">
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#features">Features</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#using-it">Using it</a> ·
@@ -36,13 +37,26 @@
 
 Androidbox runs **Google's official Android Emulator**, the same engine inside Android Studio, on your
 graphics card, and shows Android in one clean window. There are no ads, no accounts to create, no
-bundled apps and no telemetry. Everything it needs downloads from Google, or from a mirror you choose, and everything it
-stores stays in one folder you can delete.
+preinstalled extras and no telemetry. Everything it needs downloads from Google, or from a mirror you choose, and Android,
+your instances and your settings live in one folder.
 
-> Nothing to install beyond what Google ships, nothing bundled, and because it can't be rooted, banking
-> apps and games with root detection just work.
+> Stock Android from Google, not rooted, so root checks don't trip. Some apps and games still refuse to run
+> on any emulator.
 
 <p align="center"><img src="docs/screen.png" alt="Androidbox running Android 16, with the inspector open beside the screen" width="820"></p>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/controls.png" alt="Placing the Shooter starter layout's controls on the screen"><br><sub>Game controls</sub></td>
+    <td width="50%" align="center"><img src="docs/instances.png" alt="All instances: three Androids, one of them running"><br><sub>Several Androids at once</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/settings.png" alt="The settings of one instance"><br><sub>Settings for each instance</sub></td>
+    <td width="50%" align="center"><img src="docs/games.png" alt="The shared game list, saying which games work"><br><sub>Game list</sub></td>
+  </tr>
+</table>
 
 ## Why Androidbox
 
@@ -53,7 +67,7 @@ apps on a Windows or Linux PC? Here is exactly what Androidbox does, and where y
 |---|---|---|
 | Ads and promoted apps | None | The source is in this repository |
 | Account | None for Androidbox itself. Google Play asks for your Google account, as on any Android phone | Nothing in the app asks for one |
-| Servers it contacts | `dl.google.com` for Android downloads, GitHub to look for updates, read the game list and download scrcpy's server when you connect a phone, Mozilla only when you install Firefox from the app, and any download mirror you add yourself | Search the source for web addresses |
+| Servers it contacts | `dl.google.com` (and mirrors you add) for Android; GitHub for updates, the game list and scrcpy's server; Mozilla when you install Firefox; AdGuard DNS when Block ads is on; `example.com` when you test a proxy or save diagnostics; PyPI when the Linux script installs or updates; and your proxy if you set one | Search the source for web addresses |
 | Android engine | Google's official Android Emulator, the one inside Android Studio | [How it works](#how-it-works) |
 | Google Play | The real Play Store, on Android 16 and 11 | [Android 16 with Google Play](#android-16-with-google-play) |
 | Source code | Open, MIT license | [LICENSE](LICENSE) |
@@ -77,7 +91,8 @@ On Linux? Go to [On Linux](#on-linux).
 - **Windows Hypervisor Platform** turned on. Androidbox tells you if it's off and opens the right
   settings page
 - A graphics card with current drivers
-- About 4 GB of disk space for Android, plus up to 10 GB per instance
+- About 4 GB of disk space for Android, plus room for each instance, which can grow to the storage you give it
+  (16 GB by default, up to 128 GB)
 
 **Then:**
 1. Download `Androidbox-Setup-<version>.exe` from the
@@ -168,10 +183,16 @@ that only ship 32-bit ARM code, create an instance with **Android 11**, which ru
 Each instance has its own hardware, set in its Settings:
 
 - **Processor and memory** up to what your PC has, and new instances start with a sensible share of it.
-- **Display** from six presets, or any size from 320 to 3840 pixels with your own density.
+- **Display** from eight presets (phones, tablets, OUYA and GameStick), or any size from 320 to 3840 pixels with your own density.
 - **Storage** of 16, 32, 64 or 128 GB, which only takes the space Android actually uses. Big games need
   64 GB or more.
 - **Graphics**: your graphics card, Automatic, or Software when a GPU crashes the emulator.
+- **Phone number** (under **Extras**): the number the SIM reports, for apps that ask for a real-looking one. The
+  SIM's country and carrier follow the number's country code, for the countries Androidbox knows; +1 and unknown
+  codes keep the American one. It applies the next time Android starts.
+
+For OUYA and GameStick games, **New instance** also offers an experimental **Android 4.1**. It is slow, has no
+Play Store, runs on an older emulator and uses at most 3 GB of memory.
 
 ### Game controls
 
@@ -192,18 +213,17 @@ Saved separately for every game:
 | Macro | One key plays a macro you recorded, and stops it if you press it again |
 | Zoom | Ctrl and the mouse wheel pinch in and out, with no setup |
 
-**Starter layouts** give a game a head start: Shooter, MOBA, Racing, Action platformer and Endless runner
+**Starter layouts** give a game a head start: Shooter, MOBA, Racing (tilt), Action platformer and Endless runner
 place the usual controls, and you move each one onto the game's real button. Layouts export to a file, so
-you can share them or move them to another instance or PC.
-
-<p align="center"><img src="docs/controls.png" alt="Placing game controls on the screen" width="820"></p>
+you can share them or move them to another instance or PC. The **Game controls** page also has switches to
+stop using controls in a game and to hide the key hints.
 
 ### Controllers
 
 Xbox, PlayStation and Switch Pro controllers, 8BitDo pads and most other gamepads work straight away,
 wired or over Bluetooth. Bind their buttons and triggers like keys. Plug in two and both work at once,
 which is handy for couch co-op. Without game controls they navigate Android: A is Enter, B is Back,
-Start is Home.
+Start is Home and Back (or Select) opens Recent apps.
 
 ### Macros
 
@@ -266,7 +286,7 @@ for yourself, one for streaming, one for the family PC, and switch from the menu
   under the **...** button, with its name.
 - **Settings search**: a box and a row of section buttons at the top of Settings narrow the page as you
   type or jump to a section.
-- **Glitch theme**: Settings has a **Theme** choice. Classic stays the default. Glitch matches
+- **Glitch theme**: **All instances → Everywhere** has a **Theme** choice. Classic stays the default. Glitch matches
   [wolklaw.dev](https://wolklaw.dev): deep indigo and mint, sharp corners, and a magenta and cyan split
   that tears for a third of a second every few seconds. The scanlines stay off the Android screen, and
   nothing moves if Windows' animation effects are off. The theme changes straight away, with no restart.
@@ -277,6 +297,10 @@ Every instance has its own apps, accounts and settings. **All instances** shows 
 live picture of its screen and its processor and memory use. Create, clone, back up to a single file,
 restore, start them all at once, open any instance in its own window, tile them side by side, and
 mirror your input to all of them at the same time.
+
+Right-click an instance in the sidebar to start, stop, clone, back up or delete it. A card's menu on **All
+instances** can also put a shortcut to that instance on your desktop. **New instance** lets you choose where it
+keeps its files.
 
 ### Your own phone
 
@@ -296,13 +320,14 @@ stops showing the phone; the phone stays on, and removing it from Androidbox tou
 
 This uses [scrcpy](https://github.com/Genymobile/scrcpy)'s server, which Androidbox downloads from
 GitHub the first time, checks against a fixed checksum, and copies to the phone while it's connected.
-Setting the GPS position, shaking, saved states and the emulator's hardware settings don't apply to a
-real phone.
+Setting the GPS position, shaking, saved states, network conditions, the proxy and the emulator's hardware
+settings don't apply to a real phone.
 
 ### Apps and games
 
-The **Apps** page lists what's installed on an instance. Open a game, give it its own frame rate that
-applies while it's in front, uninstall it, or put a shortcut to it on your desktop. A shortcut starts the
+The **Apps** page lists what's installed on an instance, with a search box and **Install APK…**. Open a game,
+give it its own frame rate (30 to 240 FPS) that applies while it's in front, force stop it, clear its data,
+uninstall it, or put a shortcut to it on your desktop. A shortcut starts the
 instance if it's off and opens that game, even when Androidbox is already running, in full screen.
 
 Those shortcuts just pass command-line arguments, which is also how a frontend like LaunchBox can launch
@@ -383,6 +408,7 @@ does the same.
 androidbox list                                  every instance and whether it's on (--json for scripts)
 androidbox start Pixel                           start it and wait until Android is up
 androidbox start --group Farm                    every instance in a group; --all for all of them
+androidbox wait Pixel                            wait until Android is up
 androidbox stop --all                            stop, saving their state
 androidbox install Pixel game.apk                .apk, .apks, .xapk and .apkm
 androidbox launch Pixel com.example.game
@@ -401,7 +427,8 @@ and `report.json` plus `report.html` with the results. Add `--video` to record e
 seconds each, shown in the report next to its screenshot. With `--group`, each instance gets its own folder in
 the report folder.
 
-`create` takes `--display`, `--disk`, `--cores`, `--ram` and `--gpu` too. Left out, they are what the window would
+`start` and `stop` take `--no-wait`, and `start` and `wait` take `--timeout`. `record` and `macro play` don't work
+on a real phone from the command line. `create` takes `--display`, `--disk`, `--cores`, `--ram` and `--gpu` too. Left out, they are what the window would
 pick for this PC. `setup` downloads what an Android version needs, so a fresh PC or CI runner needs no window:
 it shows the licences first and only installs once you run it again with `--accept-license`. `list`, `apps`,
 `groups`, `macro list` and `create` take `--json` for scripts. `androidbox COMMAND --help` lists each command's
@@ -461,8 +488,6 @@ you.
   Press it again to bring everything back.
 - **Mute** one instance, and **keep Androidbox on top** of other windows.
 
-<p align="center"><img src="docs/instances.png" alt="The instance manager" width="820"></p>
-
 ### Download mirrors
 
 If Google's servers are slow or blocked where you live, add a mirror and Androidbox downloads from it
@@ -477,19 +502,21 @@ file came from, and whether its checksum matched, goes in `downloads.log`, which
 
 ### No ads, two ways
 
-- **Block ads** filters ad networks inside every app and game through AdGuard DNS.
+- **Block ads** filters ad networks inside every app and game through AdGuard DNS. If your network blocks
+  that (port 853), it stays off so Android keeps its internet.
 - **Ad-free browser** installs Firefox from Mozilla, makes it the default browser and opens uBlock
   Origin for you. One tap later, websites are ad-free, YouTube included.
 
 ### Let Claude Code test your apps
 
-Off by default. Turn on **Let Claude Code control Android** in Settings and Androidbox writes a helper
-to `%LOCALAPPDATA%\Androidbox\claude` (`~/.local/share/Androidbox/claude` on Linux) and, if Claude Code is installed, registers it as an MCP server
-for you (turning the switch off removes it again). Registration edits Claude Code's own config, so it works
+Off by default. Turn on **Let Claude Code control Android** under **All instances → Everywhere** and Androidbox writes a helper
+to `%LOCALAPPDATA%\Androidbox\claude` (`~/.local/share/Androidbox/claude` on Linux), registers it as an MCP server
+in Claude Code (and Claude Desktop, if it's there) and adds a skill for you (turning the switch off removes it again). Registration edits Claude Code's own config, so it works
 even when the `claude` command isn't on your PATH; restart Claude Code afterwards. The `README.md` in that
 folder also shows the `claude mcp add ...` command if you'd rather do it by hand. Claude Code then gets tools for your running
-instances: screenshots returned inline, reading what's on screen or its full accessibility tree, waiting
-for text to appear or go away, tapping, swiping, typing (any language once the Androidbox helper is installed), installing and launching apps, listing, granting
+instances: listing them, screenshots returned inline, reading what's on screen or its full accessibility tree, waiting
+for text to appear or go away, tapping, swiping, typing (any language once the Androidbox helper is installed), pressing keys, opening web addresses, installing, launching and stopping apps, copying files in and
+out, clearing an app's data, rotating, raw adb commands, listing, granting
 and taking back an app's permissions (Android 6 and newer), reading and setting the clipboard, recording the
 screen, and reading logs. The same folder also has a plain command-line version of the same
 features, for scripting or when you'd rather not register an MCP server. Turn the switch off and the
@@ -498,7 +525,7 @@ helper is deleted, and it refuses to run either way while the switch is off.
 Prefer a plugin? This repo is also a Claude Code marketplace. In Claude Code run
 `/plugin marketplace add Wolklaw/Androidbox`, then `/plugin install androidbox@androidbox`. It ships the same
 tools plus a skill that points Claude at them instead of raw `adb`, which can't see Androidbox's phones. You
-still need Androidbox installed with the switch on, and Python on your PATH. With the plugin installed,
+still need Androidbox installed with the switch on, and a `python` command on your PATH. With the plugin installed,
 Androidbox stops registering its own copy.
 
 ### Everything else
@@ -512,6 +539,8 @@ Androidbox stops registering its own copy.
 - Your webcam as Android's camera, with a choice of which PC camera is the front one and which the back.
   OBS Virtual Camera is one of the choices
 - Rotate, shake, volume and GPS location
+- **Ctrl+C**, **Ctrl+X** and **Ctrl+V** copy, cut and paste inside Android
+- **Factory reset** and **Redownload** of the Android image, in an instance's Settings, when something is beyond fixing
 - Full screen, an FPS counter that also shows how much processor and memory the emulator uses, and eco
   mode for idle games
 - **Diagnostics**: one button saves Android's log, an instance's settings, a network check, the download log
@@ -520,8 +549,6 @@ Androidbox stops registering its own copy.
 - Move everything Androidbox stores to another drive when your system drive runs short, or choose a separate
   default folder for new instances
 - Automatic updates that download in the background, with a check for new releases that you can turn off
-
-<p align="center"><img src="docs/settings.png" alt="Per-instance settings" width="820"></p>
 
 ## How it works
 
@@ -566,7 +593,8 @@ Androidbox stops registering its own copy.
 ### Set up a game
 
 Open the game, press Ctrl+Shift+E, click where a button is and press the key you want for it.
-**Add control** at the top adds a joystick, aim, look, fire, scope, skill, turbo or swipe control. Drag
+**Add control** at the top adds a joystick, aim, look, fire, scope, skill, turbo, hold, swipe, tilt or macro
+control. Drag
 controls to move them (drag the tip of a swipe arrow to aim it), drag the edge of a joystick, tilt or
 skill ring (or scroll over a control) to resize it, and right-click to remove it. Press Done, and the
 layout is saved for that game.
@@ -620,8 +648,8 @@ can't be filtered by any DNS blocker.
 <details>
 <summary><b>Does it support root?</b></summary>
 
-No. The Google Play images can't be rooted. The upside is that banking apps and games with root
-detection keep working.
+No. The Google Play images can't be rooted. The upside is that root checks in banking apps and games don't
+trip, though some of them refuse emulators for other reasons.
 
 </details>
 
@@ -637,8 +665,9 @@ share it with people you wouldn't hand your game layouts to.
 <details>
 <summary><b>Where is my data, and how do I remove it?</b></summary>
 
-Everything lives in `%LOCALAPPDATA%\Androidbox` on Windows (or `~/.local/share/Androidbox` on Linux), apart
-from the program itself. To keep it somewhere else, open **All instances** and use **Where Androidbox keeps
+Android, your instances and your settings live in `%LOCALAPPDATA%\Androidbox` on Windows (or
+`~/.local/share/Androidbox` on Linux). Screenshots and recordings go to `Androidbox` folders in Pictures and
+Videos, and an instance you gave another location stays there, even when you uninstall. To keep it somewhere else, open **All instances** and use **Where Androidbox keeps
 its files**: it copies everything to a drive you pick, restarts, and then removes the old copy. On Windows,
 uninstalling Androidbox from **Settings > Apps** asks whether to delete that folder too, with all its
 instances; on Linux, `packaging/linux/install.sh --uninstall` leaves your Androids in place. It keeps the
@@ -740,7 +769,8 @@ the app with PyInstaller, and wraps it in a setup wizard with [Inno Setup 6](htt
 (`winget install JRSoftware.InnoSetup`). The installer lands in `dist\Androidbox-Setup-<version>.exe`, and
 the version comes from `androidbox/__init__.py`. The wizard's artwork is drawn by `installer/make_art.py`,
 and the PNGs it writes are committed. Raise `VERSION` and push to `main`, and
-`.github/workflows/release.yml` builds the installer the same way and publishes it as release `v<version>`,
+`.github/workflows/release.yml` builds the installer the same way and publishes it, with the Linux `.tar.gz`, as
+release `v<version>`,
 which installed copies then offer to download. Dependencies are pinned in `requirements.txt` so that
 release builds match what was tested. To run from source instead:
 
@@ -754,7 +784,7 @@ On Linux, `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt &&
 (or `python -m androidbox`). Everything that differs between the two systems lives in `androidbox/native.py`. The
 interface's icons are Segoe MDL2 glyphs on Windows and a font made by `tools/make_icon_font.py` on Linux
 (`assets/androidbox-icons.ttf`, which is committed); run the script again after changing an icon. The Linux tests are
-in `tests/test_linux.py`.
+in `tests/test_linux.py` and `tests/test_linux_input.py`.
 
 <details>
 <summary><b>What's in the source</b></summary>
@@ -829,8 +859,8 @@ you about a new release until enough people have downloaded it.
 - **Who signs:** only releases built from this repository's `main` branch by the
   [release workflow](.github/workflows/release.yml) on GitHub Actions.
 - **Who approves a release:** the project maintainer, [Wolklaw](https://github.com/Wolklaw).
-- **Privacy:** Androidbox collects no data about you. It contacts Google to download Android, GitHub to
-  check for updates, and Mozilla only when you install Firefox from it. See [Why Androidbox](#why-androidbox).
+- **Privacy:** Androidbox collects no data about you. [Why Androidbox](#why-androidbox) lists every server it
+  contacts and when.
 
 ## License
 

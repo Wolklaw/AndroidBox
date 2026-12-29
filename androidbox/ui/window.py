@@ -733,7 +733,9 @@ class MainWindow(QMainWindow, ScreenActions):
                 return
             if self.pending_update and self.pending_update[0].version == release.version:
                 return self.offer_update(manual)
-            if not (release.installable and system.can_update()):
+            if system.flatpak():
+                self.offer_flatpak_update(release)
+            elif not (release.installable and system.can_update()):
                 self.offer_download_page(release)
             elif self.prefs["auto_update"]:
                 self.fetch_update(release, quiet=not manual)
@@ -755,6 +757,17 @@ class MainWindow(QMainWindow, ScreenActions):
                       f"You have {VERSION}. The new version is on GitHub, ready to download.{self.notes_for(release)}")
         modal.action("Skip this version", lambda: self.set_pref("skipped_version", release.version), kind="secondary")
         modal.action("Download", lambda: QDesktopServices.openUrl(QUrl(release.page)))
+        modal.open()
+
+    def offer_flatpak_update(self, release):
+        # Only Flatpak can replace this copy, and its repository may get a release some time after GitHub does
+        command = f"flatpak update {system.FLATPAK_ID}"
+        modal = Modal(self.dialog_parent(), f"Androidbox {release.version} is out",
+                      f"You have {VERSION}. This copy updates through Flatpak: use your software center, or run "
+                      f"{command} in a terminal. If nothing is offered yet, the Flatpak hasn't caught up with "
+                      f"GitHub.{self.notes_for(release)}")
+        modal.action("Skip this version", lambda: self.set_pref("skipped_version", release.version), kind="secondary")
+        modal.action("Copy command", lambda: QApplication.clipboard().setText(command))
         modal.open()
 
     def offer_update_download(self, release):
