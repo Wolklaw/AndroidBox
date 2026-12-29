@@ -137,7 +137,7 @@ class Page(QScrollArea):
 
 
 def setting(title, text, control):
-    words = column(label(title, "Subheading"), label(text, "Small", wrap=True), spacing=2)
+    words = column(label(title, "Subheading", wrap=True), label(text, "Small", wrap=True), spacing=2)
     line = QWidget()
     layout = QHBoxLayout(line)
     layout.setContentsMargins(0, 0, 0, 0)
@@ -154,7 +154,7 @@ def pair(title, text):
     layout = QHBoxLayout(line)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(16)
-    heading = label(title, "Subheading")
+    heading = label(title, "Subheading", wrap=True)
     heading.setFixedWidth(130)
     layout.addWidget(heading, 0, Qt.AlignmentFlag.AlignTop)
     layout.addWidget(label(text, "Muted", wrap=True), 1)
@@ -450,7 +450,7 @@ class ControlsPage(Page):
                 _("Controllers navigate Android too: A is Enter, B is Back, Start is Home"),
                 _("Drop APK or XAPK files on the screen to install them")]
         self.add(card(label(_("Mouse, keyboard and controller"), "Section"),
-                      *[label(f"•  {tip}", "Muted") for tip in tips], spacing=6))
+                      *[label(f"•  {tip}", "Muted", wrap=True) for tip in tips], spacing=6))
 
     def clear_controls(self, package):
         def clear():
@@ -479,7 +479,7 @@ class MacrosPage(Page):
         self.add(row(record, None))
         saved = macros.load()
         if not saved:
-            self.add(card(label(_("No macros yet. Record one, and it shows up here."), "Muted")))
+            self.add(card(label(_("No macros yet. Record one, and it shows up here."), "Muted", wrap=True)))
             return
         rows = [label(_("Saved"), "Section")]
         for number, macro in enumerate(saved):

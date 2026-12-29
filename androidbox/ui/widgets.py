@@ -1,8 +1,8 @@
 import weakref
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLayout,
                                QPushButton, QSizePolicy, QToolButton, QToolTip, QVBoxLayout, QWidget)
 
 from .. import native
@@ -132,6 +132,35 @@ def button(text, on_click=None, kind=None, size=None):
     return widget
 
 
+def wrap_button_text(widget, text, width):
+    """Sets a button's text, broken onto more lines where it is wider than the room it has. A button can't wrap
+    by itself. "  ·  " is where a line breaks first."""
+    widget.setText(text)
+    if widget.sizeHint().width() <= width:
+        return
+    metrics = widget.fontMetrics()
+    room = width - (widget.sizeHint().width() - metrics.horizontalAdvance(text))
+    lines = []
+    for part in text.split("  ·  "):
+        line = ""
+        for word in part.split():
+            if line and metrics.horizontalAdvance(f"{line} {word}") > room:
+                lines.append(line)
+                line = word
+            else:
+                line = f"{line} {word}".strip()
+        lines.append(line)
+    widget.setText("\n".join(lines))
+
+
+def fit_placeholder(field, most=380):
+    """Widens a text field to show its whole placeholder, so what shares its row moves to the next line. One too
+    long even for that is in the tooltip too."""
+    field.ensurePolished()
+    field.setMinimumWidth(min(field.fontMetrics().horizontalAdvance(field.placeholderText()) + 36, most))
+    field.setToolTip(field.placeholderText())
+
+
 def card(*widgets, spacing=12):
     frame = QFrame()
     frame.setObjectName("Card")
@@ -149,9 +178,169 @@ def divider():
     return line
 
 
+# Qt's "no maximum"
+QWIDGETSIZE_MAX = 16777215
+
+# The narrowest a piece of wrapping text is squeezed to before whatever follows it moves to the next line
+TEXT_BASIS = 220
+
+
+class WrapLayout(QLayout):
+    """A row that carries on to the next line when it runs out of width, so a language with longer words, or a
+    narrow window, never pushes anything off the side. addStretch() works as it does in a QHBoxLayout."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.entries = []
+        # How many widgets come before each stretch
+        self.stretches = []
+        # Widgets that take whatever width their line has left over
+        self.filling = []
+
+    def setStretchFactor(self, widget, stretch):
+        self.filling.append(widget)
+        self.invalidate()
+
+    def addItem(self, item):
+        self.entries.append(item)
+
+    def addStretch(self, stretch=1):
+        self.stretches.append(len(self.entries))
+
+    def count(self):
+        return len(self.entries)
+
+    def itemAt(self, index):
+        return self.entries[index] if 0 <= index < len(self.entries) else None
+
+    def takeAt(self, index):
+        if not 0 <= index < len(self.entries):
+            return None
+        self.stretches = [at - 1 if at > index else at for at in self.stretches]
+        return self.entries.pop(index)
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        margins = self.contentsMargins()
+        inner = width - margins.left() - margins.right()
+        lines = self.lines(inner)
+        return (sum(height for _, height in lines) + max(len(lines) - 1, 0) * self.spacing()
+                + margins.top() + margins.bottom())
+
+    def sizeHint(self):
+        # Everything on one line
+        sizes = [item.sizeHint() for item in self.entries if not item.isEmpty()]
+        margins = self.contentsMargins()
+        return QSize(sum(size.width() for size in sizes) + max(len(sizes) - 1, 0) * self.spacing()
+                     + margins.left() + margins.right(),
+                     max((size.height() for size in sizes), default=0) + margins.top() + margins.bottom())
+
+    def minimumSize(self):
+        sizes = [item.minimumSize() for item in self.entries if not item.isEmpty()]
+        margins = self.contentsMargins()
+        return QSize(max((size.width() for size in sizes), default=0) + margins.left() + margins.right(),
+                     max((size.height() for size in sizes), default=0) + margins.top() + margins.bottom())
+
+    def lines(self, width):
+        """[(line, height)], a line being [(index, item, width, height)]"""
+        lines, line, used = [], [], 0
+        for index, item in enumerate(self.entries):
+            if item.isEmpty():
+                continue
+            wanted = item.sizeHint().width()
+            if item.hasHeightForWidth() or item.widget() in self.filling:
+                wanted = min(wanted, TEXT_BASIS)
+            wanted = min(max(wanted, item.minimumSize().width()), max(width, 0))
+            if line and used + self.spacing() + wanted > width:
+                lines.append(line)
+                line, used = [], 0
+            used += wanted + (self.spacing() if line else 0)
+            line.append([index, item, wanted, 0])
+        if line:
+            lines.append(line)
+        result = []
+        for line in lines:
+            self.share(line, width)
+            for entry in line:
+                item, wide = entry[1], entry[2]
+                entry[3] = item.heightForWidth(wide) if item.hasHeightForWidth() else item.sizeHint().height()
+                entry[3] = max(entry[3], item.minimumSize().height())
+            result.append((line, max(entry[3] for entry in line)))
+        return result
+
+    def share(self, line, width):
+        spare = width - sum(entry[2] for entry in line) - self.spacing() * (len(line) - 1)
+        filling = [entry for entry in line if entry[1].widget() in self.filling]
+        if filling:
+            filling[0][2] += max(spare, 0)
+            return
+        # Text that was held back gets its full width first
+        for entry in line:
+            if entry[1].hasHeightForWidth():
+                more = max(min(entry[1].sizeHint().width() - entry[2], spare), 0)
+                entry[2] += more
+                spare -= more
+        if spare <= 0 or self.stretches_in(line):
+            return
+        growing = [entry for entry in line if entry[1].expandingDirections() & Qt.Orientation.Horizontal
+                   or entry[1].hasHeightForWidth()]
+        for position, entry in enumerate(growing):
+            more = spare // (len(growing) - position)
+            more = max(min(entry[1].maximumSize().width() - entry[2], more), 0)
+            entry[2] += more
+            spare -= more
+
+    def stretches_in(self, line):
+        """Where this line's stretches are: the positions in the line they come before"""
+        indexes = [entry[0] for entry in line]
+        places = []
+        for at in self.stretches:
+            if at in indexes:
+                places.append(indexes.index(at))
+            elif at == indexes[-1] + 1:
+                places.append(len(line))
+        # A row that is centred as a whole stays centred on every line it wraps to
+        if 0 in self.stretches and len(self.entries) in self.stretches:
+            places = [0, len(line)]
+        return places
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        area = rect.marginsRemoved(self.contentsMargins())
+        lines = self.lines(area.width())
+        # Not every layout above asks what height these lines need at this width, so the row claims it itself
+        owner = self.parentWidget()
+        # A row given a fixed height, such as the sidebar's logo, keeps it
+        if owner is not None and owner.layout() is self and owner.maximumHeight() == QWIDGETSIZE_MAX:
+            needed = self.heightForWidth(rect.width())
+            if needed != owner.minimumHeight():
+                owner.setMinimumHeight(needed)
+        y = area.top()
+        for line, height in lines:
+            if len(lines) == 1:
+                height = max(height, area.height())
+            places = self.stretches_in(line)
+            spare = max(area.width() - sum(e[2] for e in line) - self.spacing() * (len(line) - 1), 0)
+            x = area.left()
+            for position, (_, item, wide, tall) in enumerate(line):
+                if position in places:
+                    x += spare // len(places) * places.count(position)
+                grows = item.widget() is not None and bool(item.widget().sizePolicy().verticalPolicy().value
+                                                           & QSizePolicy.PolicyFlag.GrowFlag.value)
+                tall = height if grows else min(tall, height)
+                item.setGeometry(QRect(x, y + (height - tall) // 2, wide, tall))
+                x += wide + self.spacing()
+            y += height + self.spacing()
+
+
 def row(*widgets, spacing=8, margins=(0, 0, 0, 0)):
     container = QWidget()
-    layout = QHBoxLayout(container)
+    layout = WrapLayout(container)
     layout.setContentsMargins(*margins)
     layout.setSpacing(spacing)
     for widget in widgets:
@@ -208,6 +397,10 @@ class NavButton(SidebarButton):
         self.setFixedHeight(36)
         self.glyph = glyph
 
+    def resizeEvent(self, event):
+        two = QFontMetrics(text_font(14, strong=True)).horizontalAdvance(self.text()) > self.width() - 46
+        self.setFixedHeight(48 if two else 36)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -218,7 +411,8 @@ class NavButton(SidebarButton):
         painter.setPen(self.ink())
         painter.setFont(text_font(14, strong=self.isChecked()))
         painter.drawText(QRectF(42, 0, self.width() - 46, self.height()),
-                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, self.text())
+                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+                         self.text())
 
 
 class TabButton(SidebarButton):
@@ -520,9 +714,17 @@ class Toast(QLabel):
 
     def show_message(self, text, tone="text", seconds=3.5):
         self.setText(text)
+        self.setWordWrap(False)
+        self.setMinimumWidth(0)
+        self.setMaximumWidth(QWIDGETSIZE_MAX)
         key = {"good": "green", "bad": "red"}.get(tone)
         styled(self, lambda toast: toast.setStyleSheet(f"border-left: 3px solid {COLORS[key]};" if key else ""))
         self.adjustSize()
+        room = self.parentWidget().width() - 32
+        if self.width() > room:
+            self.setWordWrap(True)
+            self.setFixedWidth(room)
+            self.adjustSize()
         self.place()
         self.raise_()
         self.show()
@@ -551,7 +753,7 @@ class Offer(QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(16, 8, 8, 8)
         layout.setSpacing(10)
-        self.text = label("")
+        self.text = label("", wrap=True)
         self.text.setStyleSheet("background: transparent;")
         self.yes = button("", self.accept)
         self.no = button(_("Not now"), self.dismiss, kind="secondary")
@@ -569,8 +771,15 @@ class Offer(QFrame):
 
     def place(self):
         parent = self.parentWidget()
-        self.adjustSize()
-        self.setFixedWidth(min(self.sizeHint().width(), parent.width() - 32))
+        # Wrapping text asks for less than it could use, so measure it on one line
+        margins = self.layout().contentsMargins()
+        wanted = (self.text.fontMetrics().horizontalAdvance(self.text.text()) + self.yes.sizeHint().width()
+                  + self.no.sizeHint().width() + margins.left() + margins.right()
+                  + 2 * self.layout().spacing() + 8)
+        self.setFixedWidth(min(wanted, parent.width() - 32))
+        # The total also counts the padding the theme gives the frame around the layout
+        height = self.layout().totalHeightForWidth(self.width())
+        self.setFixedHeight(height if height > 0 else self.sizeHint().height())
         self.move((parent.width() - self.width()) // 2, parent.height() - self.height() - 76)
 
     def show_offer(self, text, action_text, action):
@@ -611,19 +820,30 @@ class Modal(QWidget):
         self.body = QVBoxLayout(self.card)
         self.body.setContentsMargins(20, 20, 20, 16)
         self.body.setSpacing(10)
-        self.body.addWidget(label(title, "Heading"))
+        heading = label(title, "Heading")
+        heading.ensurePolished()
+        # Only a title too long for the dialog wraps: a wrapping one takes spare height, which spreads the rest out
+        heading.setWordWrap(heading.fontMetrics().horizontalAdvance(title) > width - 44)
+        self.body.addWidget(heading)
         if body:
             self.body.addWidget(label(body, "Muted", wrap=True))
-        self.footer = QHBoxLayout()
+        self.footer = WrapLayout()
         self.footer.setSpacing(8)
         self.footer.addStretch(1)
         self.footer_added = False
         self.primary = None
         self.done = False
         parent.installEventFilter(self)
+        self.card.installEventFilter(self)
 
     def eventFilter(self, watched, event):
-        if event.type() == event.Type.Resize:
+        if watched is self.card:
+            # A dialog is sized as if every row stayed on one line, so give the wrapped ones their height
+            if event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
+                height = self.body.totalHeightForWidth(self.card.width())
+                if height > 0 and height != self.card.minimumHeight():
+                    self.card.setMinimumHeight(height)
+        elif event.type() == QEvent.Type.Resize:
             self.setGeometry(watched.rect())
         return False
 
