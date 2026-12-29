@@ -3,13 +3,15 @@ import posixpath
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QAbstractItemView, QComboBox, QFileDialog, QListWidget, QListWidgetItem, QSizePolicy
 
+from ..i18n import N_, _, ngettext
 from .tasks import background
 from .widgets import Modal, label, row
 
 ROOT = "/sdcard"
-PLACES = [("Internal storage", ROOT), ("Pictures", f"{ROOT}/Pictures"), ("Screenshots", f"{ROOT}/Pictures/Screenshots"),
-          ("Camera photos", f"{ROOT}/DCIM"), ("Downloads", f"{ROOT}/Download"), ("Movies", f"{ROOT}/Movies"),
-          ("Documents", f"{ROOT}/Documents")]
+PLACES = [(N_("Internal storage"), ROOT), (N_("Pictures"), f"{ROOT}/Pictures"),
+          (N_("Screenshots"), f"{ROOT}/Pictures/Screenshots"), (N_("Camera photos"), f"{ROOT}/DCIM"),
+          (N_("Downloads"), f"{ROOT}/Download"), (N_("Movies"), f"{ROOT}/Movies"),
+          (N_("Documents"), f"{ROOT}/Documents")]
 UP = ".."
 
 
@@ -17,14 +19,14 @@ class FileBrowser(Modal):
     """Looks through Android's shared storage and copies what you pick to a folder on the PC"""
 
     def __init__(self, parent, controller, notify):
-        super().__init__(parent, "Save files from Android",
-                         "Browse Android's storage, then copy files or whole folders to your PC.", width=580)
+        super().__init__(parent, _("Save files from Android"),
+                         _("Browse Android's storage, then copy files or whole folders to your PC."), width=580)
         self.controller = controller
         self.notify = notify
         self.path = ROOT
         places = QComboBox()
         for name, folder in PLACES:
-            places.addItem(name, folder)
+            places.addItem(_(name), folder)
         places.activated.connect(lambda _: self.go(places.currentData()))
         self.where = label(ROOT, "Small")
         self.names = QListWidget()
@@ -35,10 +37,10 @@ class FileBrowser(Modal):
         self.add(row(places, None))
         self.add(self.where)
         self.add(self.names)
-        self.add(label("Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing "
-                       "selected, Save copies the whole folder you're in.", "Small", wrap=True))
-        self.cancel("Close")
-        self.action("Save to PC…", self.save)
+        self.add(label(_("Double-click a folder to open it. Select several files with Ctrl or Shift. With nothing "
+                         "selected, Save copies the whole folder you're in."), "Small", wrap=True))
+        self.cancel(_("Close"))
+        self.action(_("Save to PC…"), self.save)
         self.go(ROOT)
 
     def go(self, folder):
@@ -46,17 +48,17 @@ class FileBrowser(Modal):
 
     def show_folder(self, folder, names):
         if names is None:
-            self.notify("Couldn't open that folder", "bad")
+            self.notify(_("Couldn't open that folder"), "bad")
             return
         self.path = folder
         self.where.setText(folder)
         self.names.clear()
         if folder.rstrip("/"):
-            self.add_item("⬑  Up one folder", UP)
+            self.add_item(_("⬑  Up one folder"), UP)
         for name in names:
             self.add_item(("▸  " if name.endswith("/") else "     ") + name.rstrip("/"), name)
         if not names:
-            self.add_item("This folder is empty", None)
+            self.add_item(_("This folder is empty"), None)
 
     def add_item(self, text, name):
         item = QListWidgetItem(text)
@@ -87,7 +89,7 @@ class FileBrowser(Modal):
                   if item.data(256) not in (UP, None)]
         sources = chosen or [self.path]
         owner = self.parentWidget().window()
-        destination = QFileDialog.getExistingDirectory(self, "Save to", owner.folder_for("pulls"))
+        destination = QFileDialog.getExistingDirectory(self, _("Save to"), owner.folder_for("pulls"))
         if not destination:
             return False
         owner.remember_folder("pulls", destination)
@@ -99,10 +101,12 @@ class FileBrowser(Modal):
         def finished(results):
             failed = [reason for ok, reason in results if not ok]
             if failed:
-                self.notify(f"Couldn't copy everything: {failed[0]}", "bad")
+                self.notify(_("Couldn't copy everything: {reason}").format(reason=failed[0]), "bad")
             else:
-                self.notify(f"Saved {len(sources)} {'item' if len(sources) == 1 else 'items'} to {destination}", "good")
+                self.notify(ngettext("Saved {count} item to {destination}",
+                                     "Saved {count} items to {destination}",
+                                     len(sources)).format(count=len(sources), destination=destination), "good")
 
-        self.notify(f"Copying to {destination}…", "text")
+        self.notify(_("Copying to {destination}…").format(destination=destination), "text")
         background(work, finished)
         return False

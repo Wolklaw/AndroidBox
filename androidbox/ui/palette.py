@@ -1,6 +1,7 @@
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem
 
+from ..i18n import _
 from .widgets import Modal
 
 RESULT_LIMIT = 12
@@ -11,12 +12,12 @@ class Palette(Modal):
     command is (title, what kind of thing it is, what to do)."""
 
     def __init__(self, parent, commands, secret=None, on_secret=None):
-        super().__init__(parent, "Search everything", width=580)
+        super().__init__(parent, _("Search everything"), width=580)
         self.commands = commands
         self.secret = secret
         self.on_secret = on_secret
         self.field = QLineEdit()
-        self.field.setPlaceholderText("Try: screenshot, proxy, start, saved state")
+        self.field.setPlaceholderText(_("Try: screenshot, proxy, start, saved state"))
         self.field.textChanged.connect(self.narrow)
         self.field.installEventFilter(self)
         self.results = QListWidget()
@@ -43,10 +44,10 @@ class Palette(Modal):
         self.results.clear()
         key = self.secret(text) if self.secret else None
         if key:
-            item = QListWidgetItem(f"{text.strip()}    ·    Easter egg")
+            item = QListWidgetItem(_("{text}    ·    Easter egg").format(text=text.strip()))
             item.setData(Qt.ItemDataRole.UserRole, lambda key=key: self.on_secret(key))
             self.results.addItem(item)
-        for _, _, title, kind, action in sorted(ranked, key=lambda found: found[:2])[:RESULT_LIMIT]:
+        for _score, _index, title, kind, action in sorted(ranked, key=lambda found: found[:2])[:RESULT_LIMIT]:
             item = QListWidgetItem(f"{title}    ·    {kind}")
             item.setData(Qt.ItemDataRole.UserRole, action)
             self.results.addItem(item)

@@ -6,6 +6,7 @@ import stat
 from pathlib import Path
 
 from . import paths
+from .i18n import _
 
 CHUNK = 1 << 22
 # Snapshots and locks belong to the folder they were made in, and Android rebuilds them on the next start
@@ -63,17 +64,18 @@ def move(parent, progress):
     source = paths.HOME
     target = target_for(parent)
     if target == source:
-        raise RuntimeError("Androidbox already keeps its files there")
+        raise RuntimeError(_("Androidbox already keeps its files there"))
     if target.is_relative_to(source):
-        raise RuntimeError("Pick a folder outside the current Androidbox folder")
+        raise RuntimeError(_("Pick a folder outside the current Androidbox folder"))
     if target.exists() and any(child.name not in KEPT_IN_DEFAULT for child in target.iterdir()):
-        raise RuntimeError(f"{target} already has files in it. Pick an empty folder")
+        raise RuntimeError(_("{target} already has files in it. Pick an empty folder").format(target=target))
     files = files_to_move(source)
     total = sum(path.lstat().st_size for path in files) or 1
     # The drive the folder goes on: its nearest folder that exists ("/" on Linux can be a read-only image)
     free = shutil.disk_usage(next(folder for folder in target.parents if folder.exists())).free
     if free < total * 1.02:
-        raise RuntimeError(f"That drive has {free / 1e9:.1f} GB free and Androidbox needs {total / 1e9:.1f} GB")
+        raise RuntimeError(_("That drive has {free:.1f} GB free and Androidbox needs {needed:.1f} GB").format(
+            free=free / 1e9, needed=total / 1e9))
     done = 0
     try:
         for path in files:

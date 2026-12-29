@@ -4,6 +4,7 @@ import re
 import zipfile
 
 from . import VERSION, installer, instances, native, paths, socks_relay
+from .i18n import N_
 
 # What to look for in the device log, in order of how likely it is to explain a game that crashes or closes
 FINDINGS = [
@@ -25,47 +26,47 @@ FINDINGS = [
 # What the emulator's own log says when Android never starts or the emulator dies, in order of likelihood. These
 # need no running Android, so they can explain a crash after the fact
 START_FINDINGS = [
-    ("Windows' virtualization isn't working",
+    (N_("Windows' virtualization isn't working"),
      ("whpx: failed", "failed to create whpx", "whpx is not", "no hypervisor", "hypervisor is not",
       "haxm is not", "cannot find a hypervisor", "failed to start the hypervisor"),
-     "Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart the PC, and check that "
-     "virtualization is enabled in the BIOS. Other virtual machine software can also take it over."),
-    ("KVM isn't working",
+     N_("Android needs Windows Hypervisor Platform. Turn it on in Windows Features, restart the PC, and check that "
+        "virtualization is enabled in the BIOS. Other virtual machine software can also take it over.")),
+    (N_("KVM isn't working"),
      ("/dev/kvm", "kvm is not", "kvm: failed", "failed to open /dev/kvm", "kvm permission", "no hypervisor",
       "hypervisor is not", "failed to start the hypervisor"),
-     "Android needs KVM. Check that virtualization (SVM or VT-x) is on in the BIOS, that /dev/kvm exists, and that "
-     "your user can open it: it is usually allowed by default, otherwise add yourself to the kvm group and sign "
-     "in again."),
-    ("The drive is full",
+     N_("Android needs KVM. Check that virtualization (SVM or VT-x) is on in the BIOS, that /dev/kvm exists, and that "
+        "your user can open it: it is usually allowed by default, otherwise add yourself to the kvm group and sign "
+        "in again.")),
+    (N_("The drive is full"),
      ("no space left on device", "not enough disk space", "insufficient disk space", "disk is full",
       "enospc"),
-     "There isn't enough free space on the drive that holds this instance. Free some space, or move the instance "
-     "to another drive in Settings."),
-    ("The PC ran out of memory",
+     N_("There isn't enough free space on the drive that holds this instance. Free some space, or move the instance "
+        "to another drive in Settings.")),
+    (N_("The PC ran out of memory"),
      ("std::bad_alloc", "failed to allocate", "unable to allocate", "cannot allocate memory", "not enough memory",
       "out of memory", "insufficient memory"),
-     "The PC couldn't give this instance the memory it asked for. Close other programs or lower its Memory in "
-     "Settings, especially if other instances are running."),
-    ("Graphics couldn't start",
+     N_("The PC couldn't give this instance the memory it asked for. Close other programs or lower its Memory in "
+        "Settings, especially if other instances are running.")),
+    (N_("Graphics couldn't start"),
      ("failed to initialize opengles", "initialize gfxstream failed", "vkcreateinstance failed",
       "vkcreatedevice failed", "failed to create egl", "eglinitialize failed", "failed to create gl context",
       "no suitable vulkan"),
-     "The graphics card or its driver failed. Update your graphics driver, or choose Automatic or Software "
-     "graphics in this instance's Settings."),
-    ("The Android image is damaged or missing",
+     N_("The graphics card or its driver failed. Update your graphics driver, or choose Automatic or Software "
+        "graphics in this instance's Settings.")),
+    (N_("The Android image is damaged or missing"),
      ("cannot find system image", "could not open system image", "unknown avd name", "cannot open kernel",
       "invalid system image", "kernel image not found"),
-     "A file Android needs to start is missing or damaged. Download the Android image again from Settings."),
-    ("Another copy of this instance is running",
+     N_("A file Android needs to start is missing or damaged. Download the Android image again from Settings.")),
+    (N_("Another copy of this instance is running"),
      ("another emulator instance running", "running multiple emulators with the same avd",
       "multiinstance.lock"),
-     "This instance is still open somewhere, maybe in a window that is shutting down. Wait a moment, or end "
-     "qemu-system-x86_64 in Task Manager, then start it again."),
-    ("The emulator crashed",
+     N_("This instance is still open somewhere, maybe in a window that is shutting down. Wait a moment, or end "
+        "qemu-system-x86_64 in Task Manager, then start it again.")),
+    (N_("The emulator crashed"),
      ("access violation", "unhandled exception", "stack overflow", "emulator: crash", "has crashed",
       "fatal error"),
-     "The emulator program itself crashed. Try Automatic or Software graphics in this instance's Settings, and "
-     "update your graphics driver."),
+     N_("The emulator program itself crashed. Try Automatic or Software graphics in this instance's Settings, and "
+        "update your graphics driver.")),
 ]
 # The virtualization advice that doesn't belong to this system is left out, so each one only sees its own
 START_FINDINGS = [finding for finding in START_FINDINGS

@@ -232,6 +232,13 @@ class Desktop(unittest.TestCase):
             with self.assertRaises(OSError):
                 system.install_update(self.folder / "x")
 
+    def test_the_flatpak_is_told_apart_from_other_copies(self):
+        with mock.patch.dict(os.environ, {"FLATPAK_ID": "dev.wolklaw.Androidbox"}):
+            self.assertTrue(system.flatpak())
+        # Run from source inside some other app's Flatpak, such as an editor, is not our Flatpak
+        with mock.patch.dict(os.environ, {"FLATPAK_ID": "com.visualstudio.code"}):
+            self.assertFalse(system.flatpak())
+
     @unittest.skipIf(sys.platform == "win32", "read-only folders are checked with statvfs, which Windows lacks")
     def test_a_copy_install_sh_put_in_the_users_folder_can_update(self):
         prefix = self.folder / "androidbox-app"

@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from . import camfeed, installer, native, paths, system
+from .i18n import N_, _, ngettext, pgettext
 
 CONSOLE_PORTS = [5580, 5582, 5584, 5578, 5576, 5574, 5572, 5570, 5568, 5566, 5564, 5562, 5560, 5558, 5556, 5554]
 GRPC_BASE = 8554
@@ -19,7 +20,7 @@ FRAME_RATES = (60, 90, 120, 144, 240)
 DISK_SIZES = (16, 32, 64, 128)
 CPU_LIMITS = (10, 25, 40, 50, 60, 75, 90)
 # What the emulator's -gpu option takes. Hardware is the fast one, the others are there for GPUs that crash it
-GPU_MODES = {"host": "Graphics card", "auto": "Automatic", "swangle": "Software (slow)"}
+GPU_MODES = {"host": N_("Graphics card"), "auto": N_("Automatic"), "swangle": N_("Software (slow)")}
 DEFAULT_GPU = "host"
 BACKUP_SKIPS = {"snapshots", "hardware-qemu.ini.lock", "multiinstance.lock", "hardware-qemu.ini",
                 "emu-launch-params.txt"}
@@ -37,6 +38,15 @@ RESOLUTIONS = {
     "OUYA": (1920, 1080, 320),
     "GameStick": (1280, 720, 213),
 }
+
+
+def preset_label(preset):
+    """A display preset's name in the interface language. The English name stays the key that is saved and typed"""
+    return {"Phone": _("Phone"), "Phone (light)": _("Phone (light)"), "Phone (tall)": _("Phone (tall)"),
+            "Tablet": _("Tablet"), "Tablet (light)": _("Tablet (light)"), "Tablet (QHD)": _("Tablet (QHD)"),
+            "Custom": pgettext("display", "Custom")}.get(preset, preset)
+
+
 # What to emulate: the label, then the emulator's -netspeed and -netdelay names
 
 def webcams():
@@ -221,9 +231,9 @@ def test_proxy(text):
     from . import socks_relay
     proxy = effective_proxy(text)
     if not text.strip():
-        return False, "Type a proxy first"
+        return False, _("Type a proxy first")
     if not proxy:
-        return False, "That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port"
+        return False, _("That doesn't look like a proxy. Try host:port or socks5://user:pass@host:port")
     return socks_relay.check(*proxy)
 
 
@@ -234,13 +244,14 @@ def hardware_warnings(instance, everyone, host_megabytes, free_gb, reserved=4096
     others = [other for other in everyone if other.id != instance.id]
     total = instance.ram + sum(other.ram for other in others)
     if others and total > host_megabytes - reserved:
-        notes.append(f"All your instances together are set to {total / 1024:.0f} GB of memory and this PC has "
-                     f"{host_megabytes / 1024:.0f} GB. Running them at the same time can slow Windows down or "
-                     "make Android close. Lower some of them, or run fewer at once.")
+        notes.append(_("All your instances together are set to {total:.0f} GB of memory and this PC has "
+                       "{host:.0f} GB. Running them at the same time can slow Windows down or "
+                       "make Android close. Lower some of them, or run fewer at once.").format(
+                           total=total / 1024, host=host_megabytes / 1024))
     if free_gb < 10:
-        notes.append(f"Only {free_gb:.0f} GB is free on the drive that holds this instance. Android needs room "
-                     "to grow, and it stops when the drive fills up. Free some space, or move the instance to "
-                     "another drive.")
+        notes.append(_("Only {free:.0f} GB is free on the drive that holds this instance. Android needs room "
+                       "to grow, and it stops when the drive fills up. Free some space, or move the instance to "
+                       "another drive.").format(free=free_gb))
     return notes
 
 
@@ -260,11 +271,11 @@ def proxy_label(text):
 
 
 NETWORK_PROFILES = {
-    "": ("Your connection", "full", "none"),
-    "lte": ("4G", "lte", "none"),
-    "umts": ("3G", "umts", "umts"),
-    "edge": ("Slow (EDGE)", "edge", "edge"),
-    "gprs": ("Very slow (GPRS)", "gprs", "gprs"),
+    "": (N_("Your connection"), "full", "none"),
+    "lte": (N_("4G"), "lte", "none"),
+    "umts": (N_("3G"), "umts", "umts"),
+    "edge": (N_("Slow (EDGE)"), "edge", "edge"),
+    "gprs": (N_("Very slow (GPRS)"), "gprs", "gprs"),
 }
 SIZE_LIMITS = {"width": (320, 3840), "height": (320, 3840), "density": (120, 640)}
 LEGACY_SDCARD = "1024M"
@@ -474,7 +485,9 @@ def free_slot(instances):
     used = {instance.slot for instance in instances}
     slot = next((slot for slot in range(len(CONSOLE_PORTS)) if slot not in used), None)
     if slot is None:
-        raise RuntimeError(f"Androidbox supports up to {len(CONSOLE_PORTS)} instances")
+        raise RuntimeError(ngettext("Androidbox supports up to {count} instance",
+                                    "Androidbox supports up to {count} instances",
+                                    len(CONSOLE_PORTS)).format(count=len(CONSOLE_PORTS)))
     return slot
 
 
@@ -510,30 +523,31 @@ def creation_settings(wanted):
     Raises ValueError with a line worth showing when something is off"""
     name = " ".join(str(wanted.get("name", "")).split())
     if not name or len(name) > NAME_LIMIT:
-        raise ValueError(f"Give the instance a name of 1 to {NAME_LIMIT} characters")
+        raise ValueError(_("Give the instance a name of 1 to {limit} characters").format(limit=NAME_LIMIT))
     display = next((key for key in RESOLUTIONS if key.lower() == str(wanted.get("display") or "Phone").lower()), None)
     if not display:
-        raise ValueError(f"The display is one of: {', '.join(RESOLUTIONS)}")
+        raise ValueError(_("The display is one of: {options}").format(options=", ".join(RESOLUTIONS)))
     android = str(wanted.get("android") or "16")
     if android not in NEW_VERSIONS:
-        raise ValueError(f"The Android version is one of: {', '.join(NEW_VERSIONS)}")
+        raise ValueError(_("The Android version is one of: {options}").format(options=", ".join(NEW_VERSIONS)))
     settings = {"name": name, "display": display, "api": NEW_VERSIONS[android]}
     disk = wanted.get("disk")
     if disk is not None:
         if int(disk) not in DISK_SIZES:
-            raise ValueError(f"The storage size is one of: {', '.join(map(str, DISK_SIZES))} (GB)")
+            raise ValueError(_("The storage size is one of: {options} (GB)").format(
+                options=", ".join(map(str, DISK_SIZES))))
         settings["disk"] = int(disk)
     if wanted.get("cores") is not None:
         if not 1 <= int(wanted["cores"]) <= 64:
-            raise ValueError("Give between 1 and 64 cores")
+            raise ValueError(_("Give between 1 and 64 cores"))
         settings["cores"] = int(wanted["cores"])
     if wanted.get("ram") is not None:
         if not 1024 <= int(wanted["ram"]) <= 65536:
-            raise ValueError("Give between 1024 and 65536 MB of memory")
+            raise ValueError(_("Give between 1024 and 65536 MB of memory"))
         settings["ram"] = int(wanted["ram"])
     if wanted.get("gpu") is not None:
         if wanted["gpu"] not in GPU_MODES:
-            raise ValueError(f"Graphics is one of: {', '.join(GPU_MODES)}")
+            raise ValueError(_("Graphics is one of: {options}").format(options=", ".join(GPU_MODES)))
         settings["gpu"] = wanted["gpu"]
     group = " ".join(str(wanted.get("group") or "").split())
     if group:
@@ -606,7 +620,7 @@ def restore(file, slot, progress):
         try:
             saved = json.loads(archive.read("instance.json"))
         except KeyError:
-            raise RuntimeError("This file isn't an Androidbox backup") from None
+            raise RuntimeError(_("This file isn't an Androidbox backup")) from None
         # The backup's original storage location may not exist on this PC, so restore to the default
         # folder; the instance can be moved to a custom one again afterwards
         instance = from_dict(saved, id=new_id(), slot=slot, storage_path="")
@@ -619,7 +633,7 @@ def restore(file, slot, progress):
             for member in members:
                 target = (root / member.filename[4:]).resolve()
                 if not target.is_relative_to(root):
-                    raise RuntimeError("This backup contains unsafe file paths")
+                    raise RuntimeError(_("This backup contains unsafe file paths"))
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(member) as source, open(target, "wb") as output:
                     while chunk := source.read(CHUNK):

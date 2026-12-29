@@ -9,6 +9,7 @@ from PySide6.QtCore import QObject, QStandardPaths, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QPixmap
 
 from .. import emulator, helper, installer, instances, macros, mirror, native, paths, profiles, system
+from ..i18n import _, ngettext
 from . import tasks
 from .tasks import background, on_main_thread
 
@@ -35,9 +36,9 @@ def file_stamp(name):
 
 def volume_text(state):
     if not state or state["level"] is None:
-        return "Volume unknown"
+        return _("Volume unknown")
     level = f"{state['level']}/{state['max']}" if state["max"] else str(state["level"])
-    return f"Volume {level}, muted" if state["muted"] else f"Volume {level}"
+    return _("Volume {level}, muted").format(level=level) if state["muted"] else _("Volume {level}").format(level=level)
 
 
 def plural(count, word):
@@ -183,11 +184,13 @@ class Controller(QObject):
             self.save()
         self.measure(sample)
         if phase == "stuck":
-            self.notify.emit(f"{self.instance.name}: Quick Boot stalled, doing a full restart", "text")
+            self.notify.emit(_("{name}: Quick Boot stalled, doing a full restart").format(name=self.instance.name),
+                             "text")
             self.stop(then=lambda: self.start(fresh=True))
             return
         if phase == "hung":
-            self.notify.emit(f"{self.instance.name}: Android didn't finish starting, so it was stopped", "bad")
+            self.notify.emit(_("{name}: Android didn't finish starting, so it was stopped").format(
+                name=self.instance.name), "bad")
             self.stop(then=self.give_up_boot)
             return
         ready = phase == "on" and self.phase != "on"
@@ -244,7 +247,8 @@ class Controller(QObject):
             return
         self.relaunched = now
         package = self.instance.keep_running
-        self.notify.emit(f"{self.instance.name}: {package} had stopped, opening it again", "text")
+        self.notify.emit(_("{name}: {package} had stopped, opening it again").format(
+            name=self.instance.name, package=package), "text")
         background(lambda: self.emulator.launch(package))
 
     def phone_stream_ended(self):
@@ -526,10 +530,14 @@ class Controller(QObject):
             self.pending.extend(files)
             if self.state in ("off", "crashed"):
                 self.start()
-            self.notify.emit(f"{plural(len(self.pending), 'file')} will be added once Android is ready", "text")
+            self.notify.emit(ngettext("{count} file will be added once Android is ready",
+                                      "{count} files will be added once Android is ready",
+                                      len(self.pending)).format(count=len(self.pending)), "text")
             return
         first = Path(files[0]).name
-        self.notify.emit(f"Adding {first}…" if len(files) == 1 else f"Adding {len(files)} files…", "text")
+        self.notify.emit(_("Adding {name}…").format(name=first) if len(files) == 1
+                         else ngettext("Adding {count} file…", "Adding {count} files…",
+                                       len(files)).format(count=len(files)), "text")
 
         def work():
             results = []
@@ -537,11 +545,17 @@ class Controller(QObject):
                 name = Path(file).name
                 prefix = f"({index}/{len(files)}) " if len(files) > 1 else ""
                 if emulator.is_app_package(file):
-                    self.notify.emit(f"{prefix}Installing {name}…", "text")
+                    self.notify.emit(
+                        _("{prefix}Installing {name}…").format(prefix=prefix, name=name) if prefix
+                        else _("Installing {name}…").format(name=name), "text")
                     ok, reason = self.emulator.install(file)
                 else:
                     def report(done, total, name=name, prefix=prefix):
-                        self.notify.emit(f"{prefix}Copying {name} · {done * 100 // total}%", "text")
+                        percent = done * 100 // total
+                        self.notify.emit(
+                            _("{prefix}Copying {name} · {percent}%").format(
+                                prefix=prefix, name=name, percent=percent) if prefix
+                            else _("Copying {name} · {percent}%").format(name=name, percent=percent), "text")
 
                     ok, reason = self.emulator.push(file, report)
                 results.append((Path(file).name, emulator.is_app_package(file), ok, reason))
@@ -556,14 +570,18 @@ class Controller(QObject):
         if apps:
             self.apps = None
         for name, reason in failed:
-            self.notify.emit(f"Couldn't add {name}: {reason}", "bad")
-        done = []
-        if apps:
-            done.append(f"installed {plural(apps, 'app')}")
-        if files:
-            done.append(f"copied {plural(files, 'file')} to Downloads")
-        if done:
-            self.notify.emit(" and ".join(done).capitalize(), "good")
+            self.notify.emit(_("Couldn't add {name}: {reason}").format(name=name, reason=reason), "bad")
+        if apps and files:
+            app_part = ngettext("{count} app", "{count} apps", apps).format(count=apps)
+            file_part = ngettext("{count} file", "{count} files", files).format(count=files)
+            self.notify.emit(_("Installed {apps} and copied {files} to Downloads").format(
+                apps=app_part, files=file_part), "good")
+        elif apps:
+            self.notify.emit(ngettext("Installed {count} app", "Installed {count} apps", apps).format(count=apps),
+                             "good")
+        elif files:
+            self.notify.emit(ngettext("Copied {count} file to Downloads", "Copied {count} files to Downloads",
+                                      files).format(count=files), "good")
 
     def key(self, name):
         if self.bridge:
@@ -586,7 +604,8 @@ class Controller(QObject):
         if self.bridge:
             bridge = self.bridge
             background(lambda: bridge.locate(latitude, longitude),
-                       lambda _: self.notify.emit(f"Location set to {latitude:.4f}, {longitude:.4f}", "good"))
+                       lambda _result: self.notify.emit(_("Location set to {latitude:.4f}, {longitude:.4f}").format(
+                           latitude=latitude, longitude=longitude), "good"))
 
     def screenshot(self):
         if not self.bridge:
@@ -598,8 +617,10 @@ class Controller(QObject):
             file.write_bytes(bridge.screenshot())
             return file
 
-        background(work, lambda file: self.notify.emit(f"Screenshot saved to {saved_in(file)}", "good"),
-                   lambda error: self.notify.emit(f"Couldn't save the screenshot: {error}", "bad"))
+        background(work, lambda file: self.notify.emit(_("Screenshot saved to {path}").format(path=saved_in(file)),
+                                                       "good"),
+                   lambda error: self.notify.emit(_("Couldn't save the screenshot: {error}").format(error=error),
+                                                  "bad"))
 
     def toggle_video(self):
         if self.recording_video:
@@ -621,12 +642,12 @@ class Controller(QObject):
             if ok:
                 self.video_timer.start(RECORDING_LIMIT * 1000)
                 if self.video_part == 1:
-                    self.notify.emit("Recording the screen. Click record again to stop", "text")
+                    self.notify.emit(_("Recording the screen. Click record again to stop"), "text")
             else:
                 self.video = None
                 self.video_part = 0
                 self.changed.emit()
-                self.notify.emit("Couldn't start recording", "bad")
+                self.notify.emit(_("Couldn't start recording"), "bad")
 
         background(self.emulator.start_recording, started, lambda _: started(False))
 
@@ -644,11 +665,13 @@ class Controller(QObject):
 
         def saved(ok):
             if not ok:
-                self.notify.emit("The recording couldn't be saved", "bad")
+                self.notify.emit(_("The recording couldn't be saved"), "bad")
             elif parts > 1:
-                self.notify.emit(f"Recording saved to {saved_in(file.parent)} in {parts} parts", "good")
+                self.notify.emit(ngettext("Recording saved to {path} in {parts} part",
+                                          "Recording saved to {path} in {parts} parts",
+                                          parts).format(path=saved_in(file.parent), parts=parts), "good")
             else:
-                self.notify.emit(f"Recording saved to {saved_in(file)}", "good")
+                self.notify.emit(_("Recording saved to {path}").format(path=saved_in(file)), "good")
             if then:
                 then()
 
@@ -680,7 +703,7 @@ class Controller(QObject):
         if macro:
             self.toggle_macro_playback(macro)
         else:
-            self.notify.emit(f"The macro {name} isn't in this profile", "bad")
+            self.notify.emit(_("The macro {name} isn't in this profile").format(name=name), "bad")
 
     def toggle_macro_playback(self, macro):
         if self.playing == macro["name"]:
@@ -701,35 +724,37 @@ class Controller(QObject):
         if self.bridge.recording is None:
             self.stop_macro()
             self.bridge.recording = []
-            self.notify.emit("Recording a macro. Use Android, then click the macro button again", "text")
+            self.notify.emit(_("Recording a macro. Use Android, then click the macro button again"), "text")
         else:
             recording, self.bridge.recording = self.bridge.recording, None
             macro = macros.save(macros.next_name(), recording, (self.instance.width, self.instance.height))
             if macro:
-                self.notify.emit(f"Saved {macro['name']} ({macro['duration']:.1f}s)", "good")
+                self.notify.emit(_("Saved {name} ({duration:.1f}s)").format(
+                    name=macro["name"], duration=macro["duration"]), "good")
             else:
-                self.notify.emit("Nothing was recorded", "text")
+                self.notify.emit(_("Nothing was recorded"), "text")
             self.macros_changed.emit()
         self.changed.emit()
 
     def macro_problem(self, macro):
         # Why this instance can't play the macro right now, in a few words, or None when it can
         if not self.bridge:
-            return "off" if self.state in ("off", "crashed") else "still starting"
+            return _("off") if self.state in ("off", "crashed") else _("still starting")
         display = macro.get("display")
         if display and list(display) != [self.instance.width, self.instance.height]:
-            return f"recorded on {display[0]}×{display[1]}"
+            return _("recorded on {width}×{height}").format(width=display[0], height=display[1])
         return None
 
     def play_macro(self, macro, loops=None):
         loops = macro.get("loops", 1) if loops is None else loops
         if not self.bridge:
-            self.notify.emit("Start Android to play macros", "text")
+            self.notify.emit(_("Start Android to play macros"), "text")
             return
         display = macro.get("display")
         if display and list(display) != [self.instance.width, self.instance.height]:
-            self.notify.emit(f"{macro['name']} was recorded on a {display[0]}×{display[1]} display, so it only "
-                             "plays on an instance with the same one", "bad")
+            self.notify.emit(_("{name} was recorded on a {width}×{height} display, so it only "
+                               "plays on an instance with the same one").format(
+                                   name=macro["name"], width=display[0], height=display[1]), "bad")
             return
         self.stop_macro()
         self.playing = macro["name"]
@@ -777,7 +802,7 @@ class Controller(QObject):
 
     def pc_volume_changed(self, level):
         self.save()
-        self.notify.emit(f"PC volume {level}/{mirror.VOLUME_STEPS}", "text")
+        self.notify.emit(_("PC volume {level}/{max}").format(level=level, max=mirror.VOLUME_STEPS), "text")
 
     def change_volume(self, key):
         if self.bridge:
@@ -791,7 +816,7 @@ class Controller(QObject):
         self.save()
         if self.on and not self.instance.real:
             background(lambda: self.emulator.set_cpu_limit(percent),
-                       lambda ok: ok or self.notify.emit("This PC can't limit the processor here", "bad"))
+                       lambda ok: ok or self.notify.emit(_("This PC can't limit the processor here"), "bad"))
 
     def set_network(self, profile):
         self.instance.network = profile

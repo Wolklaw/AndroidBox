@@ -5,10 +5,12 @@ import base64
 import operator
 import sys
 
+from .i18n import N_
+
 GRID = 16
 STILL_GRID = 24
 WHOLE_SCREEN = (0.0, 0.0, 1.0, 1.0)
-TOLERANCES = ((0.04, "Strict"), (0.08, "Normal"), (0.16, "Loose"))
+TOLERANCES = ((0.04, N_("Strict")), (0.08, N_("Normal")), (0.16, N_("Loose")))
 
 
 def depth_of(frame, width, height):

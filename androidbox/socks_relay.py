@@ -11,15 +11,21 @@ import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from .i18n import N_, _
+
 CONNECT_TIMEOUT = 20
 HEAD_LIMIT = 1 << 16
-SOCKS_REPLIES = {1: "general failure", 2: "not allowed by the proxy's rules", 3: "network unreachable",
-                 4: "host unreachable", 5: "connection refused", 6: "timed out", 7: "command not supported",
-                 8: "address type not supported"}
+SOCKS_REPLIES = {1: N_("general failure"), 2: N_("not allowed by the proxy's rules"), 3: N_("network unreachable"),
+                 4: N_("host unreachable"), 5: N_("connection refused"), 6: N_("timed out"),
+                 7: N_("command not supported"), 8: N_("address type not supported")}
 
 
 class ProxyError(OSError):
     """The proxy answered, but not in a way that gets traffic through"""
+
+    def __init__(self, message, key="proxy"):
+        super().__init__(message)
+        self.key = key
 
 
 def recv_exact(sock, count):
@@ -27,7 +33,7 @@ def recv_exact(sock, count):
     while len(data) < count:
         chunk = sock.recv(count - len(data))
         if not chunk:
-            raise ProxyError("the proxy closed the connection")
+            raise ProxyError(_("the proxy closed the connection"))
         data += chunk
     return data
 
@@ -38,23 +44,24 @@ def socks5_handshake(sock, target_host, target_port, user="", password=""):
     sock.sendall(b"\x05" + bytes([len(methods)]) + methods)
     version, method = recv_exact(sock, 2)
     if version != 5:
-        raise ProxyError("that isn't a SOCKS5 proxy (it didn't answer like one)")
+        raise ProxyError(_("that isn't a SOCKS5 proxy (it didn't answer like one)"))
     if method == 0xFF:
-        raise ProxyError("the proxy refused every login method")
+        raise ProxyError(_("the proxy refused every login method"))
     if method == 2:
         name, secret = user.encode(), password.encode()
         if len(name) > 255 or len(secret) > 255:
-            raise ProxyError("the proxy login is too long")
+            raise ProxyError(_("the proxy login is too long"))
         sock.sendall(b"\x01" + bytes([len(name)]) + name + bytes([len(secret)]) + secret)
         if recv_exact(sock, 2)[1] != 0:
-            raise ProxyError("the proxy rejected the username or password")
+            raise ProxyError(_("the proxy rejected the username or password"))
     elif method != 0:
-        raise ProxyError("the proxy wants a login method Androidbox doesn't support")
+        raise ProxyError(_("the proxy wants a login method Androidbox doesn't support"))
     sock.sendall(b"\x05\x01\x00" + address(target_host) + struct.pack(">H", target_port))
     head = recv_exact(sock, 4)
     if head[1] != 0:
-        raise ProxyError(f"the proxy couldn't reach {target_host}:{target_port} ({SOCKS_REPLIES.get(head[1], 'error')}, "
-                         f"code {head[1]})")
+        reason = _(SOCKS_REPLIES[head[1]]) if head[1] in SOCKS_REPLIES else _("error")
+        raise ProxyError(_("the proxy couldn't reach {host}:{port} ({reason}, code {code})").format(
+            host=target_host, port=target_port, reason=reason, code=head[1]), key="target")
     skip = {1: 4, 4: 16}.get(head[3])
     if skip is None:
         skip = recv_exact(sock, 1)[0]
@@ -86,12 +93,13 @@ def http_connect(sock, target_host, target_port, user="", password=""):
     if status == "200":
         return
     if status == "407":
-        raise ProxyError("the proxy rejected the username or password")
+        raise ProxyError(_("the proxy rejected the username or password"))
     if reply[:1] == "\x05":
-        raise ProxyError("that is a SOCKS5 proxy: enter it as socks5://user:pass@host:port")
+        raise ProxyError(_("that is a SOCKS5 proxy: enter it as socks5://user:pass@host:port"))
     if not reply:
-        raise ProxyError("the proxy closed the connection")
-    raise ProxyError(f"the proxy answered with an error ({status or 'not an HTTP reply'})")
+        raise ProxyError(_("the proxy closed the connection"))
+    raise ProxyError(_("the proxy answered with an error ({status})").format(
+        status=status or _("not an HTTP reply")))
 
 
 def speaks_socks5(host, port, timeout=5):
@@ -118,11 +126,11 @@ class Step:
 def describe(error, host, port, timeout):
     """One plain sentence for why a connection to host:port failed"""
     if isinstance(error, socket.gaierror):
-        return f"{host} can't be looked up ({error.strerror or error})"
+        return _("{host} can't be looked up ({error})").format(host=host, error=error.strerror or error)
     if isinstance(error, TimeoutError):
-        return f"no answer from {host}:{port} after {timeout} seconds"
+        return _("no answer from {host}:{port} after {timeout} seconds").format(host=host, port=port, timeout=timeout)
     if isinstance(error, ConnectionRefusedError):
-        return f"{host}:{port} refused the connection, so nothing is listening there"
+        return _("{host}:{port} refused the connection, so nothing is listening there").format(host=host, port=port)
     return str(error)
 
 
@@ -160,7 +168,7 @@ def probe(kind, host, port, user="", password="", target=("example.com", 443), t
             else:
                 http_connect(sock, *target, user, password)
         except OSError as problem:
-            key = "target" if "couldn't reach" in str(problem) else "proxy"
+            key = getattr(problem, "key", None) or ("target" if "couldn't reach" in str(problem) else "proxy")
             detail = describe(problem, host, port, timeout) if isinstance(problem, TimeoutError) else str(problem)
             steps.append(Step(key, False, name, detail))
         else:
@@ -173,9 +181,9 @@ def check(kind, host, port, user="", password="", timeout=10):
     steps = probe(kind, host, port, user, password, timeout=timeout)
     failed = next((step for step in steps if not step.ok), None)
     if not failed:
-        return True, f"The proxy works ({'SOCKS5' if kind == 'socks' else 'HTTP'})"
+        return True, _("The proxy works ({kind})").format(kind="SOCKS5" if kind == "socks" else "HTTP")
     if failed.key in ("lookup", "connect"):
-        return False, f"Couldn't use the proxy: {failed.detail}"
+        return False, _("Couldn't use the proxy: {detail}").format(detail=failed.detail)
     return False, failed.detail[:1].upper() + failed.detail[1:]
 
 

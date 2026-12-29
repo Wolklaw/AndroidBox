@@ -9,6 +9,7 @@ import threading
 import time
 
 from . import native, paths
+from .i18n import _
 
 PACKAGE = "dev.wolklaw.androidbox.helper"
 IME = f"{PACKAGE}/.TypeService"
@@ -104,7 +105,7 @@ def type_text(adb, text, wait=time.sleep):
         return False, keyboard_refused(output)
     try:
         if not all(send(adb, piece, wait) for piece in chunks(text)):
-            return False, "Nothing typed: click a text field on the phone first"
+            return False, _("Nothing typed: click a text field on the phone first")
         return True, ""
     finally:
         restore_keyboard(adb, before, was_enabled)
@@ -120,16 +121,16 @@ def restore_keyboard(adb, before, was_enabled):
 
 
 def keyboard_refused(output):
-    detail = output.strip().splitlines()[-1] if output.strip() else "no reason given"
-    return ("Android wouldn't switch to the helper's keyboard (" + detail + "). Some phones only allow it "
-            "with USB debugging (Security settings) turned on in Developer options")
+    detail = output.strip().splitlines()[-1] if output.strip() else _("no reason given")
+    return _("Android wouldn't switch to the helper's keyboard ({detail}). Some phones only allow it "
+             "with USB debugging (Security settings) turned on in Developer options").format(detail=detail)
 
 
 def grant_listener(adb):
     code, output = adb("shell", "cmd", "notification", "allow_listener", LISTENER, timeout=15)
     if refused(code, output):
-        return False, ("Android wouldn't let the helper read notifications. On the phone, open Settings, "
-                       "Notifications, Notification access and allow Androidbox helper")
+        return False, _("Android wouldn't let the helper read notifications. On the phone, open Settings, "
+                        "Notifications, Notification access and allow Androidbox helper")
     return True, ""
 
 

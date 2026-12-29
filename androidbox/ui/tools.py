@@ -1,6 +1,7 @@
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
+from ..i18n import N_, _
 from .controller import volume_text
 from .theme import COLORS, ICONS
 from .widgets import ToolButton, styled
@@ -9,15 +10,16 @@ ALWAYS_ON = {"fullscreen", "popout", "game", "more", "inspector"}
 # The rest of the tools, in the More menu: label, host method, the state it shows (if it is a switch), and
 # whether it needs a running Android
 MORE = [
-    ("Volume up", "volume_up", None, True), ("Volume down", "volume_down", None, True), None,
-    ("Install apps…", "choose_apps", None, False), ("Add files to Downloads…", "choose_files", None, False),
-    ("Save files from Android to your PC…", "pull_files", None, True), None,
-    ("Set location…", "choose_location", None, True), ("Shake", "shake", None, True), None,
-    ("Eco mode: lower FPS and CPU use", "toggle_eco", "eco", False),
-    ("Sync input to every running instance", "toggle_sync", "sync", False),
-    ("Mute this instance: media and notifications", "toggle_mute", "mute", True),
-    ("Keep Androidbox on top of other windows", "toggle_pin", "pin", False), None,
-    ("Search everything…    Ctrl+K", "open_palette", None, False),
+    (N_("Volume up"), "volume_up", None, True), (N_("Volume down"), "volume_down", None, True), None,
+    (N_("Install apps…"), "choose_apps", None, False),
+    (N_("Add files to Downloads…"), "choose_files", None, False),
+    (N_("Save files from Android to your PC…"), "pull_files", None, True), None,
+    (N_("Set location…"), "choose_location", None, True), (N_("Shake"), "shake", None, True), None,
+    (N_("Eco mode: lower FPS and CPU use"), "toggle_eco", "eco", False),
+    (N_("Sync input to every running instance"), "toggle_sync", "sync", False),
+    (N_("Mute this instance: media and notifications"), "toggle_mute", "mute", True),
+    (N_("Keep Androidbox on top of other windows"), "toggle_pin", "pin", False), None,
+    (N_("Search everything…    Ctrl+K"), "open_palette", None, False),
 ]
 
 
@@ -33,19 +35,19 @@ class ToolRail(QWidget):
         self.states = {}
         self.volume = None
         groups = [
-            [("back", "Back", lambda: host.send_key("GoBack")),
-             ("home", "Home", lambda: host.send_key("GoHome")),
-             ("recents", "Recent apps", lambda: host.send_key("AppSwitch"))],
-            [("rotate", "Rotate  (Ctrl+Shift+O)", host.rotate),
-             ("fullscreen", "Full screen  (F11)", host.toggle_fullscreen),
-             ("popout", "Open in its own window  (Ctrl+Shift+W)", host.toggle_popout, True)],
-            [("game", "Game controls on/off  (Ctrl+Shift+K)", host.toggle_game_controls, True),
-             ("keyboard", "Edit game controls  (Ctrl+Shift+E)", host.edit_controls, True),
-             ("macro", "Record a macro  (Ctrl+Shift+M)", host.toggle_macro, True)],
-            [("camera", "Screenshot  (Ctrl+Shift+S)", host.screenshot),
-             ("record", "Record the screen  (Ctrl+Shift+R)", host.toggle_video, True)],
-            [("info", "Inspector: saved states, automation, network  (Ctrl+I)", host.toggle_inspector, True),
-             ("more", "More tools", self.show_more)],
+            [("back", _("Back"), lambda: host.send_key("GoBack")),
+             ("home", _("Home"), lambda: host.send_key("GoHome")),
+             ("recents", _("Recent apps"), lambda: host.send_key("AppSwitch"))],
+            [("rotate", _("Rotate  (Ctrl+Shift+O)"), host.rotate),
+             ("fullscreen", _("Full screen  (F11)"), host.toggle_fullscreen),
+             ("popout", _("Open in its own window  (Ctrl+Shift+W)"), host.toggle_popout, True)],
+            [("game", _("Game controls on/off  (Ctrl+Shift+K)"), host.toggle_game_controls, True),
+             ("keyboard", _("Edit game controls  (Ctrl+Shift+E)"), host.edit_controls, True),
+             ("macro", _("Record a macro  (Ctrl+Shift+M)"), host.toggle_macro, True)],
+            [("camera", _("Screenshot  (Ctrl+Shift+S)"), host.screenshot),
+             ("record", _("Record the screen  (Ctrl+Shift+R)"), host.toggle_video, True)],
+            [("info", _("Inspector: saved states, automation, network  (Ctrl+I)"), host.toggle_inspector, True),
+             ("more", _("More tools"), self.show_more)],
         ]
         column = QWidget()
         layout = QHBoxLayout(column) if horizontal else QVBoxLayout(column)
@@ -114,8 +116,8 @@ class ToolRail(QWidget):
             if name in self.buttons:
                 self.buttons[name].setChecked(checked)
         self.buttons["record"].setText(ICONS["stop"] if self.states["record"] else ICONS["record"])
-        self.buttons["popout"].setToolTip("Put back in the main window  (Ctrl+Shift+W)" if self.host.popped
-                                          else "Open in its own window  (Ctrl+Shift+W)")
+        self.buttons["popout"].setToolTip(_("Put back in the main window  (Ctrl+Shift+W)") if self.host.popped
+                                          else _("Open in its own window  (Ctrl+Shift+W)"))
 
     def more_menu(self):
         menu = QMenu(self)
@@ -126,7 +128,7 @@ class ToolRail(QWidget):
                 menu.addSeparator()
                 continue
             text, method, state, needs_live = item
-            action = menu.addAction(text, getattr(self.host, method))
+            action = menu.addAction(_(text), getattr(self.host, method))
             action.setEnabled(self.live or not needs_live)
             if state:
                 action.setCheckable(True)

@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from . import camfeed, helper, installer, instances, native, paths, socks_relay
+from .i18n import _
 
 AD_BLOCKING_DNS = "dns.adguard-dns.com"
 # Tools like Android Studio and Godot restart the shared adb server on 5037 whenever they like, which drops
@@ -399,7 +400,7 @@ class Emulator:
                 bundle.extractall(folder)
             apks = sorted(str(apk) for apk in Path(folder).rglob("*.apk"))
             if not apks:
-                return False, "No APK files inside this package"
+                return False, _("No APK files inside this package")
             code, output = self.adb("install-multiple", "-r", *apks, timeout=900)
             if code != 0 or "Success" not in output:
                 return False, last_line(output)
@@ -408,7 +409,8 @@ class Emulator:
                 self.adb("shell", f"mkdir -p /sdcard/Android/obb/{obb.parent.name}")
                 code, output = self.adb("push", str(obb), target, timeout=1800)
                 if code != 0:
-                    return False, f"The app installed, but its game data didn't copy: {last_line(output)}"
+                    return False, _("The app installed, but its game data didn't copy: {error}").format(
+                        error=last_line(output))
         return True, ""
 
     def remote_size(self, target):
@@ -426,7 +428,7 @@ class Emulator:
         while process.poll() is None:
             if time.monotonic() > deadline:
                 process.kill()
-                return False, "The copy took too long and was stopped"
+                return False, _("The copy took too long and was stopped")
             if progress and size:
                 done = self.remote_size(target)
                 if done is not None:
@@ -437,7 +439,7 @@ class Emulator:
             return False, last_line(output)
         # adb can report success for a copy that stopped short, so the size on the device has to match
         if size and self.remote_size(target) != size:
-            return False, "The file arrived incomplete"
+            return False, _("The file arrived incomplete")
         return True, ""
 
     def push(self, file, progress=None, attempts=3):

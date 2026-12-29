@@ -5,18 +5,20 @@ import threading
 import time
 
 from . import profiles, vision
+from .i18n import N_, _, ngettext
 from .proto import emulator_controller_pb2 as pb
 
 SPEEDS = (0.5, 1.0, 2.0, 4.0)
-LOOPS = ((1, "Once"), (2, "2 times"), (5, "5 times"), (10, "10 times"), (25, "25 times"), (50, "50 times"),
-         (100, "100 times"), (0, "Until I stop it"))
+LOOPS = ((1, N_("Once")), (2, N_("2 times")), (5, N_("5 times")), (10, N_("10 times")), (25, N_("25 times")),
+         (50, N_("50 times")), (100, N_("100 times")), (0, N_("Until I stop it")))
 GAPS = (0.0, 0.3, 1.0, 2.0, 5.0, 10.0, 30.0, 60.0)
 TAP_SECONDS = 0.35
 TAP_TRAVEL = 40
 POLL = 0.3
 LOOK_WIDTH = 160
 STILL_LIMIT = 0.012
-TIMEOUTS = ((10, "10 seconds"), (30, "30 seconds"), (60, "1 minute"), (300, "5 minutes"), (0, "No limit"))
+TIMEOUTS = ((10, N_("10 seconds")), (30, N_("30 seconds")), (60, N_("1 minute")), (300, N_("5 minutes")),
+            (0, N_("No limit")))
 HOLDS = (0.5, 1.0, 2.0, 3.0)
 REPEATS = (5, 10, 25, 50, 100)
 AREA_KINDS = ("area", "if", "until")
@@ -83,7 +85,7 @@ def update(current, **changes):
     if "name" in changes:
         changes["name"] = re.sub(r'[\\/:*?"<>|]', "", changes["name"]).strip() or current
         if changes["name"] != current and file(changes["name"]).exists():
-            raise ValueError(f"A macro called {changes['name']} already exists")
+            raise ValueError(_("A macro called {name} already exists").format(name=changes["name"]))
     macro.update(changes)
     write(macro)
     if macro["name"] != current:
@@ -152,36 +154,41 @@ def actions(macro):
 def describe_step(step):
     kind = step.get("wait")
     if kind == "if":
-        return "If the marked area looks the same, do the steps up to End if"
+        return _("If the marked area looks the same, do the steps up to End if")
     if kind == "end":
-        return "End if"
+        return _("End if")
     if kind == "repeat":
-        return "Repeat the steps up to Until"
+        return _("Repeat the steps up to Until")
     if kind == "until":
-        return f"Until the marked area looks the same (at most {step.get('max', 50)} times)"
-    limit = f"up to {step['timeout']:g} s" if step.get("timeout") else "no time limit"
+        return ngettext("Until the marked area looks the same (at most {count} time)",
+                        "Until the marked area looks the same (at most {count} times)",
+                        step.get("max", 50)).format(count=step.get("max", 50))
+    limit = (_("up to {seconds:g} s").format(seconds=step["timeout"])
+             if step.get("timeout") else _("no time limit"))
     if kind == "find":
-        return f"Tap the marked picture when it shows up ({limit})"
+        return _("Tap the marked picture when it shows up ({limit})").format(limit=limit)
     if kind == "still":
-        return f"Wait until the screen stops changing for {step.get('hold', 1.0):g} s ({limit})"
-    return f"Wait until the marked area looks the same ({limit})"
+        return _("Wait until the screen stops changing for {hold:g} s ({limit})").format(
+            hold=step.get("hold", 1.0), limit=limit)
+    return _("Wait until the marked area looks the same ({limit})").format(limit=limit)
 
 
 def describe(action):
     if "step" in action:
         return describe_step(action["step"])
     if "key" in action:
-        return f"Key {action['key'] or '?'}"
+        return _("Key {key}").format(key=action["key"] or "?")
     if "points" not in action:
-        return "Other input"
+        return _("Other input")
     points = action["points"]
     (x1, y1), (x2, y2) = points[0], points[-1]
     seconds = action["end"] - action["start"]
     if max(abs(x2 - x1), abs(y2 - y1)) > TAP_TRAVEL:
-        return f"Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s"
+        return _("Swipe from {x1}, {y1} to {x2}, {y2} in {seconds:.1f}s").format(
+            x1=x1, y1=y1, x2=x2, y2=y2, seconds=seconds)
     if seconds >= TAP_SECONDS:
-        return f"Hold at {x1}, {y1} for {seconds:.1f}s"
-    return f"Tap at {x1}, {y1}"
+        return _("Hold at {x}, {y} for {seconds:.1f}s").format(x=x1, y=y1, seconds=seconds)
+    return _("Tap at {x}, {y}").format(x=x1, y=y1)
 
 
 def new_step(kind, region=None, reference=None, tolerance=0.08, timeout=30, hold=1.0, then="stop", repeats=50,
@@ -463,7 +470,8 @@ class Player:
                     result = wait_for(self.bridge, self.display, payload, self.stopped)
                     delay += time.monotonic() - before
                     if result is False and payload.get("then", "stop") == "stop":
-                        self.note(f"Macro stopped: {describe_step(payload).lower()} didn't happen in time")
+                        self.note(_("Macro stopped: {step} didn't happen in time").format(
+                            step=describe_step(payload).lower()))
                         self.stopped.set()
                 elif kind == "find":
                     before = time.monotonic()
@@ -472,7 +480,8 @@ class Player:
                     if point:
                         tap(self.bridge, payload.get("display") or self.display, point, self.stopped)
                     elif point is False and payload.get("then", "stop") == "stop":
-                        self.note(f"Macro stopped: {describe_step(payload).lower()} didn't happen in time")
+                        self.note(_("Macro stopped: {step} didn't happen in time").format(
+                            step=describe_step(payload).lower()))
                         self.stopped.set()
                 elif kind == "if" and index - 1 in pairs and not matches(self.bridge, self.display, payload):
                     end = pairs[index - 1]
@@ -482,8 +491,10 @@ class Player:
                     count = repeated[index - 1] = repeated.get(index - 1, 0) + 1
                     if count >= payload.get("max", 50):
                         if payload.get("then", "stop") == "stop":
-                            self.note(f"Macro stopped: repeated {count} times and the marked area never "
-                                      "looked the same")
+                            self.note(ngettext(
+                                "Macro stopped: repeated {count} time and the marked area never looked the same",
+                                "Macro stopped: repeated {count} times and the marked area never looked the same",
+                                count).format(count=count))
                             self.stopped.set()
                         continue
                     if self.stopped.wait(POLL):

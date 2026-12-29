@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtWidgets import QSpinBox, QWidget
 
 from .. import qr, remote, settings
-from .controller import plural
+from ..i18n import N_, _, ngettext
 from .tasks import on_main_thread
 from .widgets import Modal, Toggle, button, label, row
 
@@ -17,7 +17,7 @@ from .widgets import Modal, Toggle, button, label, row
 LONG_SIDE = 1280
 FRAME_INTERVAL = 1 / 30
 JPEG_QUALITY = 70
-WARNING = "Anyone on your network with this link can control your instances. Turn it off when you're done."
+WARNING = N_("Anyone on your network with this link can control your instances. Turn it off when you're done.")
 # Touches from a browser use their own numbers, apart from the window's (0 and 9) and the keymap's (10 and up)
 TOUCH_BASE = 3
 
@@ -256,9 +256,10 @@ class RemotePlay(QObject):
             server.start()
         except OSError:
             self.save("remote_play", False)
-            self.problem = f"Port {prefs['remote_port']} is already in use, or Androidbox isn't allowed to use it. " \
-                           "Choose another port in the link window and turn Remote play on again."
-            self.tell("Remote play didn't start", self.problem)
+            self.problem = _("Port {port} is already in use, or Androidbox isn't allowed to use it. "
+                             "Choose another port in the link window and turn Remote play on again.").format(
+                                 port=prefs["remote_port"])
+            self.tell(_("Remote play didn't start"), self.problem)
             return
         self.server = server
         self.timer.start()
@@ -278,7 +279,7 @@ class RemotePlay(QObject):
         window = self.window
         if window.isVisible():
             modal = Modal(window.dialog_parent(), title, text)
-            modal.action("OK")
+            modal.action(_("OK"))
             modal.open()
         else:
             window.toast(title)
@@ -298,7 +299,7 @@ class RemotePlay(QObject):
             self.apply()
 
     def arrived(self, address):
-        self.window.toast(f"Remote play: {address} connected")
+        self.window.toast(_("Remote play: {address} connected").format(address=address))
         self.changed.emit()
 
     def link(self):
@@ -310,9 +311,10 @@ class RemotePlay(QObject):
         if self.problem:
             return self.problem
         if not self.running:
-            return "Off"
+            return _("Off")
         count = len(self.server.connected())
-        return f"Watching: {plural(count, 'browser')}" if count else "On, no one watching"
+        return ngettext("Watching: {count} browser", "Watching: {count} browsers", count).format(count=count) \
+            if count else _("On, no one watching")
 
 
 class QrCode(QWidget):
@@ -338,10 +340,10 @@ class QrCode(QWidget):
 
 class LinkDialog(Modal):
     def __init__(self, parent, play):
-        super().__init__(parent, "Remote play", WARNING, width=460)
+        super().__init__(parent, _("Remote play"), _(WARNING), width=460)
         self.play = play
-        self.add(label("Open this on a phone or computer on the same network. It shows the instances that are "
-                       "running, takes taps, drags, keys and typed text, and has no sound yet.", "Small", wrap=True))
+        self.add(label(_("Open this on a phone or computer on the same network. It shows the instances that are "
+                         "running, takes taps, drags, keys and typed text, and has no sound yet."), "Small", wrap=True))
         address = play.link()
         self.address = label(address, "Subheading", wrap=True)
         self.address.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -351,29 +353,29 @@ class LinkDialog(Modal):
             self.add(row(None, self.code, None))
         except qr.TooLong:
             self.code = None
-        self.add(row(button("Copy link", self.copy), button("New link", self.renew, kind="secondary"), None))
+        self.add(row(button(_("Copy link"), self.copy), button(_("New link"), self.renew, kind="secondary"), None))
         self.port = QSpinBox()
         self.port.setRange(1024, 65535)
         self.port.setValue(play.window.prefs["remote_port"])
         self.port.editingFinished.connect(lambda: play.set_port(self.port.value()))
-        self.add(row(label("Port", "Small"), self.port, None))
-        self.action("Done")
+        self.add(row(label(_("Port"), "Small"), self.port, None))
+        self.action(_("Done"))
 
     def copy(self):
         QGuiApplication.clipboard().setText(self.address.text())
-        self.play.window.toast("Link copied", "good")
+        self.play.window.toast(_("Link copied"), "good")
 
     def renew(self):
         # The old link stops working at once, so say that this is what happened
         self.play.new_link()
-        self.play.window.toast("New link made. The old one no longer works.")
+        self.play.window.toast(_("New link made. The old one no longer works."))
         self.close_modal()
         show_link(self.play.window)
 
 
 def show_link(window):
     if not window.remote.running:
-        window.toast("Turn on Remote play first")
+        window.toast(_("Turn on Remote play first"))
         return
     LinkDialog(window.dialog_parent(), window.remote).open()
 
@@ -383,7 +385,7 @@ def controls(window):
     play = window.remote
     status = label(play.status(), "Small", wrap=True)
     status.setMaximumWidth(220)
-    link = button("Link…", lambda: show_link(window), kind="secondary")
+    link = button(_("Link…"), lambda: show_link(window), kind="secondary")
     toggle = Toggle(window.prefs["remote_play"])
 
     def switched(on):

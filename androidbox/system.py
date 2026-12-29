@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from . import native, paths
+from .i18n import N_, _
 
 if native.WINDOWS:
     import winreg
@@ -15,7 +16,7 @@ RUN_NAME = "Androidbox"
 OLD_RUN_NAME = "DroidCore"
 RESERVED_MEMORY = 4096
 # What opens Androidbox at sign-in is called by this name in the settings, and a shortcut file ends like this
-SIGN_IN_NAME = "Windows" if native.WINDOWS else "your desktop"
+SIGN_IN_NAME = N_("Windows") if native.WINDOWS else N_("your desktop")
 SHORTCUT_SUFFIX = ".lnk" if native.WINDOWS else ".desktop"
 AUTOSTART_FILE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart" / "androidbox.desktop"
 
@@ -143,7 +144,7 @@ def shortcut(file, arguments, description):
     result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
                             text=True, env={**os.environ, **settings}, creationflags=native.NO_WINDOW)
     if result.returncode:
-        raise OSError(result.stderr.strip() or "Windows couldn't create the shortcut")
+        raise OSError(result.stderr.strip() or _("Windows couldn't create the shortcut"))
 
 
 def after_exit(script, settings, patience=120):
@@ -195,6 +196,14 @@ def read_only(folder):
         return True
 
 
+# The id FlatPark publishes Androidbox under
+FLATPAK_ID = "dev.wolklaw.Androidbox"
+
+
+def flatpak():
+    return not native.WINDOWS and os.environ.get("FLATPAK_ID") == FLATPAK_ID
+
+
 def can_update():
     # The installed Windows app, and on Linux a copy that install.sh put somewhere it can be replaced: in the
     # user's own folder, or under /usr with pkexec to ask for the password. A system image such as SparkOS's has a
@@ -231,11 +240,11 @@ def unpack(archive, target):
             root = target.resolve()
             for member in source.getmembers():
                 if not (member.isfile() or member.isdir()) or not (root / member.name).resolve().is_relative_to(root):
-                    raise ValueError(f"The update has an unexpected file in it: {member.name}")
+                    raise ValueError(_("The update has an unexpected file in it: {name}").format(name=member.name))
             source.extractall(target)
     found = [script.parent.parent.parent for script in target.glob("*/packaging/linux/install.sh")]
     if len(found) != 1 or not (found[0] / "Androidbox.pyw").is_file():
-        raise ValueError("The update isn't an Androidbox release")
+        raise ValueError(_("The update isn't an Androidbox release"))
     return found[0]
 
 
@@ -247,7 +256,7 @@ def install_update(installer, relaunch=None):
     if not native.WINDOWS:
         install = linux_install()
         if not install:
-            raise OSError("This copy of Androidbox wasn't installed with install.sh, so it can't update itself")
+            raise OSError(_("This copy of Androidbox wasn't installed with install.sh, so it can't update itself"))
         mode, prefix = install
         source = unpack(installer, Path(installer).parent.with_name("update-source"))
         target, arguments = relaunch or launcher()
