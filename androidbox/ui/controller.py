@@ -291,6 +291,9 @@ class Controller(QObject):
             from ..bridge import Bridge
             self.bridge = Bridge(self.instance.grpc_port, token,
                                  frames=paths.FRAMES / f"androidbox-{self.instance.id}.frame")
+            # The Windows emulator plays its own sound, the Linux one can't without its window
+            if not native.WINDOWS:
+                self.bridge.play_sound()
         self.skip_clip = True
         self.bridge.watch_clipboard(lambda text: on_main_thread(lambda: self.clip_from_android(text)))
         QGuiApplication.clipboard().dataChanged.connect(self.clip_from_windows)
