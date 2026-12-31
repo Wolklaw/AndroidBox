@@ -20,7 +20,8 @@
 <p align="center">
   <a href="https://github.com/Wolklaw/Androidbox/releases/latest"><b>Download for Windows</b></a> ·
   <a href="#on-linux"><b>Install on Linux</b></a><br>
-  Windows 10 or 11 · SparkOS, Fedora 45, Ubuntu 26.04 · free · MIT license
+  <code>winget install Wolklaw.Androidbox</code> · <a href="https://flatpark.org/apps/dev.wolklaw.Androidbox/">Flatpak on FlatPark</a><br>
+  Windows 10 or 11 · SparkOS, Fedora 45, Ubuntu 26.04 · English, French, Italian · free · MIT license
 </p>
 
 <p align="center">
@@ -96,7 +97,8 @@ On Linux? Go to [On Linux](#on-linux).
 
 **Then:**
 1. Download `Androidbox-Setup-<version>.exe` from the
-   [latest release](https://github.com/Wolklaw/Androidbox/releases/latest).
+   [latest release](https://github.com/Wolklaw/Androidbox/releases/latest), or run
+   `winget install Wolklaw.Androidbox`, which fetches and runs the same installer (then go to step 4).
 2. Run it. The installer is code-signed, but Windows SmartScreen may still warn you about a new file.
    Choose **More info**, then **Run anyway**.
 3. Follow the setup wizard. It installs Androidbox in `Program Files` for everyone on the PC and asks
@@ -126,8 +128,8 @@ Other distributions aren't supported. If you try one, please report what you fin
 
 **You need:** one of the systems above on a 64-bit x86 PC, Python 3.10 to 3.14, **KVM** (turn on SVM or
 VT-x in the BIOS; `/dev/kvm` must exist and be usable by your user, which is the default on current desktops), and
-the same disk space as on Windows. There is no package or installer file yet: one script installs it from the
-source of a release.
+the same disk space as on Windows. There are no distribution packages: one script installs it from the
+source of a release, or you can use the [Flatpak](#flatpak).
 
 **On SparkOS**, everything Androidbox needs is already in the system:
 
@@ -153,7 +155,7 @@ androidbox
 **On Ubuntu**, install `python3-venv libsdl2-2.0-0 libxcb-cursor0 libxkbcommon-x11-0 libegl1 libnss3
 libpulse0` first, then run `bash packaging/linux/install.sh --user` in the downloaded folder.
 
-**As a Flatpak**, from [FlatPark](https://flatpark.org/apps/dev.wolklaw.Androidbox/), a repository run by others that
+<a id="flatpak"></a>**As a Flatpak**, from [FlatPark](https://flatpark.org/apps/dev.wolklaw.Androidbox/), a repository run by others that
 packages the release files from here. I haven't tested it myself. Report problems to
 [FlatPark](https://github.com/flatpark/flatpark/issues) first; they pass on what turns out to be Androidbox's. It
 updates through Flatpak.
